@@ -1,12 +1,9 @@
-
 # ☕ Java Study
 
 **학습 교재:** 이것이 자바다 3판  
 **학습 환경:** Java 21 / VS Code
 
-Java의 기본 문법부터 객체지향 프로그래밍, 표준 라이브러리, 제네릭, 컬렉션까지 학습한 내용을 정리한 README입니다.
-
-각 Day는 핵심 개념과 주요 문법, 주의사항을 중심으로 구성합니다.
+Java의 기본 문법부터 객체지향, 컬렉션, 멀티스레드, 파일·네트워크 I/O, JDBC, 람다와 Stream까지 학습한 내용을 정리한 README입니다.
 
 ---
 
@@ -38,15 +35,12 @@ Java의 기본 문법부터 객체지향 프로그래밍, 표준 라이브러리
 | **Day 22** | Java 코어 라이브러리 실전 활용 및 자동화 | Annotation, Reflection, Pattern, Matcher |
 | **Day 23** | Java 리플렉션·어노테이션·제네릭 심화 | Class, Method, Wildcard, PECS, Type Erasure |
 | **Day 24** | Java 컬렉션 프레임워크 및 제네릭 활용 | List, Set, Queue, Map, Iterator, Comparator |
-| **Day 25** | Java 컬렉션 프레임워크 실전 활용 | 컬렉션 선택, Iterator, Map 순회, Collections, 불변 컬렉션, Generic, PECS |
-| **Day 26** | Java 멀티스레드 및 스레드 풀 | Thread, Runnable, 생명주기, synchronized, volatile, ExecutorService, Future, ThreadPoolExecutor, Virtual Thread, @Async |
-| **Day 27** | Java 멀티스레드 심화 및 I/O | 멀티스레드 서버, 동기화, ThreadPoolExecutor, Callable·Future, java.io, File, Byte·Character Stream, Buffered I/O, Serialization, JSON |
-| **Day 28** | Java I/O 아키텍처 및 스트림 활용 | Byte·Character Stream, Buffered I/O, InputStreamReader·OutputStreamWriter, Data Stream, Serialization, File·Path·Files, try-with-resources |
-| **Day 29** | Java I/O 및 네트워크 프로그래밍 | I/O 복습, TCP/IP, ServerSocket, Socket, Blocking I/O, Multi-Client, Thread, Protocol, Vector, Chat Server |
-| **Day 30** | Java JDBC·람다·Stream 및 Oracle 기초 | 관계형 DB, DBMS, PK·FK, 무결성, 관계대수, Oracle XE, JDBC, PreparedStatement, Lambda, Functional Interface, Stream API |
-
-
-
+| **Day 25** | Java 컬렉션 프레임워크 실전 활용 | 컬렉션 선택, 순회, 정렬, 불변 컬렉션, PECS |
+| **Day 26** | Java 멀티스레드 및 스레드 풀 | Thread, 동기화, ExecutorService, Future, Virtual Thread |
+| **Day 27** | Java 멀티스레드 심화 및 I/O | 동시성, java.io, File, Buffered I/O, Serialization, JSON |
+| **Day 28** | Java I/O 아키텍처 및 스트림 활용 | Byte·Character Stream, Buffered I/O, 직렬화, Path·Files |
+| **Day 29** | Java I/O 및 네트워크 프로그래밍 | TCP, Socket, Multi-Client, Thread, Protocol, Chat Server |
+| **Day 30** | Java JDBC·람다·Stream 및 Oracle 기초 | 관계형 DB, JDBC, PreparedStatement, Lambda, Stream API |
 
 ---
 
@@ -1599,7 +1593,6 @@ while (iterator.hasNext()) {
 
 ---
 
-
 ## Day25. Java 컬렉션 프레임워크 실전 활용
 
 <details>
@@ -1607,302 +1600,126 @@ while (iterator.hasNext()) {
 
 ### 🎯 학습 목표
 
-컬렉션 구현체의 차이를 이해하고, 데이터 특성에 맞는 자료구조와 제네릭을 활용하여 효율적인 데이터 관리 구조를 설계한다.
+컬렉션의 성능과 순서·중복 특성을 비교하고, 순회·정렬·불변 컬렉션을 실제 데이터 관리에 적용한다.
 
-### 1. 컬렉션 선택 기준
+### 1. 목적에 맞는 컬렉션 선택
 
-컬렉션은 데이터의 저장 방식과 필요한 작업에 따라 선택한다.
-
-| 요구사항 | 대표 구현체 | 선택 이유 |
+| 요구사항 | 우선 고려할 구현체 | 핵심 특성 |
 |---|---|---|
-| 일반적인 목록 관리 | ArrayList | 빠른 인덱스 조회 |
-| 양끝 삽입·삭제 | ArrayDeque, LinkedList | 효율적인 양끝 연산 |
-| 중복 제거 | HashSet | 해시 기반 중복 검사 |
-| 중복 제거 및 정렬 | TreeSet | 정렬된 집합 관리 |
-| Key 기반 검색 | HashMap | 빠른 Key 조회 |
-| Key 정렬 및 범위 검색 | TreeMap | 정렬된 Key 관리 |
-| FIFO 대기열 | ArrayDeque | 선입선출 처리 |
-| 우선순위 처리 | PriorityQueue | 우선순위에 따른 처리 |
+| 순서 있는 일반 목록 | `ArrayList` | 인덱스 조회 O(1), 중간 삽입·삭제 시 이동 비용 |
+| 양끝 데이터 처리 | `ArrayDeque` | 큐와 스택에 활용 |
+| 중복 제거 | `HashSet` | 평균적인 검색·추가 O(1), 순서 보장 X |
+| 중복 제거 + 정렬 | `TreeSet` | 비교 기준에 따른 정렬, O(log n) |
+| Key 기반 검색 | `HashMap` | 평균적인 조회 O(1), 순서 보장 X |
+| Key 정렬·범위 검색 | `TreeMap` | 정렬된 Key 관리, O(log n) |
+| 우선순위 처리 | `PriorityQueue` | 우선순위 순서로 `poll()` |
 
-**핵심**
+- `LinkedList`는 이중 연결 리스트이며, 인덱스 탐색은 O(n)이다.
+- `LinkedHashSet`·`LinkedHashMap`은 기본적으로 삽입 순서를 유지한다.
+- `Vector`·`Hashtable`은 주요 메서드에 동기화를 제공하는 레거시 구현체이다.
+- `HashSet`은 `equals()`·`hashCode()`, `TreeSet`은 비교 기준의 일관성이 중요하다.
 
-- List는 순서를 유지하고 중복을 허용한다.
-- Set은 중복을 허용하지 않으며 구현체에 따라 순서가 다르다.
-- Map은 Key-Value 구조이며 Key의 중복을 허용하지 않는다.
-- 컬렉션 선택 시 조회, 삽입, 삭제, 정렬 요구사항을 고려한다.
+### 2. Iterator와 Map 순회
 
-### 2. 주요 구현 클래스 비교
-
-| 구현체 | 내부 구조 및 특징 | 주의사항 |
-|---|---|---|
-| ArrayList | 배열 기반, 인덱스 조회 O(1) | 중간 삽입·삭제 시 요소 이동 |
-| LinkedList | 이중 연결 리스트 | 인덱스 탐색 O(n) |
-| Vector | 동기화된 주요 메서드 제공 | 레거시 구현체 |
-| HashSet | 해시 기반 중복 검사 | 순서 보장하지 않음 |
-| TreeSet | 정렬 트리 기반 | 정렬 기준 필요 |
-| HashMap | 해시 기반 Key-Value 저장 | 순서 보장하지 않음 |
-| Hashtable | 동기화된 주요 메서드 제공 | null Key·Value 불가 |
-
-**주의**
-
-- LinkedList의 중간 삽입·삭제가 항상 ArrayList보다 빠르지는 않다.
-- HashSet의 중복 판단에는 equals()와 hashCode()의 일관성이 중요하다.
-- TreeSet은 Comparable 또는 Comparator의 비교 결과로 중복을 판단한다.
-- Vector와 Hashtable의 메서드 동기화만으로 모든 복합 연산의 스레드 안전성이 보장되지는 않는다.
-
-### 3. Iterator와 ListIterator 활용
-
-Iterator는 컬렉션을 순차적으로 탐색하는 인터페이스이다.
-
-| 구분 | Iterator | ListIterator |
-|---|---|---|
-| 순방향 탐색 | 가능 | 가능 |
-| 역방향 탐색 | 불가능 | 가능 |
-| 요소 삭제 | 가능 | 가능 |
-| 요소 추가·교체 | 불가능 | 가능 |
-| 사용 대상 | Collection 계열 | List 전용 |
-
-**Iterator를 이용한 요소 삭제**
+`Iterator`는 컬렉션의 요소를 순차적으로 탐색한다. 순회 중 요소를 제거해야 할 때는 지원되는 `Iterator.remove()`를 사용한다.
 
 ```java
 import java.util.*;
 
 public class Main {
-
     public static void main(String[] args) {
+        List<Integer> scores = new ArrayList<>(List.of(90, 40, 80));
+        Iterator<Integer> it = scores.iterator();
 
-        List<Integer> scores =
-                new ArrayList<>(List.of(90, 45, 80, 30));
-
-        Iterator<Integer> iterator = scores.iterator();
-
-        while (iterator.hasNext()) {
-
-            if (iterator.next() < 60) {
-                iterator.remove();
-            }
+        while (it.hasNext()) {
+            if (it.next() < 60) it.remove();
         }
-
         System.out.println(scores); // [90, 80]
+
+        Map<Integer, String> members = Map.of(1, "홍길동", 2, "김철수");
+        for (Map.Entry<Integer, String> entry : members.entrySet()) {
+            System.out.println(entry.getKey() + ": " + entry.getValue());
+        }
     }
 }
 ```
 
-**핵심**
+| 기능 | 메서드 |
+|---|---|
+| 다음 요소 확인·조회 | `hasNext()`, `next()` |
+| List 양방향 순회 | `ListIterator.previous()`, `hasPrevious()` |
+| Map에서 Key만 조회 | `keySet()` |
+| Map에서 Value만 조회 | `values()` |
+| Map에서 Key와 Value 조회 | `entrySet()` |
 
-- hasNext(): 다음 요소 존재 여부 확인
-- next(): 다음 요소 반환
-- remove(): 마지막으로 반환한 요소 삭제
-- ListIterator는 previous(), add(), set() 등을 추가로 제공한다.
+**주의:** 순회 중 컬렉션 자체를 직접 구조적으로 변경하면 `ConcurrentModificationException`이 발생할 수 있다. `Map.of()`의 순회 순서는 보장되지 않는다.
 
-**주의:** Iterator 순회 중 컬렉션을 직접 구조적으로 수정하면 ConcurrentModificationException이 발생할 수 있다.
+### 3. 정렬과 Collections
 
-### 4. Map 순회와 중복 제거
+| 기능 | 방법 |
+|---|---|
+| List 정렬 | `Collections.sort(list)` 또는 `list.sort(comparator)` |
+| 반대 순서 | `Collections.reverse(list)` |
+| 무작위 섞기 | `Collections.shuffle(list)` |
+| 최대·최소 | `Collections.max(list)`, `min(list)` |
+| 이진 탐색 | `Collections.binarySearch(list, key)` |
+| 외부 정렬 기준 | `Comparator.comparingInt(...)` |
 
-**Map 순회**
+- `Comparable`은 객체 자체의 자연 정렬 기준을 정의한다.
+- `Comparator`는 별도 정렬 기준을 지정한다.
+- `binarySearch()` 사용 전에는 동일한 비교 기준으로 정렬해야 한다.
+- `Collections`는 유틸리티 클래스이고 `Collection`은 인터페이스이다.
 
-Map은 Collection 인터페이스를 상속하지 않으므로 entrySet() 등을 통해 순회한다.
+### 4. 변경 불가능한 컬렉션
+
+| 구분 | 특징 |
+|---|---|
+| `List.of()` | 변경 불가능한 List 생성, null 불가 |
+| `Set.of()` / `Map.of()` | 변경 불가능한 집합·맵 생성, null 불가 |
+| `Collections.unmodifiableList(original)` | 기존 List를 감싸는 수정 불가능한 **뷰** |
+| `List.copyOf(original)` | 변경 불가능한 List를 반환하는 복사 방식 |
 
 ```java
-Map<Integer, String> members = new HashMap<>();
+import java.util.*;
 
-members.put(1001, "홍길동");
-members.put(1002, "김철수");
+public class Main {
+    public static void main(String[] args) {
+        List<String> original = new ArrayList<>(List.of("Java"));
+        List<String> view = Collections.unmodifiableList(original);
+        original.add("Spring");
+        System.out.println(view); // [Java, Spring]
 
-for (Map.Entry<Integer, String> entry :
-        members.entrySet()) {
-
-    System.out.println(
-        entry.getKey() + " : " + entry.getValue()
-    );
+        List<String> snapshot = List.copyOf(original);
+        original.add("Oracle");
+        System.out.println(snapshot); // [Java, Spring]
+    }
 }
 ```
 
-**List 중복 제거**
+**주의:** 수정 불가능한 컬렉션도 요소 객체 자체의 상태 변경을 막는 것은 아니다.
 
-```java
-List<String> names =
-        List.of("Java", "Spring", "Java");
+### 5. 제네릭·와일드카드와 실무 데이터 관리
 
-Set<String> unique = new HashSet<>(names);
-
-System.out.println(unique.size()); // 2
-```
-
-※ 두 예제는 `java.util.*`를 import한 메서드 내부 코드이다.
-
-**핵심**
-
-- keySet(): Key 순회
-- values(): Value 순회
-- entrySet(): Key와 Value를 함께 순회
-- HashSet 생성자에 List를 전달하면 중복 요소를 제거할 수 있다.
-- HashSet 변환 후에는 원래 List의 순서가 보장되지 않는다.
-
-### 5. Collections 유틸리티
-
-Collections는 컬렉션의 정렬, 검색, 순서 변경 등을 지원하는 유틸리티 클래스이다.
-
-| 메서드 | 역할 |
+| 문법 | 주요 용도 |
 |---|---|
-| sort() | List 정렬 |
-| reverse() | 순서 뒤집기 |
-| shuffle() | 무작위 섞기 |
-| max() | 최댓값 조회 |
-| min() | 최솟값 조회 |
-| binarySearch() | 정렬된 List에서 이진 탐색 |
+| `<T>` | 재사용 가능한 타입 매개변수 |
+| `<?>` | 타입을 특정하지 않는 조회 |
+| `<? extends T>` | T 계열의 데이터를 생산·조회하는 쪽 |
+| `<? super T>` | T 계열의 데이터를 소비·추가하는 쪽 |
 
-**Java 예제**
+**PECS:** Producer Extends, Consumer Super. 예를 들어 `List<? extends Number>`에서는 `Number`로 안전하게 읽고, `List<? super Integer>`에는 `Integer`를 안전하게 추가할 수 있다.
 
-```java
-List<Integer> numbers =
-        new ArrayList<>(List.of(30, 10, 20));
-
-Collections.sort(numbers);
-
-System.out.println(numbers); // [10, 20, 30]
-
-Collections.reverse(numbers);
-
-System.out.println(numbers); // [30, 20, 10]
-```
-
-※ `java.util.*`를 import한 메서드 내부 코드이다.
-
-**주의**
-
-- Collection은 인터페이스, Collections는 유틸리티 클래스이다.
-- sort()와 reverse()는 원본 List를 변경한다.
-- binarySearch()는 해당 비교 기준에 따라 정렬된 데이터에 사용한다.
-
-### 6. 제네릭과 컬렉션의 결합
-
-제네릭은 컬렉션에 저장할 데이터 타입을 지정하여 컴파일 시 타입 안정성을 확보한다.
-
-**제네릭 클래스와 메서드**
-
-| 구분 | 특징 |
-|---|---|
-| Generic Class | 객체 생성 시 타입 인자 지정 |
-| Generic Method | 메서드 호출 시 타입 인자 결정 또는 추론 |
-
-**주요 타입 매개변수**
-
-| 기호 | 의미 |
-|---|---|
-| T | Type |
-| E | Element |
-| K | Key |
-| V | Value |
-
-**와일드카드와 PECS**
-
-| 문법 | 의미 |
-|---|---|
-| `<?>` | 알 수 없는 타입 |
-| `<? extends T>` | T 또는 하위 타입 |
-| `<? super T>` | T 또는 상위 타입 |
-
-```text
-PECS (Producer Extends, Consumer Super)
-
-Producer Extends → 읽기 중심
-Consumer Super   → 쓰기 중심
-```
-
-**핵심**
-
-- 제네릭은 잘못된 타입 저장을 컴파일 단계에서 방지한다.
-- 타입 인자의 구체적인 정보는 일반적으로 타입 소거의 영향을 받는다.
-- List<Integer>는 List<Number>의 하위 타입이 아니다.
-
-### 7. 불변 컬렉션과 수정 불가능한 뷰
-
-Java는 컬렉션의 변경을 제한하는 여러 방법을 제공한다.
-
-| 구분 | 특징 |
-|---|---|
-| List.of() | 변경 불가능한 List 생성 |
-| Set.of() | 변경 불가능한 Set 생성 |
-| Map.of() | 변경 불가능한 Map 생성 |
-| Collections.unmodifiableList() | 기존 List의 수정 불가능한 뷰 생성 |
-
-**Java 예제**
-
-```java
-List<String> names =
-        List.of("Java", "Spring");
-
-// names.add("Oracle");
-// UnsupportedOperationException 발생
-```
-
-**unmodifiableList()와의 차이**
-
-```java
-List<String> original = new ArrayList<>();
-
-original.add("Java");
-
-List<String> view =
-        Collections.unmodifiableList(original);
-
-original.add("Spring");
-
-System.out.println(view); // [Java, Spring]
-```
-
-※ 두 예제는 `java.util.*`를 import한 메서드 내부 코드이다.
-
-**주의**
-
-- List.of()는 null 요소를 허용하지 않는다.
-- unmodifiableList()는 원본이 변경되면 뷰에도 변경 내용이 반영될 수 있다.
-- 수정 불가능한 컬렉션이라도 내부 요소 객체까지 불변인 것은 아니다.
-
-### 8. 실무 데이터 관리 구조
-
-여러 컬렉션을 조합하면 기능에 맞는 데이터 관리 구조를 설계할 수 있다.
-
-**도서 관리 시스템 예시**
-
-| 기능 | 자료구조 | 목적 |
-|---|---|---|
-| 전체 도서 목록 | ArrayList | 목록 저장 및 조회 |
-| ISBN 중복 검사 | HashSet | 중복 데이터 방지 |
-| 도서번호 검색 | HashMap | Key 기반 빠른 조회 |
-| 도서 정렬 | Collections, Comparator | 정렬 조건 적용 |
-| 대출 대기열 | ArrayDeque | FIFO 처리 |
-
-**Spring Boot와의 연결**
-
-| 계층 | 활용 예시 |
-|---|---|
-| Controller | `ApiResponse<List<Member>>` |
-| Service | `List<Member>` |
-| Repository | `JpaRepository<Member, Long>` |
-
-**핵심**
-
-- 하나의 컬렉션으로 모든 기능을 처리할 필요는 없다.
-- 기능에 적합한 컬렉션을 조합하여 데이터 구조를 구성한다.
-- 컬렉션과 제네릭은 Spring Boot의 데이터 처리 및 응답 구조에서도 활용된다.
+**도서 관리 구조 예시:** 전체 목록은 `ArrayList`, ISBN 중복 검사는 `HashSet`, ID 조회는 `HashMap`, 정렬은 `Comparator`, 대기열은 `ArrayDeque`로 역할을 나눈다.
 
 ### ✅ Day25 핵심 정리
 
-- 컬렉션은 데이터의 순서, 중복, 검색, 정렬 요구사항에 따라 선택한다.
-- ArrayList는 일반적인 목록 관리, HashSet은 중복 제거에 적합하다.
-- TreeSet과 TreeMap은 정렬이 필요한 데이터에 활용한다.
-- HashMap은 Key 기반 데이터 조회에 사용한다.
-- Iterator는 컬렉션 순회와 요소 삭제에 활용한다.
-- Map 순회 시 Key와 Value가 모두 필요하면 entrySet()을 사용한다.
-- Collections는 정렬 및 검색 기능을 제공하는 유틸리티 클래스이다.
-- 제네릭은 타입 안정성을 제공하며 PECS는 와일드카드 선택 원칙이다.
-- List.of()와 unmodifiableList()는 변경을 제한하지만 동작 방식이 다르다.
-- 실무에서는 여러 컬렉션을 목적에 맞게 조합하여 사용한다.
+- 자료구조는 **중복·순서·정렬·검색·수정 빈도**를 기준으로 선택한다.
+- `Iterator.remove()`는 순회 중 요소 삭제에 활용하며, Map은 `entrySet()`으로 Key·Value를 함께 순회한다.
+- `Comparable`은 자연 정렬, `Comparator`는 외부 정렬 기준이다.
+- `List.of()`와 `unmodifiableList()`는 원본 변경 반영 여부가 다르다.
+- 여러 컬렉션을 목적에 맞게 조합하는 것이 실무 데이터 설계의 핵심이다.
 
 </details>
-
 
 ---
 
@@ -1913,532 +1730,52 @@ System.out.println(view); // [Java, Spring]
 
 ### 🎯 학습 목표
 
-Java의 멀티스레드 실행 구조와 동기화 원리를 이해하고, 스레드 풀과 가상 스레드를 활용하여 비동기 작업을 효율적으로 관리한다.
+스레드 실행·생명주기·공유 데이터 동기화를 이해하고, ExecutorService·Future·가상 스레드로 작업을 관리한다.
 
 ### 1. 프로세스와 스레드
 
-스레드(Thread)는 프로세스 내부에서 작업을 수행하는 실행 흐름이다.
-
-| 구분 | Process | Thread |
+| 구분 | 프로세스(Process) | 스레드(Thread) |
 |---|---|---|
-| 의미 | 실행 중인 프로그램 | 프로세스 내부의 실행 단위 |
-| 메모리 | 프로세스별 독립된 주소 공간 | 같은 프로세스의 메모리 공유 |
-| 생성 비용 | 상대적으로 큼 | 상대적으로 작음 |
-| 데이터 공유 | IPC 등의 별도 수단 필요 | 공유 객체에 접근 가능 |
-| 주요 목적 | 프로그램 실행 및 격리 | 동시 작업 처리 |
+| 의미 | 실행 중인 프로그램 | 프로세스 내부의 실행 흐름 |
+| 메모리 | 별도 주소 공간 | 같은 프로세스의 Heap 공유, 스택은 스레드별 관리 |
+| 주요 고려사항 | 자원·프로세스 간 통신 | 공유 상태·경쟁 상태·동기화 |
 
-**멀티스레드(Multithreading)**
+- **동시성(Concurrency):** 여러 작업을 겹치는 시간에 진행한다.
+- **병렬성(Parallelism):** 여러 작업을 실제로 동시에 실행한다.
 
-하나의 프로세스에서 여러 스레드가 작업을 동시에 또는 번갈아 수행하는 방식이다.
-
-```text
-Process
-   │
-   ├── Thread A : 데이터 조회
-   │
-   ├── Thread B : 데이터 처리
-   │
-   └── Thread C : 결과 전송
-```
-
-**핵심**
-
-- 동시성(Concurrency): 여러 작업을 겹치는 시간 동안 진행한다.
-- 병렬성(Parallelism): 여러 작업을 실제로 동시에 실행한다.
-- 멀티스레드는 응답성과 처리량 개선에 활용할 수 있다.
-- 공유 데이터에 접근할 경우 동기화가 필요할 수 있다.
-
-### 2. 스레드 생성 및 실행
-
-Java에서는 Thread 클래스와 Runnable 인터페이스를 이용하여 스레드를 생성할 수 있다.
-
-| 방법 | 특징 |
-|---|---|
-| Thread 상속 | run() 메서드 재정의 |
-| Runnable 구현 | 작업 정의와 스레드 객체 분리 |
-| Lambda | Runnable을 간결하게 구현 |
-
-**Java 예제**
+### 2. Thread와 Runnable
 
 ```java
 public class Main {
-
-    public static void main(String[] args)
-            throws InterruptedException {
-
+    public static void main(String[] args) throws InterruptedException {
         Runnable task = () ->
-                System.out.println(
-                    Thread.currentThread().getName()
-                );
+            System.out.println(Thread.currentThread().getName());
 
-        Thread thread = new Thread(task);
-
-        thread.start();
-        thread.join();
+        Thread worker = new Thread(task);
+        worker.start(); // 새 스레드 시작
+        worker.join();  // 종료 대기
     }
 }
 ```
 
-**start()와 run()의 차이**
-
-| 메서드 | 역할 |
+| 메서드 | 의미 |
 |---|---|
-| start() | 새로운 스레드의 실행을 시작 |
-| run() | 현재 스레드에서 일반 메서드처럼 호출 |
+| `start()` | 새 스레드의 실행 시작 |
+| `run()` | 직접 호출하면 일반 메서드 실행 |
+| `sleep()` | 현재 스레드를 일정 시간 대기 |
+| `join()` | 대상 스레드 종료까지 대기 |
+| `interrupt()` | 대상 스레드에 인터럽트 요청 |
 
-**주의사항**
+**스레드 상태:** `NEW → RUNNABLE ↔ BLOCKED / WAITING / TIMED_WAITING → TERMINATED`. 실제 스케줄링과 상태 전이는 작업·락·대기 조건에 따라 달라진다.
 
-- 새로운 스레드를 실행하려면 start()를 호출한다.
-- run()을 직접 호출하면 새로운 스레드가 생성되지 않는다.
-- 하나의 Thread 객체에 start()를 두 번 호출할 수 없다.
-- 작업을 정의하는 방식으로는 Runnable을 우선 고려할 수 있다.
+**주의:** 하나의 Thread 객체는 한 번만 시작할 수 있으며, 인터럽트는 강제 종료가 아니다.
 
-### 3. 스레드 생명주기와 제어
+### 3. 공유 데이터와 동기화
 
-스레드는 생성부터 종료까지 여러 상태를 거친다.
-
-| 상태 | 의미 |
-|---|---|
-| NEW | 스레드 객체 생성 |
-| RUNNABLE | 실행 가능 또는 실행 중 |
-| BLOCKED | synchronized 모니터 락 획득 대기 |
-| WAITING | 다른 작업이나 신호를 무기한 대기 |
-| TIMED_WAITING | 지정된 시간 동안 대기 |
-| TERMINATED | 실행 종료 |
-
-**생명주기 개념**
-
-```text
-        NEW
-         │
-       start()
-         │
-         ▼
-      RUNNABLE
-         │
-    ┌────┼─────────┐
-    │    │         │
-    ▼    ▼         ▼
- BLOCKED WAITING TIMED_WAITING
-    │    │         │
-    └────┴─────────┘
-         │
-         ▼
-      RUNNABLE
-         │
-     실행 완료
-         │
-         ▼
-     TERMINATED
-```
-
-**주요 제어 메서드**
-
-| 메서드 | 역할 |
-|---|---|
-| start() | 새로운 스레드 시작 |
-| sleep() | 현재 스레드 일정 시간 대기 |
-| join() | 대상 스레드의 종료 대기 |
-| interrupt() | 대상 스레드에 인터럽트 요청 |
-| getState() | 현재 스레드 상태 조회 |
-| setPriority() | 스레드 우선순위 설정 |
-
-**주의사항**
-
-- sleep()은 보유 중인 모니터 락을 자동으로 해제하지 않는다.
-- join()은 대상 스레드의 작업 완료를 기다린다.
-- interrupt()는 강제 종료가 아니라 인터럽트 요청이다.
-- 스레드 우선순위가 실행 순서를 보장하지는 않는다.
-
-### 4. 스레드 동기화(Synchronization)
-
-여러 스레드가 공유 데이터를 동시에 변경하면 경쟁 상태(Race Condition)가 발생할 수 있다.
-
-**주요 개념**
-
-| 개념 | 역할 |
-|---|---|
-| Race Condition | 실행 순서에 따라 결과가 달라지는 문제 |
-| synchronized | 공유 자원에 대한 상호 배제 |
-| volatile | 변수 변경의 가시성 보장 |
-| wait() | 모니터 락 해제 후 대기 |
-| notify() | 대기 중인 스레드 하나에 알림 |
-| notifyAll() | 대기 중인 스레드 전체에 알림 |
-
-**synchronized 예제**
-
-```java
-public class Main {
-
-    static class Counter {
-
-        private int value;
-
-        public synchronized void increment() {
-            value++;
-        }
-
-        public int getValue() {
-            return value;
-        }
-    }
-
-    public static void main(String[] args)
-            throws InterruptedException {
-
-        Counter counter = new Counter();
-
-        Runnable task = () -> {
-            for (int i = 0; i < 1000; i++) {
-                counter.increment();
-            }
-        };
-
-        Thread a = new Thread(task);
-        Thread b = new Thread(task);
-
-        a.start();
-        b.start();
-
-        a.join();
-        b.join();
-
-        System.out.println(counter.getValue()); // 2000
-    }
-}
-```
-
-**synchronized와 volatile 비교**
-
-| 구분 | synchronized | volatile |
-|---|---|---|
-| 목적 | 상호 배제 및 가시성 | 가시성 및 접근 순서 보장 |
-| 락 사용 | O | X |
-| 복합 연산 보호 | 가능 | 불가능 |
-| 대표 활용 | 공유 상태 변경 보호 | 상태 플래그 |
-
-**주의사항**
-
-- `count++`는 읽기·증가·쓰기로 이루어진 복합 연산이다.
-- volatile만으로 `count++`의 원자성이 보장되지는 않는다.
-- synchronized는 동일한 모니터 락을 사용하는 스레드 사이에서 동작한다.
-- wait(), notify(), notifyAll()은 해당 객체의 모니터 락을 보유한 상태에서 호출해야 한다.
-
-### 5. 스레드 풀(Thread Pool)
-
-스레드 풀은 스레드를 관리하고 재사용하여 작업을 처리하는 구조이다.
-
-**기본 동작**
-
-```text
-     작업 요청
-         │
-         ▼
-      작업 큐
-         │
-         ▼
-     Thread Pool
-    ┌────┼────┐
-    ▼    ▼    ▼
- Thread Thread Thread
-    │    │    │
-    └────┼────┘
-         ▼
-      작업 완료
-```
-
-**주요 인터페이스 및 클래스**
-
-| 구분 | 역할 |
-|---|---|
-| Executor | 작업 실행 추상화 |
-| ExecutorService | 작업 제출 및 실행기 생명주기 관리 |
-| ThreadPoolExecutor | 스레드 풀의 세부 설정 |
-| ScheduledExecutorService | 지연 및 주기적 작업 실행 |
-
-**주요 스레드 풀 생성 방법**
-
-| 메서드 | 특징 |
-|---|---|
-| newFixedThreadPool(n) | 고정된 수의 스레드를 중심으로 운영 |
-| newSingleThreadExecutor() | 하나의 작업 실행 스레드 사용 |
-| newCachedThreadPool() | 필요에 따라 스레드 생성 및 재사용 |
-| newScheduledThreadPool(n) | 예약·주기적 작업 실행 |
-
-**핵심**
-
-- 매번 스레드를 생성하는 비용을 줄일 수 있다.
-- 작업 제출과 실행을 분리할 수 있다.
-- 스레드 수와 작업 큐를 적절히 관리해야 한다.
-
-**주의:** 고정 크기 스레드 풀도 작업 큐가 무제한으로 증가할 수 있으므로 실제 서버에서는 대기 작업량을 고려해야 한다.
-
-### 6. ExecutorService와 Future
-
-ExecutorService는 스레드 풀에 작업을 제출하고 실행을 관리한다.
-
-**execute()와 submit()**
-
-| 메서드 | 특징 |
-|---|---|
-| execute() | Runnable 작업 실행, Future 반환하지 않음 |
-| submit() | 작업 제출 후 Future 반환 |
-| Future.get() | 작업 결과 조회, 필요 시 완료까지 대기 |
-| shutdown() | 새 작업 제출 중단 및 기존 작업 완료 허용 |
-| shutdownNow() | 실행 중인 작업의 중단을 시도 |
-
-**Java 예제**
-
-```java
-import java.util.concurrent.*;
-
-public class Main {
-
-    public static void main(String[] args)
-            throws Exception {
-
-        ExecutorService pool =
-                Executors.newFixedThreadPool(2);
-
-        try {
-
-            pool.execute(() ->
-                    System.out.println("작업 수행")
-            );
-
-            Future<Integer> result =
-                    pool.submit(() -> 100);
-
-            System.out.println(result.get()); // 100
-
-        } finally {
-            pool.shutdown();
-        }
-    }
-}
-```
-
-**Runnable과 Callable 비교**
-
-| 구분 | Runnable | Callable |
-|---|---|---|
-| 메서드 | run() | call() |
-| 반환값 | 없음 | 있음 |
-| Checked Exception 선언 | 불가능 | 가능 |
-| 주요 활용 | 결과가 필요 없는 작업 | 결과가 필요한 작업 |
-
-**주의사항**
-
-- Future.get()은 결과가 준비되지 않았다면 호출 스레드를 대기시킨다.
-- submit()은 실행 중 발생한 예외를 Future를 통해 확인할 수 있다.
-- shutdown()은 기존 작업의 즉시 종료를 의미하지 않는다.
-- 작업 완료나 종료를 기다릴 때는 Future 또는 awaitTermination() 등을 사용한다.
-
-### 7. ThreadPoolExecutor 동작 원리
-
-ThreadPoolExecutor는 스레드 수와 작업 대기 큐를 설정하여 실행 자원을 관리한다.
-
-**주요 설정**
-
-| 설정 | 역할 |
-|---|---|
-| corePoolSize | 기본 스레드 수 |
-| maximumPoolSize | 최대 스레드 수 |
-| workQueue | 대기 작업 저장 |
-| keepAliveTime | 유휴 스레드 유지 시간 |
-| RejectedExecutionHandler | 작업 거부 시 처리 정책 |
-
-**대표적인 작업 처리 순서**
-
-```text
-      작업 요청
-          │
-          ▼
-   Core 스레드 여유?
-      │        │
-     Yes       No
-      │        │
-      ▼        ▼
-   스레드     Queue 저장
-   생성         │
-             큐 포화?
-              │    │
-             No   Yes
-              │    │
-              ▼    ▼
-             대기  Max 스레드 생성
-                        │
-                   최대치 초과?
-                        │
-                        ▼
-                    작업 거부
-```
-
-※ 위 흐름은 일반적인 ThreadPoolExecutor의 작업 제출 동작을 단순화한 것이며, 실제 처리는 큐 종류와 설정에 따라 달라진다.
-
-**핵심**
-
-- 기본 스레드 수와 최대 스레드 수를 별도로 관리할 수 있다.
-- 작업 큐가 가득 차면 추가 스레드 생성 또는 작업 거부가 발생할 수 있다.
-- 서버 부하에 따라 스레드 수와 큐 크기를 조절해야 한다.
-
-### 8. Java 21 가상 스레드와 Spring Boot 비동기
-
-**가상 스레드(Virtual Thread)**
-
-Java 21에서는 가상 스레드를 정식 기능으로 제공한다.
-
-| 구분 | 플랫폼 스레드 | 가상 스레드 |
-|---|---|---|
-| 관리 | OS 스레드에 대응 | JVM이 경량 스레드로 관리 |
-| 생성 비용 | 상대적으로 큼 | 상대적으로 작음 |
-| 주요 활용 | 일반 작업, CPU 작업 등 | 대량의 동시 I/O 작업 |
-| 대표 API | Thread, ExecutorService | Thread.startVirtualThread(), newVirtualThreadPerTaskExecutor() |
-
-**Java 21 예제**
-
-```java
-import java.util.concurrent.*;
-
-public class Main {
-
-    public static void main(String[] args)
-            throws Exception {
-
-        try (ExecutorService executor =
-                Executors.newVirtualThreadPerTaskExecutor()) {
-
-            Future<String> future =
-                    executor.submit(() -> "작업 완료");
-
-            System.out.println(future.get());
-        }
-    }
-}
-```
-
-**주의사항**
-
-- 가상 스레드는 모든 작업을 병렬로 실행하는 기술이 아니다.
-- 대량의 I/O 대기 작업에서 특히 유용하다.
-- CPU 연산 중심 작업의 처리 성능이 자동으로 향상되지는 않는다.
-
-**Spring Boot @Async**
-
-Spring에서는 @Async를 이용하여 메서드를 비동기적으로 실행할 수 있다.
-
-```text
-Controller
-    │
-    ▼
-Service 호출
-    │
-    ▼
-@Async 프록시
-    │
-    ▼
-Executor / Thread Pool
-    │
-    ▼
-비동기 작업 실행
-```
-
-**핵심**
-
-- @EnableAsync로 비동기 메서드 실행 기능을 활성화한다.
-- @Async는 설정된 Executor를 통해 작업을 실행한다.
-- 기본적인 Spring 프록시 방식에서는 동일 객체 내부의 직접 메서드 호출에 @Async가 적용되지 않는다.
-- 스레드 풀 설정과 예외 처리 정책을 함께 고려해야 한다.
-
-### ✅ Day26 핵심 정리
-
-- 프로세스는 실행 중인 프로그램이고 스레드는 내부 실행 흐름이다.
-- 멀티스레드는 여러 작업을 동시에 또는 번갈아 처리한다.
-- start()는 새로운 스레드를 시작하고 run()은 일반 메서드 호출이다.
-- 스레드는 NEW, RUNNABLE, BLOCKED, WAITING, TIMED_WAITING, TERMINATED 상태를 가진다.
-- synchronized는 공유 데이터에 대한 상호 배제를 제공한다.
-- volatile은 가시성을 보장하지만 복합 연산의 원자성을 보장하지 않는다.
-- 스레드 풀은 스레드를 관리하고 재사용하여 작업을 실행한다.
-- ExecutorService는 작업 제출과 실행기 생명주기를 관리한다.
-- execute()는 Future를 반환하지 않고 submit()은 Future를 반환한다.
-- Future.get()은 비동기 작업 결과를 조회하며 필요하면 대기한다.
-- ThreadPoolExecutor는 기본 스레드 수, 최대 스레드 수, 작업 큐를 관리한다.
-- Java 21 가상 스레드는 대량의 동시 I/O 작업 처리에 유용하다.
-- Spring Boot에서는 @Async와 Executor를 이용하여 비동기 작업을 처리할 수 있다.
-
-</details>
-
-
----
-
-## Day27. Java 멀티스레드 심화 및 I/O
-
-<details>
-<summary>📖 핵심 내용 보기</summary>
-
-### 🎯 학습 목표
-
-멀티스레드 서버의 동작 원리와 스레드 풀의 자원 관리 방법을 이해하고, Java I/O 스트림을 활용하여 파일과 객체 데이터를 안전하게 읽고 쓸 수 있다.
-
-### 1. 멀티스레드 서버와 동시성
-
-멀티스레드는 하나의 프로세스에서 여러 실행 흐름을 이용하여 작업을 처리하는 방식이다.
-
-**싱글스레드와 멀티스레드 비교**
-
-| 구분 | 싱글스레드 | 멀티스레드 |
-|---|---|---|
-| 작업 처리 | 하나의 실행 흐름 | 여러 실행 흐름 |
-| I/O 대기 | 다른 작업 진행을 방해할 수 있음 | 다른 스레드에서 작업 진행 가능 |
-| 자원 관리 | 상대적으로 단순 | 동기화 및 자원 관리 필요 |
-| 주요 활용 | 순차 작업 | 동시 요청 및 I/O 처리 |
-
-**멀티스레드 서버 처리 구조**
-
-```text
-          Client 요청
-               │
-               ▼
-         ServerSocket
-               │
-            accept()
-               │
-               ▼
-           연결 수락
-               │
-               ▼
-       작업 실행 스레드
-               │
-               ▼
-          요청 및 응답
-```
-
-- ServerSocket.accept()는 연결 요청이 도착할 때까지 대기할 수 있다.
-- 클라이언트의 요청 처리를 별도 스레드에 위임하면 서버는 다음 연결을 수락할 수 있다.
-- 클라이언트마다 스레드를 무제한 생성하면 메모리 및 스케줄링 비용이 증가한다.
-
-**핵심**
-
-동시성(Concurrency)은 여러 작업의 진행 시간을 겹치게 하는 것이며, 병렬성(Parallelism)은 여러 작업을 실제로 동시에 실행하는 것이다.
-
-### 2. 경쟁 상태와 동기화
-
-경쟁 상태(Race Condition)는 여러 스레드가 공유 데이터에 접근할 때 실행 순서에 따라 결과가 달라지는 문제이다.
-
-**대표적인 동기화 방법**
-
-| 구분 | 역할 |
-|---|---|
-| synchronized | 동일 모니터를 이용한 상호 배제 |
-| wait() | 모니터 락을 해제하고 대기 |
-| notify() | 대기 중인 스레드 하나에 알림 |
-| notifyAll() | 대기 중인 스레드 전체에 알림 |
-
-**synchronized 예제**
+`count++`는 읽기·계산·쓰기의 복합 연산이므로 여러 스레드가 동시에 실행하면 값이 손실될 수 있다.
 
 ```java
 class Counter {
-
     private int count;
 
     public synchronized void increment() {
@@ -2451,116 +1788,29 @@ class Counter {
 }
 ```
 
-**핵심**
-
-- `count++`는 원자적 연산이 아니므로 동시 접근 시 값이 손실될 수 있다.
-- synchronized는 동일한 모니터 락을 사용하는 스레드 사이에서 임계 영역을 보호한다.
-- wait()는 모니터 락을 해제하고 대기한다.
-- notify()는 대기 중인 스레드를 깨우지만 즉시 락을 넘기는 것은 아니다.
-
-**주의사항**
-
-- wait(), notify(), notifyAll()은 해당 객체의 모니터 락을 보유한 상태에서 호출해야 한다.
-- wait()에서 깨어나면 조건을 다시 확인해야 하므로 일반적으로 while문과 함께 사용한다.
-- 스레드 간 락 획득 순서가 꼬이면 교착 상태(Deadlock)가 발생할 수 있다.
-
-### 3. 스레드 풀과 ExecutorService
-
-스레드 풀(Thread Pool)은 스레드를 관리하고 재사용하여 작업을 처리하는 구조이다.
-
-**Thread Pool 처리 흐름**
-
-```text
-       작업 요청
-           │
-           ▼
-        작업 큐
-           │
-           ▼
-       Thread Pool
-      ┌────┼────┐
-      ▼    ▼    ▼
-   Thread Thread Thread
-      │    │    │
-      └────┼────┘
-           │
-           ▼
-        작업 완료
-```
-
-**주요 스레드 풀**
-
-| 생성 메서드 | 특징 |
-|---|---|
-| newFixedThreadPool(n) | 고정된 수의 작업 스레드 중심으로 운영 |
-| newCachedThreadPool() | 필요에 따라 스레드 생성 및 재사용 |
-| newSingleThreadExecutor() | 단일 작업 실행 스레드 사용 |
-| newScheduledThreadPool(n) | 지연 및 주기적 작업 실행 |
-
-**ThreadPoolExecutor 주요 설정**
-
-| 설정 | 역할 |
-|---|---|
-| corePoolSize | 기본 스레드 수 |
-| maximumPoolSize | 최대 스레드 수 |
-| workQueue | 대기 작업 저장 |
-| keepAliveTime | 유휴 스레드 유지 시간 |
-| RejectedExecutionHandler | 작업 거부 정책 |
-
-**핵심**
-
-- 스레드 풀은 작업 실행과 스레드 관리를 분리한다.
-- 실행 중인 작업이 많으면 작업이 큐에서 대기할 수 있다.
-- 큐와 스레드의 수용 한도를 초과하면 작업이 거부될 수 있다.
-- ThreadPoolExecutor는 실행 자원과 과부하 정책을 직접 설정할 수 있다.
-
-**주의사항**
-
-- 무제한 스레드 생성은 메모리 고갈 및 문맥 교환 비용 증가를 유발할 수 있다.
-- newFixedThreadPool()은 기본적으로 제한 없는 작업 큐를 사용하므로 대기 작업 증가에 주의해야 한다.
-- shutdown()은 새 작업을 받지 않으며 제출된 작업의 완료를 허용한다.
-
-### 4. Callable과 Future를 이용한 결과 관리
-
-Runnable은 결과를 반환하지 않는 작업을 정의하고, Callable은 결과를 반환할 수 있는 작업을 정의한다.
-
-**Runnable과 Callable 비교**
-
-| 구분 | Runnable | Callable |
+| 기능 | 목적 | 주의사항 |
 |---|---|---|
-| 메서드 | run() | call() |
-| 반환값 | 없음 | 있음 |
-| Checked Exception 선언 | 불가능 | 가능 |
-| 주요 활용 | 결과가 필요 없는 작업 | 결과가 필요한 작업 |
+| `synchronized` | 동일 모니터 락의 상호 배제 및 가시성 | 락 경합·교착 상태 가능 |
+| `volatile` | 변수 변경의 가시성과 접근 순서 보장 | `count++`의 원자성은 보장 X |
+| `wait()` | 모니터 락 해제 후 대기 | 조건 검사는 `while` 사용 |
+| `notifyAll()` | 해당 모니터에서 대기 중인 스레드에 알림 | 호출 시 락 보유 필요 |
 
-**Future 주요 메서드**
+- `wait()`, `notify()`, `notifyAll()`은 해당 객체의 모니터를 소유한 상태에서 호출한다.
+- 공유 데이터 접근 시 동기화 범위를 일관되게 설계한다.
 
-| 메서드 | 역할 |
-|---|---|
-| get() | 결과 반환, 필요 시 대기 |
-| isDone() | 작업 완료 여부 |
-| isCancelled() | 취소 여부 |
-| cancel() | 작업 취소 시도 |
+### 4. ExecutorService와 Future
 
-**Java 예제**
+작업을 직접 Thread로 생성하는 대신 실행기에 제출하여 관리할 수 있다.
 
 ```java
 import java.util.concurrent.*;
 
 public class Main {
-
-    public static void main(String[] args)
-            throws Exception {
-
-        ExecutorService pool =
-                Executors.newFixedThreadPool(2);
-
+    public static void main(String[] args) throws Exception {
+        ExecutorService pool = Executors.newFixedThreadPool(2);
         try {
-            Future<Integer> future =
-                    pool.submit(() -> 10 + 20);
-
-            System.out.println(future.get()); // 30
-
+            Future<Integer> result = pool.submit(() -> 10 + 20);
+            System.out.println(result.get()); // 30
         } finally {
             pool.shutdown();
         }
@@ -2568,146 +1818,146 @@ public class Main {
 }
 ```
 
-**주의사항**
+| 구분 | 의미 |
+|---|---|
+| `Runnable` | 반환값 없는 작업, Checked Exception 선언 불가 |
+| `Callable<V>` | 결과를 반환하거나 Checked Exception 선언 가능 |
+| `execute()` | 작업 제출, Future 반환 X |
+| `submit()` | 작업 제출, Future 반환 |
+| `Future.get()` | 결과 조회, 미완료 시 대기 |
+| `shutdown()` | 새 작업 차단, 제출된 작업은 계속 처리 |
 
-- Future.get()은 작업이 완료되지 않았다면 호출 스레드를 대기시킨다.
-- cancel(true)는 실행 중인 작업에 인터럽트를 요청하지만 종료를 보장하지 않는다.
-- submit()으로 제출한 작업의 예외는 Future.get()에서 확인할 수 있다.
-- Spring Boot의 @Async도 Executor를 통한 비동기 실행 구조와 연결된다.
+**주의:** `Future.get()`은 블로킹될 수 있고, `cancel(true)`는 중단을 **시도**한다.
 
-### 5. Java I/O와 스트림(Stream)
+### 5. ThreadPoolExecutor 자원 관리
 
-Java I/O(Input/Output)는 프로그램이 외부 데이터를 읽거나 외부로 출력하기 위한 기능이다.
-
-**Input과 Output**
+| 설정 | 역할 |
+|---|---|
+| `corePoolSize` | 기본 스레드 수 |
+| `maximumPoolSize` | 최대 스레드 수 |
+| `workQueue` | 작업 대기 큐 |
+| `keepAliveTime` | 유휴 스레드 유지 시간 |
+| `RejectedExecutionHandler` | 포화 시 작업 거부 정책 |
 
 ```text
-파일 / 키보드 / 네트워크
-            │
-            ▼
-        Input Stream
-            │
-            ▼
-       Java Program
-            │
-            ▼
-       Output Stream
-            │
-            ▼
-파일 / 화면 / 네트워크
+작업 제출 → 기본 스레드 생성 또는 작업 큐 대기
+         → 큐 포화 시 최대치 내에서 스레드 추가
+         → 스레드·큐 모두 포화 시 거부 정책 적용
 ```
 
-**I/O 스트림 종류**
+`newFixedThreadPool()`은 기본적으로 경계가 없는 대기 큐를 사용한다. 실제 서버에서는 스레드 수뿐 아니라 **대기 큐·부하·종료 정책**까지 함께 설계해야 한다.
 
-| 구분 | Byte Stream | Character Stream |
+### 6. Java 21 가상 스레드와 Spring @Async
+
+가상 스레드(Virtual Thread)는 JVM이 관리하는 경량 스레드로, 많은 수의 **동시 I/O 대기 작업**에 유리하다.
+
+```java
+import java.util.concurrent.*;
+
+public class Main {
+    public static void main(String[] args) throws Exception {
+        try (ExecutorService executor =
+                 Executors.newVirtualThreadPerTaskExecutor()) {
+            Future<String> result = executor.submit(() -> "완료");
+            System.out.println(result.get());
+        }
+    }
+}
+```
+
+- 가상 스레드는 CPU 작업을 자동으로 빠르게 만들지 않는다.
+- Spring의 `@EnableAsync`·`@Async`는 설정된 Executor를 통해 메서드를 비동기로 실행할 수 있다.
+- 기본 프록시 방식에서는 **같은 객체 내부의 직접 호출**에 `@Async`가 적용되지 않는다.
+
+### ✅ Day26 핵심 정리
+
+- 스레드는 프로세스 내부의 실행 흐름이고 공유 자원 접근에는 동기화가 필요할 수 있다.
+- `start()`와 `run()`은 다르며, `join()`은 종료를 기다린다.
+- `synchronized`는 상호 배제, `volatile`은 가시성 중심이다.
+- `ExecutorService`는 작업 실행과 스레드 관리를 분리하며 `Future`는 결과를 다룬다.
+- 스레드 풀의 **큐·스레드·거부 정책**, 가상 스레드의 **I/O 중심 활용**을 이해한다.
+
+</details>
+
+---
+
+## Day27. Java 멀티스레드 심화 및 I/O
+
+<details>
+<summary>📖 핵심 내용 보기</summary>
+
+### 🎯 학습 목표
+
+다중 클라이언트 서버에서 발생하는 동시성 문제를 이해하고, Java의 바이트·문자 스트림 및 직렬화 개념을 익힌다.
+
+### 1. 멀티스레드 서버와 동기화
+
+```text
+ServerSocket.accept() → 클라이언트 연결 수락
+                     → 담당 작업 실행(Thread/Executor)
+                     → Socket 입력·출력
+                     → 연결 종료 시 자원 정리
+```
+
+- `accept()`·`read()`는 데이터나 연결을 기다리는 동안 블로킹될 수 있다.
+- 클라이언트별 작업을 분리하면 다른 연결의 요청도 처리할 수 있다.
+- 여러 스레드가 공유하는 접속자 목록·상태는 동시성 제어가 필요하다.
+- `wait()`에서는 깨어난 후에도 조건을 다시 확인하고, `notify()`는 즉시 락을 넘기는 동작이 아니다.
+- 무제한 스레드 생성 대신 Thread Pool 등을 고려한다(Day26 참고).
+
+### 2. Java I/O의 기본 구조
+
+Java I/O는 데이터를 **어디에서 읽고 어디에 쓸지**에 따라 입력·출력 스트림을 선택한다.
+
+| 처리 대상 | 입력 | 출력 |
 |---|---|---|
-| 처리 대상 | 바이트 데이터 | 문자 데이터 |
-| 입력 | InputStream | Reader |
-| 출력 | OutputStream | Writer |
-| 대표 용도 | 이미지, 바이너리 파일 | 텍스트 파일 |
+| 이미지·바이너리 | `InputStream` | `OutputStream` |
+| 텍스트 | `Reader` | `Writer` |
+| 파일 바이트 | `FileInputStream` | `FileOutputStream` |
+| 파일 문자 | `FileReader` | `FileWriter` |
+| 버퍼 기반 문자 | `BufferedReader` | `BufferedWriter` |
 
-**주요 클래스**
+```text
+파일 / 네트워크 → 입력 스트림 → Java 프로그램 → 출력 스트림 → 파일 / 네트워크
+```
 
-| 클래스 | 역할 |
+**핵심:** I/O의 스트림은 데이터 이동 통로이고, Day30의 `Stream API`는 컬렉션 데이터 가공을 위한 별도 기능이다.
+
+### 3. File과 입출력 메서드
+
+`java.io.File`은 파일·디렉터리의 경로와 정보를 나타내며, 파일 내용을 직접 읽거나 쓰지는 않는다.
+
+| 메서드 | 기능 |
 |---|---|
-| File | 파일 및 디렉터리 경로와 정보 관리 |
-| FileInputStream | 파일에서 바이트 읽기 |
-| FileOutputStream | 파일에 바이트 쓰기 |
-| FileReader | 파일에서 문자 읽기 |
-| FileWriter | 파일에 문자 쓰기 |
-| BufferedReader | 버퍼를 이용한 효율적인 문자 읽기 |
-| BufferedWriter | 버퍼를 이용한 효율적인 문자 쓰기 |
+| `exists()` | 파일·디렉터리 존재 여부 |
+| `length()` | 파일 크기 |
+| `mkdirs()` | 필요한 부모 디렉터리 포함 생성 |
+| `createNewFile()` | 새 파일 생성 시도 |
+| `delete()` | 파일·빈 디렉터리 삭제 |
 
-**핵심**
+- `InputStream.read()`는 더 읽을 데이터가 없으면 `-1`을 반환한다.
+- `BufferedReader.readLine()`은 파일 끝에서 `null`을 반환한다.
+- 바이너리는 바이트 스트림, 문자는 문자셋을 지정한 문자 스트림으로 처리한다.
 
-- 스트림은 데이터가 이동하는 흐름을 표현한다.
-- 입력 스트림과 출력 스트림은 역할이 구분된다.
-- 바이너리 데이터는 바이트 스트림으로 처리한다.
-- 텍스트 데이터는 문자 스트림을 이용하여 처리할 수 있다.
+### 4. 버퍼와 안전한 자원 관리
 
-### 6. File 클래스와 바이트 스트림
-
-File 클래스는 파일이나 디렉터리의 경로 및 메타데이터를 관리한다.
-
-**File 주요 메서드**
-
-| 메서드 | 역할 |
-|---|---|
-| exists() | 파일 또는 디렉터리 존재 여부 |
-| getName() | 이름 조회 |
-| length() | 파일 크기 조회 |
-| mkdir() | 디렉터리 생성 |
-| mkdirs() | 상위 디렉터리까지 생성 |
-| createNewFile() | 새 파일 생성 시도 |
-| delete() | 파일 또는 빈 디렉터리 삭제 |
-
-**주의:** File은 파일 내용을 직접 읽거나 쓰는 클래스가 아니다.
-
-**바이트 스트림**
-
-| 클래스 | 역할 |
-|---|---|
-| FileInputStream | 파일의 바이트 데이터 읽기 |
-| FileOutputStream | 파일에 바이트 데이터 쓰기 |
-| BufferedInputStream | 버퍼 기반 바이트 입력 |
-| BufferedOutputStream | 버퍼 기반 바이트 출력 |
-| DataInputStream | 기본형 데이터를 바이트 형식으로 읽기 |
-| DataOutputStream | 기본형 데이터를 바이트 형식으로 쓰기 |
-
-**핵심**
-
-- File은 경로와 파일 정보를 관리한다.
-- 실제 데이터 입출력에는 스트림을 사용한다.
-- InputStream.read()는 더 이상 읽을 바이트가 없으면 -1을 반환한다.
-- 바이너리 파일을 복사할 때는 InputStream과 OutputStream을 사용할 수 있다.
-
-### 7. 문자 스트림과 Buffered I/O
-
-문자 스트림은 텍스트 데이터를 읽고 쓰기 위해 사용한다.
-
-**Reader와 Writer**
-
-| 클래스 | 역할 |
-|---|---|
-| FileReader | 파일에서 문자 읽기 |
-| FileWriter | 파일에 문자 쓰기 |
-| BufferedReader | 문자 입력 버퍼 및 readLine() 제공 |
-| BufferedWriter | 문자 출력 버퍼 및 newLine() 제공 |
-
-**Java 예제**
+버퍼는 작은 I/O 작업을 묶어 호출 횟수를 줄일 수 있다. `try-with-resources`는 `AutoCloseable` 자원을 자동으로 닫는다.
 
 ```java
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 
 public class Main {
-
-    public static void main(String[] args)
-            throws IOException {
-
-        // 파일 쓰기
-        try (BufferedWriter writer =
-                new BufferedWriter(
-                    new FileWriter(
-                        "study.txt",
-                        StandardCharsets.UTF_8
-                    ))) {
-
-            writer.write("Java IO");
+    public static void main(String[] args) throws IOException {
+        try (BufferedWriter writer = new BufferedWriter(
+                 new FileWriter("study.txt", StandardCharsets.UTF_8))) {
+            writer.write("Java I/O");
             writer.newLine();
-            writer.write("Thread");
         }
 
-        // 파일 읽기
-        try (BufferedReader reader =
-                new BufferedReader(
-                    new FileReader(
-                        "study.txt",
-                        StandardCharsets.UTF_8
-                    ))) {
-
+        try (BufferedReader reader = new BufferedReader(
+                 new FileReader("study.txt", StandardCharsets.UTF_8))) {
             String line;
-
             while ((line = reader.readLine()) != null) {
                 System.out.println(line);
             }
@@ -2716,115 +1966,29 @@ public class Main {
 }
 ```
 
-**Buffered I/O의 장점**
+**주의:** 문자셋이 맞지 않으면 텍스트가 깨질 수 있다. `FileWriter`는 기본적으로 기존 파일을 덮어쓴다.
 
-- 버퍼를 이용하여 작은 입출력 요청을 묶어 처리한다.
-- 실제 저장 장치에 대한 입출력 호출 횟수를 줄일 수 있다.
-- BufferedReader의 readLine()으로 텍스트를 줄 단위로 읽을 수 있다.
-
-**주의사항**
-
-- Reader.read()는 파일 끝에서 -1을 반환한다.
-- BufferedReader.readLine()은 파일 끝에서 null을 반환한다.
-- FileWriter의 append 옵션을 사용하면 기존 파일 끝에 내용을 추가할 수 있다.
-- try-with-resources를 사용하면 작업 종료 시 스트림을 자동으로 닫을 수 있다.
-
-### 8. 객체 직렬화와 JSON
-
-직렬화(Serialization)는 객체의 상태를 저장하거나 전송할 수 있는 데이터 형식으로 변환하는 과정이다.
-
-**Java 객체 직렬화**
-
-| 클래스 및 인터페이스 | 역할 |
-|---|---|
-| Serializable | 직렬화 가능 객체 표시 |
-| ObjectOutputStream | 객체를 직렬화하여 출력 |
-| ObjectInputStream | 직렬화된 객체 복원 |
-| writeObject() | 객체 직렬화 |
-| readObject() | 객체 역직렬화 |
-
-**직렬화 및 역직렬화 흐름**
-
-```text
-       Java Object
-            │
-            ▼
-    ObjectOutputStream
-            │
-            ▼
-      Binary Data
-            │
-            ▼
-    ObjectInputStream
-            │
-            ▼
-       Java Object
-```
-
-**Java 직렬화와 JSON 비교**
+### 5. 객체 직렬화와 JSON
 
 | 구분 | Java 직렬화 | JSON |
 |---|---|---|
-| 데이터 형식 | Java 전용 바이너리 형식 | 텍스트 형식 |
-| 주요 용도 | Java 객체 상태 저장·복원 | 시스템 간 데이터 교환 |
-| 호환성 | Java 중심 | 다양한 언어에서 지원 |
-| 대표 활용 | 내부 객체 직렬화 | 웹 API 요청 및 응답 |
+| 형식 | Java 전용 바이너리 | 텍스트 |
+| 주요 API | `Serializable`, `ObjectOutputStream`, `ObjectInputStream` | Jackson 등의 JSON 라이브러리 |
+| 사용 | Java 객체 상태 저장·복원 | 언어 간 API 데이터 교환 |
 
-**JSON 예시**
-
-```json
-{
-  "sabun": 1,
-  "name": "홍길동"
-}
-```
-
-**실무 활용**
-
-```text
-텍스트 파일
-    │
-    ▼
-FileReader
-    │
-    ▼
-BufferedReader
-    │
-    ▼
-Java Object
-    │
-    ├── ObjectOutputStream → 바이너리 파일
-    │
-    └── JSON 변환 → 웹 API
-```
-
-**주의사항**
-
-- ObjectOutputStream으로 직렬화할 클래스는 일반적으로 Serializable을 구현해야 한다.
-- Java 기본 직렬화는 클래스 변경과 보안 문제를 고려해야 한다.
-- 신뢰할 수 없는 데이터의 Java 역직렬화는 보안 위험이 있으므로 피하는 것이 좋다.
-- JSON 변환은 일반적으로 Jackson 등의 라이브러리를 이용한다.
-- 파일과 스트림은 사용 후 반드시 적절히 닫아야 한다.
+- 직렬화는 객체 상태를 저장·전송 가능한 형식으로 변환하는 과정이다.
+- Java 기본 직렬화에서는 보통 `Serializable`을 구현하고 `writeObject()`·`readObject()`를 사용한다.
+- **신뢰할 수 없는 데이터의 Java 역직렬화는 보안 위험이 있으므로 피한다.**
 
 ### ✅ Day27 핵심 정리
 
-- 멀티스레드는 여러 작업을 동시에 또는 번갈아 수행할 수 있도록 한다.
-- 멀티스레드 서버는 여러 클라이언트의 요청을 처리하는 데 활용된다.
-- 경쟁 상태는 공유 데이터의 접근 순서에 따라 결과가 달라지는 문제이다.
-- synchronized는 공유 자원의 임계 영역을 보호한다.
-- Thread Pool은 스레드를 관리하고 재사용하여 자원 사용을 제어한다.
-- ThreadPoolExecutor는 스레드 수, 작업 큐, 작업 거부 정책 등을 설정한다.
-- Callable은 결과를 반환할 수 있으며 Future는 비동기 작업의 결과를 관리한다.
-- Java I/O는 외부 데이터를 읽고 쓰는 기능을 제공한다.
-- File은 파일과 디렉터리의 경로 및 정보를 관리한다.
-- 바이트 스트림은 바이너리 데이터, 문자 스트림은 텍스트 데이터 처리에 활용한다.
-- BufferedReader와 BufferedWriter는 버퍼를 이용한 효율적인 문자 입출력을 지원한다.
-- try-with-resources는 I/O 자원의 자동 정리에 사용한다.
-- 직렬화는 객체의 상태를 저장하거나 전송 가능한 데이터 형태로 변환한다.
-- JSON은 서로 다른 언어와 시스템 사이의 데이터 교환에 널리 사용된다.
+- 다중 클라이언트 서버는 연결 수락과 통신 작업을 분리하여 처리한다.
+- 공유 접속자 목록과 상태는 동기화가 필요하다.
+- Java I/O는 바이트·문자, 입력·출력 목적에 따라 스트림을 선택한다.
+- 버퍼 및 try-with-resources로 효율성과 안전한 자원 정리를 높인다.
+- Java 직렬화와 JSON은 형식·호환성·사용 목적이 다르다.
 
 </details>
-
 
 ---
 
@@ -2835,79 +1999,38 @@ Java Object
 
 ### 🎯 학습 목표
 
-Java I/O 스트림의 구조와 역할을 이해하고, 데이터 종류와 처리 목적에 맞는 스트림을 조합하여 파일 입출력, 직렬화 및 자원 관리를 구현한다.
+스트림을 목적에 따라 조합하여 파일 복사·문자 변환·기본형 입출력·객체 직렬화 및 NIO.2 파일 관리를 수행한다.
 
-### 1. Java I/O와 스트림 선택 기준
+### 1. 스트림 선택과 보조 스트림
 
-스트림(Stream)은 프로그램과 외부 장치 사이에서 데이터가 이동하는 통로이다.
-
-**입출력의 기본 구조**
+| 작업 | 주요 클래스·API |
+|---|---|
+| 바이너리 읽기·쓰기 | `FileInputStream` / `FileOutputStream` |
+| 텍스트 읽기·쓰기 | `FileReader` / `FileWriter` |
+| 버퍼 처리 | `BufferedInputStream`, `BufferedReader` 등 |
+| 바이트 ↔ 문자 변환 | `InputStreamReader`, `OutputStreamWriter` |
+| 기본형 바이너리 저장 | `DataInputStream`, `DataOutputStream` |
+| 객체 직렬화 | `ObjectInputStream`, `ObjectOutputStream` |
+| 형식화 출력 | `PrintStream`, `PrintWriter` |
+| 경로 및 파일 조작 | `Path`, `Files` |
 
 ```text
-외부 데이터 ── Input ──▶ Java Program
-외부 데이터 ◀─ Output ── Java Program
+FileInputStream → InputStreamReader(UTF-8) → BufferedReader → readLine()
 ```
 
-**스트림 종류**
+보조 스트림은 다른 스트림을 감싸 버퍼·인코딩 변환 등의 기능을 추가한다.
 
-| 구분 | 바이트 스트림 | 문자 스트림 |
-|---|---|---|
-| 처리 단위 | byte | char |
-| 입력 | InputStream | Reader |
-| 출력 | OutputStream | Writer |
-| 주요 데이터 | 이미지, 영상, PDF, 바이너리 | TXT, CSV, 텍스트 |
-
-**스트림 선택 기준**
-
-| 처리 목적 | 주요 클래스 |
-|---|---|
-| 바이너리 파일 읽기 | FileInputStream |
-| 바이너리 파일 쓰기 | FileOutputStream |
-| 텍스트 파일 읽기 | FileReader |
-| 텍스트 파일 쓰기 | FileWriter |
-| 효율적인 문자 입출력 | BufferedReader, BufferedWriter |
-| 기본형 데이터 입출력 | DataInputStream, DataOutputStream |
-| 객체 직렬화 | ObjectInputStream, ObjectOutputStream |
-| 형식화된 문자 출력 | PrintStream, PrintWriter |
-
-**핵심**
-
-- 데이터의 종류에 따라 바이트 또는 문자 스트림을 선택한다.
-- 입력과 출력의 방향에 따라 사용하는 클래스가 다르다.
-- 여러 스트림을 결합하여 기능을 확장할 수 있다.
-
-### 2. 바이트 스트림과 파일 복사
-
-바이트 스트림은 데이터를 1바이트 단위로 처리하는 입출력 스트림이다.
-
-**주요 메서드**
-
-| 메서드 | 역할 |
-|---|---|
-| read() | 1바이트 읽기 |
-| read(byte[]) | 바이트 배열로 읽기 |
-| write(int) | 1바이트 쓰기 |
-| write(byte[], int, int) | 지정한 범위의 바이트 쓰기 |
-| close() | 스트림 닫기 |
-
-**바이너리 파일 복사 예제**
+### 2. 바이트 스트림으로 파일 복사
 
 ```java
 import java.io.*;
 
 public class Main {
-
-    public static void main(String[] args)
-            throws IOException {
-
-        try (InputStream in =
-                    new FileInputStream("photo.jpg");
-             OutputStream out =
-                    new FileOutputStream("copy.jpg")) {
-
+    public static void main(String[] args) throws IOException {
+        try (InputStream in = new FileInputStream("source.bin");
+             OutputStream out = new FileOutputStream("copy.bin")) {
             byte[] buffer = new byte[8192];
             int length;
-
             while ((length = in.read(buffer)) != -1) {
                 out.write(buffer, 0, length);
             }
@@ -2916,260 +2039,30 @@ public class Main {
 }
 ```
 
-※ 실행 전에 `photo.jpg` 파일이 있어야 한다.
-
-**핵심**
-
-- FileInputStream은 파일의 바이트를 읽는다.
-- FileOutputStream은 파일에 바이트를 기록한다.
-- read()는 파일 끝에서 -1을 반환한다.
-- 배열을 사용하면 한 번에 여러 바이트를 처리할 수 있다.
-
-**주의사항**
-
-- read(byte[])가 항상 배열 전체를 채우는 것은 아니다.
-- write()에는 실제 읽은 길이를 전달해야 한다.
-- 바이너리 파일을 문자 스트림으로 처리하면 데이터가 손상될 수 있다.
-
-### 3. 문자 스트림과 텍스트 입출력
-
-문자 스트림은 텍스트 데이터를 문자 단위로 읽고 쓰는 스트림이다.
-
-**주요 클래스**
-
-| 클래스 | 역할 |
-|---|---|
-| FileReader | 파일의 문자 데이터 읽기 |
-| FileWriter | 파일에 문자 데이터 쓰기 |
-| BufferedReader | 버퍼 기반 문자 입력 |
-| BufferedWriter | 버퍼 기반 문자 출력 |
-
-**문자 스트림 예제**
-
-```java
-import java.io.*;
-import java.nio.charset.StandardCharsets;
-
-public class Main {
-
-    public static void main(String[] args)
-            throws IOException {
-
-        try (Writer writer = new FileWriter(
-                "memo.txt",
-                StandardCharsets.UTF_8,
-                true)) {
-
-            writer.write("자바 입출력\n");
-        }
-
-        try (Reader reader = new FileReader(
-                "memo.txt",
-                StandardCharsets.UTF_8)) {
-
-            int ch;
-
-            while ((ch = reader.read()) != -1) {
-                System.out.print((char) ch);
-            }
-        }
-    }
-}
-```
-
-**FileWriter 생성 옵션**
-
-| 옵션 | 동작 |
-|---|---|
-| append = false | 기존 파일 내용 덮어쓰기 |
-| append = true | 기존 파일 끝에 내용 추가 |
-
-**핵심**
-
-- Reader와 Writer는 텍스트 처리에 사용한다.
-- 문자 인코딩을 명시하면 환경에 따른 문자 깨짐을 줄일 수 있다.
-- FileWriter의 append 옵션으로 기존 파일에 내용을 이어 쓸 수 있다.
-
-### 4. 보조 스트림과 버퍼·문자 변환
-
-보조 스트림은 기존 스트림을 감싸 추가 기능을 제공하는 스트림이다.
-
-**주요 보조 스트림**
-
-| 클래스 | 역할 |
-|---|---|
-| BufferedInputStream | 버퍼 기반 바이트 입력 |
-| BufferedOutputStream | 버퍼 기반 바이트 출력 |
-| BufferedReader | 버퍼 기반 문자 입력 |
-| BufferedWriter | 버퍼 기반 문자 출력 |
-| InputStreamReader | 바이트를 문자로 디코딩 |
-| OutputStreamWriter | 문자를 바이트로 인코딩 |
-
-**스트림 연결 구조**
-
-```text
-FileInputStream
-      │
-      ▼
-InputStreamReader
-      │
-      ▼
-BufferedReader
-      │
-      ▼
-Java Program
-```
-
-**문자 변환과 버퍼를 결합한 예제**
-
-```java
-import java.io.*;
-import java.nio.charset.StandardCharsets;
-
-public class Main {
-
-    public static void main(String[] args)
-            throws IOException {
-
-        try (BufferedReader reader =
-                new BufferedReader(
-                    new InputStreamReader(
-                        new FileInputStream("memo.txt"),
-                        StandardCharsets.UTF_8))) {
-
-            String line;
-
-            while ((line = reader.readLine()) != null) {
-                System.out.println(line);
-            }
-        }
-    }
-}
-```
-
-**주요 메서드**
-
-| 메서드 | 역할 |
-|---|---|
-| readLine() | 한 줄씩 읽기 |
-| newLine() | 줄 구분자 쓰기 |
-| flush() | 버퍼에 남은 출력 데이터 전달 |
-| close() | 스트림과 관련 자원 닫기 |
-
-**핵심**
-
-- 보조 스트림은 기존 스트림을 감싸 기능을 확장한다.
-- 버퍼는 작은 입출력 작업을 묶어 처리하여 호출 횟수를 줄일 수 있다.
-- InputStreamReader와 OutputStreamWriter는 문자 인코딩 변환을 담당한다.
-- readLine()은 파일 끝에서 null을 반환한다.
-
-**주의사항**
-
-- 문자 인코딩과 디코딩에 사용하는 문자셋이 일치해야 한다.
-- flush()는 버퍼의 데이터를 전달하지만 디스크 영구 저장까지 보장하지 않는다.
-- 보조 스트림을 닫으면 일반적으로 연결된 하위 스트림도 닫힌다.
-
-### 5. 기본형 스트림과 프린트 스트림
-
-**DataInputStream / DataOutputStream**
-
-기본형 데이터를 지정된 바이너리 형식으로 읽고 쓰는 보조 스트림이다.
-
-| 메서드 | 역할 |
-|---|---|
-| writeInt() / readInt() | int 저장 및 복원 |
-| writeDouble() / readDouble() | double 저장 및 복원 |
-| writeBoolean() / readBoolean() | boolean 저장 및 복원 |
-| writeUTF() / readUTF() | 수정 UTF-8 형식의 문자열 저장 및 복원 |
-
-**기본형 데이터 저장 예제**
-
-```java
-import java.io.*;
-
-public class Main {
-
-    public static void main(String[] args)
-            throws IOException {
-
-        try (DataOutputStream out =
-                new DataOutputStream(
-                    new FileOutputStream("score.dat"))) {
-
-            out.writeInt(100);
-            out.writeDouble(95.5);
-        }
-
-        try (DataInputStream in =
-                new DataInputStream(
-                    new FileInputStream("score.dat"))) {
-
-            System.out.println(in.readInt());    // 100
-            System.out.println(in.readDouble()); // 95.5
-        }
-    }
-}
-```
-
-**PrintStream / PrintWriter**
-
-데이터를 읽기 쉬운 문자 형식으로 출력할 때 사용한다.
-
-| 메서드 | 역할 |
-|---|---|
-| print() | 값 출력 |
-| println() | 값 출력 후 줄바꿈 |
-| printf() | 형식 지정 출력 |
-
-**주의사항**
-
-- DataOutputStream과 DataInputStream은 쓰기·읽기 순서 및 타입을 일치시켜야 한다.
-- 기본형 데이터 스트림은 사람이 읽는 텍스트 형식이 아니다.
-- PrintStream과 PrintWriter는 형식화된 출력에 사용한다.
-
-### 6. 객체 직렬화(Serialization)
-
-객체 직렬화는 Java 객체의 상태를 바이트 데이터로 변환하는 기능이다.
-
-**직렬화 구조**
-
-```text
-Java Object
-     │
-     ▼
-ObjectOutputStream
-     │
-     ▼
-Binary File
-     │
-     ▼
-ObjectInputStream
-     │
-     ▼
-Java Object
-```
-
-**주요 구성 요소**
-
-| 요소 | 역할 |
-|---|---|
-| Serializable | 직렬화 가능 여부 표시 |
-| ObjectOutputStream | 객체 직렬화 |
-| ObjectInputStream | 객체 역직렬화 |
-| writeObject() | 객체 저장 |
-| readObject() | 객체 복원 |
-| transient | 기본 직렬화 대상에서 필드 제외 |
-| serialVersionUID | 직렬화 클래스 버전 식별 |
-
-**Java 예제**
+※ 실행 전 `source.bin` 파일이 필요하다. `read(buffer)`가 항상 배열 전체를 채우는 것은 아니므로 **반환된 길이만큼** 써야 한다.
+
+### 3. 문자 스트림과 인코딩
+
+- `Reader`·`Writer`는 문자 처리용이며, `StandardCharsets.UTF_8` 등을 명시하면 환경 차이를 줄일 수 있다.
+- `BufferedReader.readLine()`은 한 줄씩 읽고 EOF에서 `null`을 반환한다.
+- `BufferedWriter.newLine()`은 플랫폼의 줄 구분자를 출력한다.
+- `flush()`는 버퍼를 내보내지만 디스크 영구 저장까지 보장하지 않는다.
+- `FileWriter(path, charset, true)`의 마지막 인자는 기존 파일에 **추가(append)** 여부이다.
+
+### 4. Data Stream과 객체 직렬화
+
+| 종류 | 주요 메서드 | 특징 |
+|---|---|---|
+| Data Stream | `writeInt()` / `readInt()` 등 | 쓰기·읽기 순서와 타입이 일치해야 함 |
+| Object Stream | `writeObject()` / `readObject()` | 객체 그래프 직렬화·복원 |
+| `transient` | 필드 선언에 사용 | 기본 직렬화 대상에서 제외 |
+| `serialVersionUID` | 클래스 버전 식별 | 직렬화 호환성 확인에 관여 |
 
 ```java
 import java.io.*;
 
 class Student implements Serializable {
-
     private static final long serialVersionUID = 1L;
-
     String name;
     transient String password;
 
@@ -3180,200 +2073,61 @@ class Student implements Serializable {
 }
 
 public class Main {
-
-    public static void main(String[] args)
-            throws IOException, ClassNotFoundException {
-
-        try (ObjectOutputStream out =
-                new ObjectOutputStream(
-                    new FileOutputStream("student.dat"))) {
-
-            out.writeObject(
-                new Student("홍길동", "secret")
-            );
+    public static void main(String[] args) throws Exception {
+        try (ObjectOutputStream out = new ObjectOutputStream(
+                 new FileOutputStream("student.dat"))) {
+            out.writeObject(new Student("홍길동", "secret"));
         }
-
-        try (ObjectInputStream in =
-                new ObjectInputStream(
-                    new FileInputStream("student.dat"))) {
-
-            Student student =
-                    (Student) in.readObject();
-
-            System.out.println(student.name);     // 홍길동
-            System.out.println(student.password); // null
+        try (ObjectInputStream in = new ObjectInputStream(
+                 new FileInputStream("student.dat"))) {
+            Student restored = (Student) in.readObject();
+            System.out.println(restored.name);     // 홍길동
+            System.out.println(restored.password); // null
         }
     }
 }
 ```
 
-**주의사항**
+**주의:** `transient`는 암호화 기능이 아니며, 외부·비신뢰 데이터의 Java 역직렬화는 피한다.
 
-- Serializable은 직렬화를 허용하는 마커 인터페이스이다.
-- transient 필드는 기본 직렬화에서 제외되어 복원 시 기본값을 가진다.
-- transient는 암호화 기능이 아니다.
-- 신뢰할 수 없는 데이터의 Java 역직렬화는 보안 위험이 있으므로 피해야 한다.
-- 웹 API 데이터 교환에는 일반적으로 JSON 등의 형식을 사용한다.
+### 5. File · Path · Files
 
-### 7. File, Path, Files를 이용한 파일 관리
-
-Java는 파일 경로와 파일 작업을 관리하기 위한 API를 제공한다.
-
-| 구분 | 역할 |
+| 타입 | 역할 |
 |---|---|
-| File | 기존 파일·디렉터리 경로 및 정보 관리 |
-| Path | 파일 시스템의 경로 표현 |
-| Files | 파일 생성·복사·이동·삭제 및 입출력 |
-| StandardCopyOption | 복사·이동 옵션 설정 |
-
-**Files 주요 메서드**
-
-| 메서드 | 역할 |
-|---|---|
-| exists() | 경로 존재 여부 |
-| createDirectories() | 디렉터리 생성 |
-| readString() | 텍스트 파일 읽기 |
-| writeString() | 텍스트 파일 쓰기 |
-| copy() | 파일 복사 |
-| move() | 파일 이동 |
-| deleteIfExists() | 존재하는 파일 또는 빈 디렉터리 삭제 |
-
-**Java 예제**
+| `File` | 전통적인 파일·디렉터리 경로 및 정보 |
+| `Path` | 파일 시스템 경로 표현 |
+| `Files` | 생성·읽기·쓰기·복사·이동·삭제 유틸리티 |
 
 ```java
-import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 
 public class Main {
-
-    public static void main(String[] args)
-            throws IOException {
-
+    public static void main(String[] args) throws Exception {
         Path dir = Path.of("data");
-
         Files.createDirectories(dir);
+        Path path = dir.resolve("memo.txt");
 
-        Path source = dir.resolve("memo.txt");
-
-        Files.writeString(
-            source, "Java I/O", StandardCharsets.UTF_8
-        );
-
-        String text = Files.readString(
-            source, StandardCharsets.UTF_8
-        );
-
-        System.out.println(text);
-
-        Files.copy(
-            source,
-            dir.resolve("copy.txt"),
-            StandardCopyOption.REPLACE_EXISTING
-        );
+        Files.writeString(path, "Java I/O", StandardCharsets.UTF_8);
+        System.out.println(Files.readString(path, StandardCharsets.UTF_8));
+        Files.copy(path, dir.resolve("copy.txt"),
+                   StandardCopyOption.REPLACE_EXISTING);
     }
 }
 ```
 
-**핵심**
-
-- Path는 파일 시스템 경로를 표현한다.
-- Files는 파일과 디렉터리를 조작하는 유틸리티이다.
-- 간단한 파일 읽기·쓰기는 Files API로 처리할 수 있다.
-- 복잡한 스트림 구성 없이 파일 복사와 이동을 수행할 수 있다.
-
-**주의사항**
-
-- Files.readString()은 파일 내용을 메모리에 읽으므로 대용량 파일에는 주의한다.
-- 덮어쓰기 옵션이 없으면 기존 대상 파일 때문에 복사에 실패할 수 있다.
-- 파일 작업은 IOException 등 예외 처리를 고려해야 한다.
-
-### 8. try-with-resources와 I/O 파이프라인 설계
-
-I/O 스트림은 파일 핸들 등의 자원을 사용하므로 작업이 끝나면 적절하게 닫아야 한다.
-
-**try-with-resources**
-
-- AutoCloseable을 구현한 자원을 자동으로 닫는다.
-- 정상 종료와 예외 발생 시 모두 자원 정리를 수행한다.
-- 여러 자원을 선언하면 선언의 역순으로 닫는다.
-
-**I/O 선택 흐름**
-
-```text
-처리할 데이터 확인
-         │
-         ▼
-    텍스트 데이터인가?
-      │          │
-     Yes         No
-      │          │
-      ▼          ▼
- Reader/Writer  InputStream/OutputStream
-      │          │
-      ▼          ▼
- 인코딩 변환?   데이터 종류 확인
-      │          │
-      ▼          ├── 기본형 → Data Stream
- InputStreamReader│
- OutputStreamWriter
-                 └── 객체 → Object Stream
-      │          │
-      └────┬─────┘
-           │
-           ▼
-      성능 개선 필요?
-           │
-           ▼
-     Buffered Stream
-           │
-           ▼
-    try-with-resources
-           │
-           ▼
-         작업 종료
-```
-
-**실전 활용 기준**
-
-| 상황 | 권장 방법 |
-|---|---|
-| 이미지·영상 등 바이너리 복사 | FileInputStream / FileOutputStream |
-| 대용량 바이너리 복사 | 버퍼를 이용한 반복 읽기·쓰기 |
-| 텍스트 한 줄씩 읽기 | BufferedReader |
-| 텍스트 파일 생성·수정 | FileWriter / BufferedWriter |
-| 문자셋 변환 | InputStreamReader / OutputStreamWriter |
-| 기본형 데이터 저장 | DataOutputStream |
-| Java 객체 상태 저장 | ObjectOutputStream |
-| 간단한 텍스트 파일 처리 | Files.readString() / writeString() |
-| 파일 복사·이동·삭제 | Files.copy() / move() / deleteIfExists() |
-
-**강의자료 종합 실습**
-
-1. 이름과 나이를 텍스트 파일로 저장한 뒤 다시 읽기
-2. 10MB 이상의 이미지 파일을 버퍼로 안전하게 복사하기
-3. Student 객체를 직렬화하여 파일에 저장하고 복원하기
+- `Files.readString()`은 내용을 메모리로 읽으므로 대용량 파일은 스트리밍 처리를 고려한다.
+- 파일·스트림은 `try-with-resources`로 닫고, 예외 및 대상 파일 존재 여부를 처리한다.
 
 ### ✅ Day28 핵심 정리
 
-- Java I/O는 데이터를 읽고 쓰기 위한 스트림 기반 구조이다.
-- InputStream과 OutputStream은 바이트 데이터를 처리한다.
-- Reader와 Writer는 문자 데이터를 처리한다.
-- FileInputStream과 FileOutputStream은 바이너리 파일 입출력에 사용한다.
-- FileReader와 FileWriter는 텍스트 파일 입출력에 사용한다.
-- 보조 스트림은 기존 스트림을 감싸 추가 기능을 제공한다.
-- BufferedReader와 BufferedWriter는 버퍼 기반 문자 입출력을 지원한다.
-- InputStreamReader와 OutputStreamWriter는 바이트와 문자 사이의 인코딩 변환을 담당한다.
-- DataInputStream과 DataOutputStream은 기본형 데이터를 저장하고 복원한다.
-- PrintStream과 PrintWriter는 형식화된 문자 출력에 사용한다.
-- ObjectOutputStream과 ObjectInputStream은 객체 직렬화와 역직렬화를 지원한다.
-- transient는 기본 직렬화 대상에서 특정 필드를 제외한다.
-- File은 파일 정보, Path는 경로, Files는 파일 작업을 관리한다.
-- try-with-resources는 I/O 자원을 안전하게 정리하는 데 사용한다.
-- I/O 설계에서는 데이터 종류, 저장 위치, 처리 방식에 맞는 스트림을 선택해야 한다.
+- 스트림은 **데이터 종류·입출력 방향·추가 기능**을 기준으로 선택한다.
+- 버퍼와 문자 변환 스트림은 서로 조합할 수 있다.
+- 바이너리 복사 시 실제 읽은 바이트 수만큼 출력한다.
+- 직렬화에서는 `Serializable`, `transient`, 버전·보안 문제를 이해한다.
+- `Path`·`Files`는 간단한 파일 작업에 편리하며 자원 정리는 필수이다.
 
 </details>
-
 
 ---
 
@@ -3384,98 +2138,28 @@ I/O 스트림은 파일 핸들 등의 자원을 사용하므로 작업이 끝나
 
 ### 🎯 학습 목표
 
-Java I/O의 주요 클래스를 복습하고, TCP 소켓 통신의 동작 원리와 멀티스레드를 이용한 다중 클라이언트 서버 구조를 이해한다.
+TCP 소켓의 연결·송수신 과정을 이해하고, 클라이언트별 처리 스레드·프로토콜·접속자 관리로 다중 사용자 채팅 서버의 구조를 설계한다.
 
-### 1. Java I/O 핵심 복습
+### 1. TCP 소켓 통신의 핵심 요소
 
-Java I/O는 프로그램과 외부 데이터 사이에서 데이터를 읽고 쓰기 위한 기능이다.
-
-**주요 I/O 클래스**
-
-| 클래스 | 역할 | 주요 메서드 |
-|---|---|---|
-| BufferedReader | 문자 데이터 읽기 | readLine() |
-| BufferedWriter | 문자 데이터 쓰기 | write(), newLine() |
-| BufferedInputStream | 버퍼 기반 바이트 읽기 | read() |
-| BufferedOutputStream | 버퍼 기반 바이트 쓰기 | write(), flush() |
-| ObjectInputStream | 객체 역직렬화 | readObject() |
-| ObjectOutputStream | 객체 직렬화 | writeObject() |
-| Files | 파일 생성·복사·삭제 등 | copy(), delete(), readString() |
-
-**스트림 선택 기준**
-
-- 텍스트 처리: Reader / Writer
-- 바이너리 처리: InputStream / OutputStream
-- 객체 저장 및 복원: ObjectInputStream / ObjectOutputStream
-- 파일 및 디렉터리 관리: Path / Files
-
-**핵심**
-
-- 스트림은 데이터가 이동하는 통로이다.
-- 버퍼를 사용하면 입출력 호출 횟수를 줄일 수 있다.
-- 작업이 끝난 스트림은 적절하게 닫아야 한다.
-- try-with-resources는 자원 정리를 자동으로 처리한다.
-
-### 2. Java 네트워크와 TCP 소켓 통신
-
-네트워크 프로그래밍은 서로 다른 컴퓨터 또는 프로세스가 네트워크를 통해 데이터를 주고받도록 구현하는 것이다.
-
-**주요 개념**
-
-| 개념 | 역할 |
+| 요소 | 역할 |
 |---|---|
-| Server | 서비스를 제공하고 연결을 수락 |
-| Client | 서버에 연결하여 서비스 이용 |
-| IP Address | 네트워크에서 호스트를 식별하는 주소 |
-| Port | 호스트 내부의 통신 서비스 구분 |
-| TCP | 연결 지향적이며 신뢰성 있는 바이트 스트림 제공 |
-| Socket | 네트워크 통신의 종단점 |
-
-**ServerSocket과 Socket**
-
-| 클래스 | 역할 | 주요 메서드 |
-|---|---|---|
-| ServerSocket | 서버에서 연결 요청 대기 | accept(), close() |
-| Socket | 연결된 상대와 데이터 통신 | getInputStream(), getOutputStream(), close() |
-
-**TCP 통신의 기본 구조**
+| IP 주소 / Port | 호스트와 통신 서비스 식별 |
+| `ServerSocket` | 연결 요청 대기 및 `accept()` 수행 |
+| `Socket` | 연결된 상대와 실제 데이터 송수신 |
+| `InputStream` / `OutputStream` | 소켓의 수신·송신 통로 |
+| TCP | 순서와 신뢰성을 제공하는 **바이트 스트림** |
 
 ```text
-     Server                         Client
-        │                              │
-        ▼                              │
- ServerSocket(3355)                    │
-        │                              │
-        ▼                              ▼
-     accept() ◀────────────── new Socket(IP, Port)
-        │                              │
-        ▼                              ▼
-      Socket ◀──── TCP 연결 ────▶ Socket
-        │                              │
-        └──────── 데이터 송수신 ────────┘
-                       │
-                       ▼
-                   연결 종료
+Server: new ServerSocket(port) → accept() → Socket → read/write → close
+Client: new Socket(host, port) ──────┘
 ```
 
-**핵심**
+**주의:** TCP는 **메시지 경계**를 보장하지 않는다. 줄 구분자·길이 헤더 등으로 애플리케이션 프로토콜을 정의한다.
 
-- ServerSocket은 서버에서 클라이언트의 연결 요청을 수락한다.
-- Socket은 실제 데이터 송수신을 담당한다.
-- 서버와 클라이언트는 IP 주소와 포트를 이용해 연결한다.
-- TCP는 데이터의 순서와 신뢰성을 제공하지만 메시지 경계 자체를 보장하지 않는다.
+### 2. 1:1 통신 예제
 
-### 3. ServerSocket과 Socket 기본 사용
-
-**TCP 통신의 5단계**
-
-1. 서버 실행 및 ServerSocket 생성
-2. 클라이언트의 Socket 연결 요청
-3. 서버의 accept()를 통한 연결 수락
-4. 입력·출력 스트림을 이용한 데이터 송수신
-5. Socket 및 관련 자원 종료
-
-**서버 예제 — Server.java**
+**Server.java**
 
 ```java
 import java.io.*;
@@ -3483,33 +2167,21 @@ import java.net.*;
 import java.nio.charset.StandardCharsets;
 
 public class Server {
-
     public static void main(String[] args) throws IOException {
-
         try (ServerSocket server = new ServerSocket(3355);
              Socket socket = server.accept();
-             BufferedReader in = new BufferedReader(
-                 new InputStreamReader(
-                     socket.getInputStream(),
-                     StandardCharsets.UTF_8
-                 ));
-             PrintWriter out = new PrintWriter(
-                 new OutputStreamWriter(
-                     socket.getOutputStream(),
-                     StandardCharsets.UTF_8
-                 ), true)) {
-
+             BufferedReader in = new BufferedReader(new InputStreamReader(
+                 socket.getInputStream(), StandardCharsets.UTF_8));
+             PrintWriter out = new PrintWriter(new OutputStreamWriter(
+                 socket.getOutputStream(), StandardCharsets.UTF_8), true)) {
             String message = in.readLine();
-
-            if (message != null) {
-                out.println("서버 응답: " + message);
-            }
+            if (message != null) out.println("응답: " + message);
         }
     }
 }
 ```
 
-**클라이언트 예제 — Client.java**
+**Client.java**
 
 ```java
 import java.io.*;
@@ -3517,385 +2189,72 @@ import java.net.*;
 import java.nio.charset.StandardCharsets;
 
 public class Client {
-
     public static void main(String[] args) throws IOException {
-
         try (Socket socket = new Socket("127.0.0.1", 3355);
-             BufferedReader in = new BufferedReader(
-                 new InputStreamReader(
-                     socket.getInputStream(),
-                     StandardCharsets.UTF_8
-                 ));
-             PrintWriter out = new PrintWriter(
-                 new OutputStreamWriter(
-                     socket.getOutputStream(),
-                     StandardCharsets.UTF_8
-                 ), true)) {
-
+             BufferedReader in = new BufferedReader(new InputStreamReader(
+                 socket.getInputStream(), StandardCharsets.UTF_8));
+             PrintWriter out = new PrintWriter(new OutputStreamWriter(
+                 socket.getOutputStream(), StandardCharsets.UTF_8), true)) {
             out.println("안녕하세요");
-
-            System.out.println(in.readLine());
+            System.out.println(in.readLine()); // 응답: 안녕하세요
         }
     }
 }
 ```
 
-**실행 결과**
+서버를 먼저 실행한다. `accept()`와 `readLine()`은 연결·데이터를 기다리는 동안 블로킹될 수 있다.
+
+### 3. 다중 클라이언트 채팅 서버 구조
 
 ```text
-서버 응답: 안녕하세요
+ServerSocket.accept()
+    ├─ Client A → 담당 Thread A ─┐
+    ├─ Client B → 담당 Thread B ─┼→ 접속자 목록 → 전체 메시지 전파
+    └─ Client C → 담당 Thread C ─┘
 ```
 
-※ 두 파일을 별도로 컴파일하고 서버를 먼저 실행한 뒤 클라이언트를 실행한다.
+- 서버는 수락한 Socket마다 통신 담당 객체를 만들고 Thread 또는 Executor에 작업을 맡긴다.
+- 자료에서는 `Vector<Client>`로 접속자를 보관하고 순회하여 전체 메시지를 보낸다.
+- `Vector`의 개별 메서드 동기화만으로 **순회와 수정이 함께 있는 복합 작업**의 안전성이 보장되지는 않는다.
+- 운영 환경에서는 연결 수에 따른 스레드 수 제한·스레드 풀·NIO 등의 대안을 고려한다.
 
-**핵심**
+### 4. 채팅 프로토콜과 메시지 전송
 
-- accept()는 클라이언트 연결을 수락하고 Socket을 반환한다.
-- getInputStream()은 데이터 수신에 사용한다.
-- getOutputStream()은 데이터 송신에 사용한다.
-- TCP 소켓의 입출력 스트림은 필요에 따라 문자 스트림으로 변환할 수 있다.
-
-### 4. Blocking I/O와 다중 클라이언트 처리
-
-Blocking I/O는 입출력 작업이 완료될 때까지 호출한 스레드가 대기할 수 있는 방식이다.
-
-**대표적인 블로킹 메서드**
-
-| 메서드 | 대기 상황 |
-|---|---|
-| accept() | 새로운 연결 요청 대기 |
-| read() | 읽을 데이터 대기 |
-| readLine() | 줄 구분자 또는 스트림 종료까지 대기 |
-
-**1:1 통신의 한계**
-
-```text
-       Server
-          │
-          ▼
-       accept()
-          │
-          ▼
-       Client A
-          │
-          ▼
-      readLine() 대기
-          │
-          ▼
- Client B, C의 처리가 지연될 수 있음
-```
-
-**멀티스레드 처리 구조**
-
-```text
-               Server
-                  │
-                  ▼
-             ServerSocket
-                  │
-                accept()
-                  │
-        ┌─────────┼─────────┐
-        │         │         │
-        ▼         ▼         ▼
-     Client A  Client B  Client C
-        │         │         │
-        ▼         ▼         ▼
-     Thread A  Thread B  Thread C
-        │         │         │
-        └─────────┼─────────┘
-                  │
-                  ▼
-             동시 요청 처리
-```
-
-**핵심**
-
-- 클라이언트별 통신 작업을 별도 스레드에 할당할 수 있다.
-- 서버는 한 클라이언트의 readLine() 대기로 다른 연결 처리가 중단되지 않도록 구성할 수 있다.
-- Thread.start()는 새로운 실행 흐름을 시작한다.
-- Thread.run()을 직접 호출하면 현재 스레드에서 실행된다.
-
-**주의사항**
-
-클라이언트마다 스레드를 무제한 생성하면 자원 부족 문제가 발생할 수 있다. 실제 서버에서는 스레드 풀, 가상 스레드, NIO 등의 대안을 고려한다.
-
-### 5. 다중 클라이언트 채팅 서버 구조
-
-강의자료에서는 Server, Client, ServerSocket, Thread, Vector를 조합하여 다중 사용자 채팅 서버를 구성한다.
-
-**주요 구성 요소**
-
-| 구성 요소 | 역할 |
-|---|---|
-| Server | 전체 채팅 서버 관리 |
-| ServerSocket | 클라이언트 연결 대기 |
-| Client | 개별 클라이언트의 통신 담당 |
-| Thread | 클라이언트별 요청 처리 |
-| Vector<Client> | 접속 중인 클라이언트 목록 관리 |
-| BufferedReader | 클라이언트 메시지 읽기 |
-| OutputStream | 클라이언트에 메시지 전송 |
-
-**서버의 기본 처리 순서**
-
-```text
-       Server 실행
-             │
-             ▼
-    ServerSocket 생성
-             │
-             ▼
-     클라이언트 연결 대기
-             │
-             ▼
-         accept()
-             │
-             ▼
-     Client 담당 객체 생성
-             │
-             ▼
-     접속자 목록에 추가
-             │
-             ▼
-        Thread 시작
-             │
-             ▼
-       메시지 수신·처리
-```
-
-**강의자료의 핵심 구조**
-
-```java
-Socket socket = serverSocket.accept();
-
-Client client = new Client(socket);
-
-clients.add(client);
-
-client.start();
-```
-
-※ 위 코드는 서버의 접속 처리 부분을 나타낸 예시이다. ServerSocket, Client, clients는 별도로 정의된 상태를 가정한다.
-
-**핵심**
-
-- 서버는 연결을 수락하고 클라이언트별 담당 객체를 생성한다.
-- 각 Client는 자신의 Socket과 입출력 스트림을 관리한다.
-- 접속자 목록은 전체 메시지 전송과 사용자 관리에 사용한다.
-- 여러 스레드가 접속자 목록을 공유하므로 동시 접근을 고려해야 한다.
-
-**주의사항**
-
-Vector는 주요 메서드에 동기화를 제공하지만, 반복 순회와 수정이 결합된 작업 전체의 안전성을 자동으로 보장하지는 않는다.
-
-### 6. 메시지 프로토콜(Protocol)
-
-프로토콜은 서버와 클라이언트 사이에서 데이터를 어떤 형식과 규칙으로 교환할지 정의한 약속이다.
-
-**강의자료의 채팅 프로토콜**
-
-| 기능 번호 | 기능 | 역할 |
+| 기능 코드 | 이름 | 처리 내용 |
 |---|---|---|
-| 100 | LOGIN | 사용자 로그인 및 접속 등록 |
-| 200 | WAITCHAT | 전체 사용자에게 메시지 전송 |
-| 300 | CHATEND | 채팅 종료 및 로그아웃 |
+| 100 | LOGIN | 접속 정보 등록 |
+| 200 | WAITCHAT | 전체 채팅 메시지 |
+| 300 | CHATEND | 접속 종료 |
 | 400 | INFO | 특정 사용자 정보 조회 |
 
-**메시지 형식 예제**
+**예시 메시지:** `100|hong|홍길동|서울`
 
-```text
-100|hong|홍길동|서울
-```
+- 서버는 구분자 `|`로 필드를 분리하고 기능 번호에 따라 분기 처리한다.
+- `StringTokenizer` 또는 `String.split()` 등으로 파싱할 수 있으나 필드 개수·형식·구분자 포함 여부를 검증한다.
+- `messageTo()`는 특정 사용자, `messageAll()`은 전체 접속자 전송을 나타내는 **애플리케이션 메서드 예시**이다.
+- 송신 시에도 줄바꿈 등 합의된 메시지 경계를 사용해야 한다.
 
-| 데이터 | 의미 |
+### 5. 연결 종료와 오류 처리
+
+| 상황 | 대응 원칙 |
 |---|---|
-| 100 | 기능 번호 |
-| hong | 사용자 ID |
-| 홍길동 | 사용자 이름 |
-| 서울 | 주소 |
+| `readLine()`이 `null` 반환 | 원격 출력 종료(EOF) 가능성에 따라 루프 종료 |
+| `IOException` | 통신 실패 기록·연결 정리 |
+| 정상 로그아웃 | 목록에서 제거하고 자원 닫기 |
+| 비정상 연결 종료 | `finally` 또는 자원 관리 구조로 누락 방지 |
+| 대량 동시 접속 | 스레드·큐·소켓 수 제한 검토 |
 
-**StringTokenizer**
-
-```java
-import java.util.StringTokenizer;
-
-public class Main {
-
-    public static void main(String[] args) {
-
-        String message = "100|hong|홍길동|서울";
-
-        StringTokenizer tokenizer =
-                new StringTokenizer(message, "|");
-
-        int protocol =
-                Integer.parseInt(tokenizer.nextToken());
-
-        String id = tokenizer.nextToken();
-        String name = tokenizer.nextToken();
-        String address = tokenizer.nextToken();
-
-        System.out.println(protocol);
-        System.out.println(id);
-        System.out.println(name);
-        System.out.println(address);
-    }
-}
-```
-
-**프로토콜 분기**
-
-```text
-      메시지 수신
-           │
-           ▼
-      기능 번호 추출
-           │
-           ▼
-    switch(protocol)
-           │
-    ┌──────┼──────┬──────┐
-    ▼      ▼      ▼      ▼
-   100    200    300    400
-  LOGIN  CHAT  LOGOUT   INFO
-```
-
-**핵심**
-
-- 메시지 앞부분의 기능 번호로 처리할 동작을 구분한다.
-- 구분자를 사용하여 여러 필드를 하나의 문자열로 전달할 수 있다.
-- StringTokenizer는 구분자를 기준으로 데이터를 분리한다.
-- 서버와 클라이언트는 동일한 프로토콜 형식을 사용해야 한다.
-
-**주의사항**
-
-- 잘못된 기능 번호와 데이터 개수에 대한 검증이 필요하다.
-- 구분자가 데이터에 포함되는 경우 처리 규칙이 필요하다.
-- TCP는 메시지 경계를 보장하지 않으므로 줄 구분자 또는 길이 정보 등의 메시지 구분 규칙이 필요하다.
-
-### 7. 특정 사용자 전송과 전체 전송
-
-다중 클라이언트 서버에서는 메시지의 전송 대상을 구분해야 한다.
-
-**메시지 전송 방식**
-
-| 방식 | 의미 | 활용 |
-|---|---|---|
-| messageTo() | 특정 사용자에게 전송 | 로그인 결과, 개인 정보 |
-| messageAll() | 모든 접속자에게 전송 | 전체 채팅, 입장·퇴장 알림 |
-
-**전송 구조**
-
-```text
-          Server
-             │
-       ┌─────┴─────┐
-       │           │
-       ▼           ▼
-   messageTo()  messageAll()
-       │           │
-       ▼       ┌───┼───┐
-   Client A    A   B   C
-```
-
-**로그인 처리 과정**
-
-1. 클라이언트의 로그인 요청 수신
-2. 기능 번호와 사용자 정보 분리
-3. 기존 사용자에게 입장 메시지 전송
-4. 새로운 클라이언트를 접속자 목록에 등록
-5. 새 사용자에게 기존 접속자 정보 전송
-
-**핵심**
-
-- 특정 사용자 전송은 해당 Socket의 출력 스트림을 사용한다.
-- 전체 전송은 접속자 목록을 순회하며 메시지를 전송한다.
-- 로그인과 로그아웃 시 접속자 목록이 변경된다.
-- 목록 조회와 변경이 동시에 발생할 수 있으므로 동기화가 중요하다.
-
-### 8. 안전한 로그아웃과 서버 자원 관리
-
-네트워크 프로그램은 정상 종료와 비정상 연결 종료 모두 처리해야 한다.
-
-**대표적인 연결 종료 상황**
-
-- 클라이언트의 정상 로그아웃
-- 네트워크 연결 끊김
-- 입출력 예외 발생
-- 서버 종료
-- 클라이언트 프로그램 강제 종료
-
-**readLine()의 반환값**
-
-```java
-String message;
-
-while ((message = reader.readLine()) != null) {
-    // 메시지 처리
-}
-```
-
-- 메시지가 있으면 문자열을 반환한다.
-- 상대가 출력 스트림을 정상 종료하고 데이터가 모두 소진되면 null을 반환할 수 있다.
-- 연결 오류가 발생하면 IOException이 발생할 수 있다.
-
-**자원 정리 구조**
-
-```text
-    연결 종료 감지
-           │
-           ▼
-     수신 반복 종료
-           │
-           ▼
-   접속자 목록에서 제거
-           │
-           ▼
-      입출력 자원 정리
-           │
-           ▼
-       Socket 종료
-```
-
-**주요 주의사항**
-
-| 항목 | 주의사항 |
-|---|---|
-| readLine() | null 반환 및 IOException 처리 |
-| Socket | 연결 종료 시 자원 정리 |
-| Thread | 강제 종료보다 정상적인 종료 흐름 설계 |
-| Vector | 순회와 변경이 동시에 발생하지 않도록 관리 |
-| OutputStream | 전송 오류 및 문자 인코딩 고려 |
-| Protocol | 잘못된 요청과 데이터 형식 검증 |
-| ServerSocket | 서버 종료 시 연결 대기 자원 정리 |
-
-**실무 연결**
-
-- 1:1 Socket 통신은 네트워크 통신의 기초이다.
-- 멀티스레드 서버는 여러 클라이언트의 요청을 처리할 수 있다.
-- 프로토콜 설계는 서버와 클라이언트의 통신 규칙을 정의한다.
-- 접속자 관리와 메시지 전송은 채팅 서버 및 실시간 서비스의 기본 구조가 된다.
-- 실제 운영 서버에서는 동시 접속 수, 자원 제한, 오류 처리, 보안 등을 추가로 고려해야 한다.
+**핵심:** 서버가 연결 수락·수신·프로토콜 분기·메시지 전파·접속 해제를 각각 책임지도록 구성하면 유지보수가 쉬워진다.
 
 ### ✅ Day29 핵심 정리
 
-- Java I/O는 외부 데이터를 읽고 쓰는 스트림 기반 구조이다.
-- 네트워크 통신은 서버와 클라이언트 사이의 데이터 교환이다.
-- TCP는 연결 지향적이며 신뢰성 있는 바이트 스트림을 제공한다.
-- ServerSocket은 연결 요청을 기다리고 Socket은 실제 데이터 송수신을 담당한다.
-- accept()는 클라이언트 연결을 수락한다.
-- getInputStream()과 getOutputStream()은 Socket 통신에 사용한다.
-- Blocking I/O는 데이터 또는 연결을 기다리는 동안 스레드가 대기할 수 있다.
-- 다중 클라이언트 서버는 각 클라이언트의 작업을 별도 스레드에 할당할 수 있다.
-- Vector는 접속자 목록을 관리하는 데 사용할 수 있으나 복합 연산의 동기화가 필요하다.
-- 프로토콜은 서버와 클라이언트가 데이터를 교환하는 형식과 규칙이다.
-- StringTokenizer는 구분자를 이용한 문자열 분리에 사용한다.
-- messageTo()는 특정 사용자 전송, messageAll()은 전체 사용자 전송을 의미한다.
-- 로그아웃 및 연결 종료 시 접속자 목록과 입출력 자원을 정리해야 한다.
-- 실제 서버에서는 스레드 수, 공유 데이터, 프로토콜 검증 및 예외 처리를 함께 고려해야 한다.
+- `ServerSocket`은 연결을 수락하고 `Socket`은 데이터를 송수신한다.
+- TCP는 바이트 스트림이므로 **메시지 구분 규칙**이 반드시 필요하다.
+- 다중 클라이언트 서버는 클라이언트별 작업을 분리한다.
+- 접속자 목록 공유에는 동시성 제어가 필요하다.
+- 프로토콜 파싱·전체 전송·로그아웃·예외 정리가 채팅 서버의 필수 흐름이다.
 
 </details>
-
 
 ---
 
@@ -3906,365 +2265,122 @@ while ((message = reader.readLine()) != null) {
 
 ### 🎯 학습 목표
 
-관계형 데이터베이스의 구조와 무결성 제약조건을 이해하고, JDBC를 이용한 데이터베이스 연결 및 SQL 실행 방법을 익힌다. 또한 람다식과 Stream API를 활용하여 조회한 데이터를 효율적으로 처리한다.
+관계형 DB와 Oracle 연결 구조를 이해하고, JDBC로 SQL을 실행한 뒤 람다식·Stream으로 조회 데이터를 가공한다.
 
-### 1. Java 네트워크 핵심 복습
-
-Java 소켓 통신은 서버와 클라이언트가 네트워크를 통해 데이터를 주고받는 구조이다.
-
-**1:N 다중 클라이언트 서버**
-
-| 구성 요소 | 역할 |
-|---|---|
-| ServerSocket | 클라이언트 연결 요청 대기 |
-| Socket | 연결된 상대와 데이터 송수신 |
-| Thread | 클라이언트별 통신 작업 실행 |
-| Vector | 접속 중인 클라이언트 목록 관리 |
-| Protocol | 메시지 형식 및 처리 규칙 정의 |
-
-**다중 클라이언트 채팅 서버 구조**
-
-```text
-           Server
-              │
-              ▼
-         ServerSocket
-              │
-            accept()
-              │
-      ┌───────┼───────┐
-      │       │       │
-      ▼       ▼       ▼
-   Client A Client B Client C
-      │       │       │
-      ▼       ▼       ▼
-   Thread A Thread B Thread C
-      │       │       │
-      └───────┼───────┘
-              │
-              ▼
-         메시지 처리
-```
-
-**핵심**
-
-- ServerSocket은 연결을 수락하고 Socket은 실제 통신을 수행한다.
-- 클라이언트별 스레드를 사용하면 여러 연결을 동시에 처리할 수 있다.
-- 접속자 목록을 순회하면 전체 사용자에게 메시지를 전송할 수 있다.
-- 프로토콜은 메시지의 의미와 처리 방법을 정의한다.
-
-**주의사항**
-
-- TCP는 바이트 스트림을 제공하며 메시지 경계를 보장하지 않는다.
-- 공유 접속자 목록에 여러 스레드가 접근할 때 동기화를 고려해야 한다.
-- 클라이언트마다 스레드를 무제한 생성하지 않도록 자원을 관리해야 한다.
-
-### 2. 데이터베이스와 DBMS
-
-데이터베이스(Database)는 관련 데이터를 일정한 규칙에 따라 체계적으로 저장한 데이터의 집합이다.
-
-DBMS(Database Management System)는 데이터베이스를 생성하고 관리하는 소프트웨어이다.
-
-**주요 개념**
+### 1. 데이터베이스·DBMS·관계형 모델
 
 | 개념 | 설명 |
 |---|---|
-| Data | 가공되지 않은 데이터 |
-| Database | 체계적으로 저장된 데이터 집합 |
-| DBMS | 데이터베이스 관리 소프트웨어 |
-| RDBMS | 관계형 데이터베이스 관리 시스템 |
-| SQL | 관계형 데이터베이스를 다루는 언어 |
-| Transaction | 하나의 논리적인 작업 단위 |
+| Database | 체계적으로 관리되는 데이터 집합 |
+| DBMS | 데이터 저장·조회·변경·보안·무결성 관리 |
+| RDBMS | 관계형 테이블 중심 DBMS |
+| SQL | 관계형 데이터 정의·조회·조작 언어 |
+| Transaction | 원자적으로 처리할 논리적 작업 단위 |
 
-**파일 시스템과 DBMS 비교**
+**3단계 스키마:** 외부 스키마(사용자별 관점) / 개념 스키마(전체 논리 구조) / 내부 스키마(물리 저장 구조). 데이터 독립성을 높이기 위한 구분이다.
 
-| 구분 | 파일 시스템 | DBMS |
-|---|---|---|
-| 데이터 관리 | 개별 파일 중심 | 통합 관리 |
-| 데이터 중복 | 발생하기 쉬움 | 중복 최소화 가능 |
-| 동시 접근 | 별도 처리 필요 | 동시성 제어 기능 제공 |
-| 무결성 | 응용 프로그램에서 관리 | 제약조건으로 관리 가능 |
-| 백업·복구 | 별도 구현 필요 | 관련 기능 제공 |
+**관계형 데이터 용어**
 
-**데이터베이스 시스템의 구성**
-
-```text
-사용자
-   │
-   ▼
-응용 프로그램
-   │
-   ▼
-  DBMS
-   │
-   ▼
-데이터베이스
-```
-
-**3단계 스키마 구조**
-
-| 단계 | 역할 |
+| 용어 | 뜻 |
 |---|---|
-| 외부 스키마 | 사용자별 데이터 표현 |
-| 개념 스키마 | 데이터베이스 전체 논리 구조 |
-| 내부 스키마 | 실제 저장 및 접근 구조 |
+| Relation / Tuple / Attribute | 테이블 / 행 / 열 |
+| Domain | 속성에 허용되는 값의 범위 |
+| Degree / Cardinality | 열 개수 / 행 개수 |
+| Schema / Instance | 구조 정의 / 특정 시점의 실제 데이터 |
 
-**핵심**
+### 2. 키·무결성·관계대수
 
-- 데이터 독립성은 저장 구조나 논리 구조의 변경 영향을 줄이기 위한 개념이다.
-- 물리적 데이터 독립성은 내부 스키마 변경의 영향을 줄인다.
-- 논리적 데이터 독립성은 개념 스키마 변경의 영향을 줄인다.
-
-### 3. 관계형 데이터 모델과 무결성
-
-관계형 데이터 모델은 데이터를 행과 열로 구성된 테이블 형태로 표현한다.
-
-**주요 용어**
-
-| 용어 | 의미 |
+| 구분 | 핵심 |
 |---|---|
-| Relation | 관계형 테이블 |
-| Tuple | 테이블의 행 |
-| Attribute | 테이블의 열 |
-| Domain | 속성이 가질 수 있는 값의 범위 |
-| Degree | 속성의 개수 |
-| Cardinality | 튜플의 개수 |
-| Schema | 데이터베이스 구조 정의 |
-| Instance | 특정 시점의 실제 데이터 |
-
-**키(Key)의 종류**
-
-| 키 | 역할 |
-|---|---|
-| Super Key | 행을 유일하게 식별할 수 있는 속성 집합 |
+| Super Key | 행을 유일하게 식별하는 속성 집합 |
 | Candidate Key | 최소성을 만족하는 슈퍼키 |
-| Primary Key(PK) | 대표 식별자로 선택한 후보키 |
-| Alternate Key | 기본키로 선택되지 않은 후보키 |
-| Foreign Key(FK) | 다른 테이블의 키를 참조하는 제약조건 |
+| Primary Key(PK) | 대표로 선택한 후보키, 중복·NULL 불가 |
+| Alternate Key | PK로 선택되지 않은 후보키 |
+| Foreign Key(FK) | 참조 대상 키와의 관계·일관성 유지 |
 
-**주요 무결성 제약조건**
+**주요 무결성:** 개체 무결성(PK), 참조 무결성(FK), 도메인 무결성(형식·범위).
 
-| 제약조건 | 의미 |
+| 관계대수 | SQL에서의 대응 개념 |
 |---|---|
-| 개체 무결성 | 기본키는 중복되거나 NULL일 수 없음 |
-| 참조 무결성 | 외래키 값은 참조 대상과 일관되어야 함 |
-| 도메인 무결성 | 속성값이 정해진 형식과 범위를 만족해야 함 |
+| 선택 σ | `WHERE`를 통한 행 필터링 |
+| 추출 π | `SELECT`로 열 선택 |
+| 합집합 ∪ | `UNION` |
+| 차집합 − | Oracle의 `MINUS` |
+| 카티션 프로덕트 × | `CROSS JOIN` |
+| 조인 ⋈ | `JOIN ... ON` |
 
-**Oracle SQL 예제**
+**주의:** 관계대수의 추출과 달리 SQL의 일반 `SELECT`는 중복 행을 포함할 수 있다(`DISTINCT` 사용 가능). FK 열에 NULL을 금지하려면 `NOT NULL`도 설정해야 한다.
+
+### 3. Oracle 기초 및 SQL
+
+강의자료는 Oracle XE 설치와 SQL*Plus·SQL Developer 사용을 소개한다. 예제의 계정·서비스명·포트는 **설치 환경별로 다르다.**
+
+| 도구·항목 | 역할 |
+|---|---|
+| Oracle Database XE | 학습용 Oracle DB |
+| SQL*Plus | 명령줄 SQL 도구 |
+| SQL Developer | GUI 데이터베이스 도구 |
+| JDBC Driver | Java와 Oracle DB 연결 |
+| Host / Port / Service Name | DB 접속 대상 식별 |
 
 ```sql
 CREATE TABLE STUDENT (
     ID NUMBER PRIMARY KEY,
     NAME VARCHAR2(50) NOT NULL,
-    AGE NUMBER CHECK (AGE >= 0),
-    DEPT_ID NUMBER
+    AGE NUMBER CHECK (AGE >= 0)
 );
+
+INSERT INTO STUDENT (ID, NAME, AGE) VALUES (1, '홍길동', 20);
+SELECT ID, NAME FROM STUDENT WHERE AGE >= 20;
+COMMIT;
 ```
 
-**핵심**
+**주의:** 관리자 계정 대신 필요한 권한만 가진 일반 계정을 사용하고, DB 비밀번호를 Git에 저장하지 않는다.
 
-- PK는 각 행을 구분하는 대표 식별자이다.
-- FK는 테이블 사이의 참조 관계를 유지한다.
-- NOT NULL은 NULL을 금지한다.
-- CHECK는 데이터의 값에 조건을 부여한다.
-- 무결성 제약조건은 잘못된 데이터 저장을 방지한다.
-
-**주의사항**
-
-외래키가 있다고 해서 해당 열에 반드시 값이 존재해야 하는 것은 아니다. NULL 허용 여부는 별도의 NOT NULL 제약조건 등으로 결정한다.
-
-### 4. 관계대수와 SQL
-
-관계대수(Relational Algebra)는 관계형 데이터베이스에서 원하는 데이터를 얻기 위한 연산 체계이다.
-
-**주요 관계대수 연산**
-
-| 연산 | 기호 | SQL 대응 개념 |
-|---|---|---|
-| 선택(Selection) | σ | WHERE |
-| 추출(Projection) | π | SELECT 열 지정 |
-| 합집합(Union) | ∪ | UNION |
-| 차집합(Difference) | − | MINUS |
-| 카티션 프로덕트 | × | CROSS JOIN |
-| 조인(Join) | ⋈ | JOIN |
-
-**선택과 추출**
-
-- 선택: 조건에 맞는 행을 선택한다.
-- 추출: 필요한 열을 선택한다.
-
-**SQL 예제**
-
-```sql
--- 조건에 맞는 행 조회
-SELECT *
-FROM STUDENT
-WHERE AGE >= 20;
-
--- 필요한 열만 조회
-SELECT NAME, AGE
-FROM STUDENT;
-
--- 두 테이블 연결
-SELECT S.NAME, D.DEPT_NAME
-FROM STUDENT S
-JOIN DEPARTMENT D
-    ON S.DEPT_ID = D.DEPT_ID;
-```
-
-※ JOIN 예제는 DEPARTMENT 테이블이 존재한다고 가정한다.
-
-**핵심**
-
-- WHERE는 행을 조건에 따라 필터링한다.
-- SELECT는 조회할 열을 지정한다.
-- JOIN은 공통 조건을 기준으로 여러 테이블을 연결한다.
-- UNION은 결과를 합치고 중복 행을 제거한다.
-- MINUS는 Oracle에서 차집합을 구할 때 사용한다.
-
-**주의사항**
-
-순수 관계대수의 추출은 중복을 허용하지 않지만, SQL의 일반 SELECT는 중복 행을 반환할 수 있다. 중복 제거가 필요하면 DISTINCT를 사용한다.
-
-### 5. Oracle Database와 SQL Developer
-
-Oracle Database는 관계형 데이터를 저장하고 관리하는 RDBMS이다.
-
-강의자료에서는 Oracle Database 18c XE 설치와 SQL Plus, SQL Developer를 이용한 접속 과정을 다룬다.
-
-**주요 도구**
-
-| 도구 | 역할 |
-|---|---|
-| Oracle Database XE | 학습 및 개발용 Oracle Database |
-| SQL Plus | 명령줄 SQL 실행 도구 |
-| SQL Developer | GUI 기반 데이터베이스 개발·관리 도구 |
-| Oracle JDBC Driver | Java와 Oracle Database 연결 |
-
-**기본 접속 정보**
-
-| 항목 | 설명 |
-|---|---|
-| Host | 데이터베이스 서버 주소 |
-| Port | 데이터베이스 리스너 포트 |
-| Username | 데이터베이스 사용자 계정 |
-| Password | 계정 비밀번호 |
-| SID / Service Name | 접속 대상 데이터베이스 식별 |
-
-**SQL Developer 연결 흐름**
+### 4. JDBC 구성과 실행 순서
 
 ```text
-Oracle Database 실행
-        │
-        ▼
-SQL Developer 실행
-        │
-        ▼
-새 데이터베이스 연결 생성
-        │
-        ▼
-Host / Port / 사용자 정보 입력
-        │
-        ▼
-접속 테스트
-        │
-        ▼
-SQL 실행
+Java → JDBC API → JDBC Driver → Oracle Database
+
+Connection 생성 → PreparedStatement 생성·매개변수 설정
+                 → SQL 실행 → ResultSet 처리 → 자원 닫기
 ```
-
-**SQL 실행 예제**
-
-```sql
-SELECT * FROM DEPT;
-```
-
-※ DEPT 테이블은 해당 계정에서 접근 가능한 경우에만 조회할 수 있다.
-
-**주의사항**
-
-- 강의자료의 설치 화면은 Oracle 18c XE 기준으로 작성되었다.
-- 실제 접속에 사용하는 SID 또는 Service Name은 설치 환경에 따라 다르다.
-- Oracle JDBC 연결에는 해당 환경에 맞는 JDBC Driver가 필요하다.
-- SYS, SYSTEM 같은 관리 계정보다 학습용 일반 계정을 사용하는 것이 좋다.
-- 데이터베이스 비밀번호를 소스 코드나 Git 저장소에 공개하지 않는다.
-- 접속 문제를 해결하기 위해 방화벽 전체를 비활성화하지 않는다.
-
-### 6. JDBC를 이용한 데이터베이스 처리
-
-JDBC(Java Database Connectivity)는 Java에서 데이터베이스에 연결하고 SQL을 실행하기 위한 표준 API이다.
-
-**JDBC 구조**
-
-```text
-Java Application
-        │
-        ▼
-     JDBC API
-        │
-        ▼
-    JDBC Driver
-        │
-        ▼
- Oracle Database
-```
-
-**JDBC 주요 인터페이스 및 클래스**
 
 | 구성 요소 | 역할 |
 |---|---|
-| DriverManager | JDBC 연결 생성 |
-| Connection | 데이터베이스 연결 |
-| PreparedStatement | 매개변수를 사용하는 SQL 실행 |
-| ResultSet | SELECT 결과 조회 |
-| SQLException | JDBC 작업 오류 표현 |
+| `DriverManager` | 연결 생성 |
+| `Connection` | DB 연결·트랜잭션 제어 |
+| `PreparedStatement` | 매개변수 기반 SQL 실행 |
+| `ResultSet` | SELECT 결과 탐색 |
+| `SQLException` | JDBC 오류 표현 |
 
-**JDBC 처리 순서**
-
-1. JDBC Driver 준비
-2. 데이터베이스 연결
-3. SQL 작성 및 PreparedStatement 생성
-4. SQL 실행
-5. 결과 처리
-6. 자원 해제
-
-**SQL 실행 메서드**
-
-| 메서드 | 주요 용도 | 반환값 |
+| 메서드 | 용도 | 반환 |
 |---|---|---|
-| executeQuery() | SELECT | ResultSet |
-| executeUpdate() | INSERT, UPDATE, DELETE | 변경된 행 수(int) |
+| `executeQuery()` | SELECT | `ResultSet` |
+| `executeUpdate()` | INSERT / UPDATE / DELETE | 영향받은 행 수(`int`) |
+| `setAutoCommit(false)` | 수동 트랜잭션 모드 | - |
+| `commit()` / `rollback()` | 변경 확정 / 취소 | - |
 
-**JDBC 조회 예제**
+### 5. JDBC 조회 예제
 
 ```java
 import java.sql.*;
 
 public class Main {
-
-    public static void main(String[] args)
-            throws SQLException {
-
+    public static void main(String[] args) throws SQLException {
+        // 연결 정보는 환경 변수·설정 파일 등으로 분리할 것
         String url = "jdbc:oracle:thin:@localhost:1521/XEPDB1";
-        String user = "YOUR_USER";
-        String password = "YOUR_PASSWORD";
+        String user = System.getenv("DB_USER");
+        String password = System.getenv("DB_PASSWORD");
+        String sql = "SELECT ID, NAME FROM STUDENT WHERE AGE >= ?";
 
-        String sql =
-                "SELECT NAME FROM STUDENT WHERE AGE >= ?";
-
-        try (Connection conn =
-                     DriverManager.getConnection(
-                         url, user, password);
-             PreparedStatement ps =
-                     conn.prepareStatement(sql)) {
-
+        try (Connection conn = DriverManager.getConnection(url, user, password);
+             PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, 20);
-
             try (ResultSet rs = ps.executeQuery()) {
-
                 while (rs.next()) {
-                    System.out.println(
-                        rs.getString("NAME")
-                    );
+                    System.out.println(rs.getInt("ID") + ": "
+                                     + rs.getString("NAME"));
                 }
             }
         }
@@ -4272,378 +2388,160 @@ public class Main {
 }
 ```
 
-※ 실행하려면 Oracle Database, JDBC Driver, STUDENT 테이블 및 실제 계정 정보가 필요하다. 접속 URL은 예시이며 설치 환경에 따라 달라질 수 있다.
+※ Oracle DB·해당 JDBC 드라이버·테이블·실제 접속 정보가 준비되어야 실행된다.
 
-**PreparedStatement의 장점**
+**핵심:** `?`에 `setInt()`·`setString()`으로 값을 바인딩하면 SQL 문장과 데이터를 분리해 SQL Injection 위험을 줄인다. 식별자·테이블명 등은 값 매개변수로 대체할 수 없으므로 별도 검증이 필요하다.
 
-- SQL 문장과 매개변수 값을 분리한다.
-- SQL Injection 위험을 줄이는 데 도움이 된다.
-- 동일한 SQL을 서로 다른 값으로 반복 실행하기 편리하다.
+### 6. 람다식과 함수형 인터페이스
 
-**트랜잭션(Transaction)**
+람다는 **추상 메서드가 하나인 함수형 인터페이스**의 동작을 표현한다.
 
-```text
-트랜잭션 시작
-      │
-      ▼
-  SQL 작업 수행
-      │
-      ▼
-    성공 여부
-    │      │
-   성공    실패
-    │      │
-    ▼      ▼
-  COMMIT ROLLBACK
-```
-
-- commit(): 트랜잭션의 변경 사항 확정
-- rollback(): 확정되지 않은 변경 사항 취소
-- setAutoCommit(false): 자동 커밋을 해제하여 트랜잭션 직접 관리
-
-**주의사항**
-
-- PreparedStatement에는 사용자 입력값을 문자열 연결로 삽입하지 않는다.
-- ResultSet은 next()를 통해 행 단위로 이동한다.
-- Connection, PreparedStatement, ResultSet은 적절히 닫아야 한다.
-- 여러 SQL 작업을 하나의 단위로 처리해야 한다면 트랜잭션을 고려한다.
-
-### 7. 람다식과 함수형 인터페이스
-
-람다식(Lambda Expression)은 함수형 인터페이스의 동작을 간결하게 표현하는 문법이다.
-
-**기본 문법**
-
-```text
-(매개변수) -> 표현식
-
-(매개변수) -> {
-    실행문;
-}
-```
-
-**함수형 인터페이스**
-
-함수형 인터페이스는 추상 메서드가 하나인 인터페이스이다.
-
-```java
-@FunctionalInterface
-interface Calculator {
-    int add(int a, int b);
-}
-```
-
-**람다식 구현**
-
-```java
-Calculator calculator = (a, b) -> a + b;
-
-System.out.println(calculator.add(10, 20));
-// 30
-```
-
-**주요 함수형 인터페이스**
-
-| 인터페이스 | 추상 메서드 | 역할 |
+| 인터페이스 | 추상 메서드 | 의미 |
 |---|---|---|
-| Supplier<T> | get() | 값을 공급 |
-| Consumer<T> | accept(T) | 값을 소비 |
-| Function<T,R> | apply(T) | 값을 변환 |
-| Predicate<T> | test(T) | 조건 검사 |
-
-**람다식 예제**
+| `Supplier<T>` | `get()` | 값 공급 |
+| `Consumer<T>` | `accept(T)` | 값 소비 |
+| `Function<T,R>` | `apply(T)` | 값 변환 |
+| `Predicate<T>` | `test(T)` | 조건 검사 |
 
 ```java
 import java.util.function.*;
 
 public class Main {
-
     public static void main(String[] args) {
+        Predicate<Integer> adult = age -> age >= 20;
+        Function<String, Integer> length = String::length;
+        Consumer<String> print = System.out::println;
+        Supplier<String> supply = () -> "Java";
 
-        Supplier<String> supplier = () -> "Java";
-
-        Consumer<String> consumer =
-                System.out::println;
-
-        Function<String, Integer> function =
-                String::length;
-
-        Predicate<Integer> predicate =
-                age -> age >= 20;
-
-        consumer.accept(supplier.get());
-
-        System.out.println(
-            function.apply("Spring")
-        ); // 6
-
-        System.out.println(
-            predicate.test(20)
-        ); // true
+        print.accept(supply.get());
+        System.out.println(adult.test(21)); // true
+        System.out.println(length.apply("Java")); // 4
     }
 }
 ```
 
-**메서드 참조(Method Reference)**
+**주의:** 람다가 캡처하는 지역 변수는 `final` 또는 사실상 `final`이어야 한다. 람다식의 `this`는 익명 클래스의 `this`와 다르다.
+
+### 7. Stream API와 데이터 파이프라인
 
 ```text
-람다식:      x -> System.out.println(x)
-
-메서드 참조: System.out::println
+Source(배열·컬렉션)
+  → 중간 연산(filter/map/sorted/distinct/flatMap/limit/skip)
+  → 최종 연산(collect/toList/count/reduce/forEach/average)
 ```
 
-**주의사항**
-
-- 람다식은 함수형 인터페이스에 사용한다.
-- @FunctionalInterface는 함수형 인터페이스 조건을 컴파일 시 검사한다.
-- 람다식에서 캡처하는 지역 변수는 final 또는 사실상 final이어야 한다.
-- 람다식은 익명 클래스와 this의 의미가 다르다.
-
-### 8. Stream API와 데이터 파이프라인
-
-Stream API는 컬렉션 등의 데이터를 선언적인 방식으로 처리하기 위한 API이다.
-
-**Stream 처리 구조**
-
-```text
-Source
-  │
-  ▼
-Stream 생성
-  │
-  ▼
-중간 연산(Intermediate)
-  │
-  ├── filter()
-  ├── map()
-  ├── sorted()
-  └── distinct()
-  │
-  ▼
-최종 연산(Terminal)
-  │
-  ├── forEach()
-  ├── count()
-  ├── collect()
-  └── reduce()
-  │
-  ▼
-처리 결과
-```
-
-**중간 연산**
-
-| 메서드 | 역할 |
-|---|---|
-| filter() | 조건에 맞는 요소 선택 |
-| map() | 요소를 다른 값으로 변환 |
-| flatMap() | 중첩된 데이터를 하나의 스트림으로 펼침 |
-| sorted() | 요소 정렬 |
-| distinct() | 중복 제거 |
-| limit() | 앞에서부터 지정한 개수만 선택 |
-| skip() | 앞에서부터 지정한 개수 건너뛰기 |
-
-**최종 연산**
-
-| 메서드 | 역할 |
-|---|---|
-| forEach() | 요소별 작업 실행 |
-| count() | 요소 개수 반환 |
-| collect() | 결과를 컬렉션 등으로 수집 |
-| reduce() | 요소를 하나의 결과로 누적 |
-| average() | 숫자 스트림의 평균 계산 |
-
-**Stream 활용 예제**
+- `filter()`는 조건 검사, `map()`은 값 변환, `sorted()`는 정렬이다.
+- `flatMap()`은 중첩된 요소를 펼친다.
+- `Collectors.groupingBy()`는 기준에 따라 그룹을 만든다.
+- 중간 연산은 보통 지연 실행되며 최종 연산이 호출될 때 처리된다.
 
 ```java
 import java.util.*;
 import java.util.stream.*;
 
 public class Main {
-
-    record Student(
-        String name,
-        int score,
-        String dept
-    ) {}
+    record Student(String name, int score, String dept) {}
 
     public static void main(String[] args) {
-
         List<Student> students = List.of(
             new Student("홍길동", 90, "개발"),
             new Student("김철수", 70, "기획"),
             new Student("이영희", 85, "개발")
         );
 
-        // 80점 이상 학생을 점수 내림차순으로 정렬
         List<String> names = students.stream()
             .filter(s -> s.score() >= 80)
-            .sorted(
-                Comparator.comparingInt(
-                    Student::score
-                ).reversed()
-            )
+            .sorted(Comparator.comparingInt(Student::score).reversed())
             .map(Student::name)
             .toList();
-
-        System.out.println(names);
         // [홍길동, 이영희]
 
-        // 전체 평균 점수
-        double average = students.stream()
+        double avg = students.stream()
             .mapToInt(Student::score)
-            .average()
-            .orElse(0.0);
+            .average().orElse(0.0);
 
-        System.out.println(average);
-        // 81.666...
+        Map<String, List<Student>> byDept = students.stream()
+            .collect(Collectors.groupingBy(Student::dept));
 
-        // 부서별 그룹화
-        Map<String, List<Student>> groups =
-            students.stream().collect(
-                Collectors.groupingBy(Student::dept)
-            );
-
-        System.out.println(groups.keySet());
+        System.out.println(names);
+        System.out.println(avg);
+        System.out.println(byDept.keySet());
     }
 }
 ```
 
-**flatMap과 groupingBy**
+**주의:** Stream은 최종 연산 후 재사용할 수 없다. 공유 상태를 변경하는 부작용을 피하고, 대용량 데이터의 필터링·집계는 SQL에서 수행하는 방법도 검토한다.
 
-| 메서드 | 주요 활용 |
-|---|---|
-| flatMap() | 여러 목록을 하나의 스트림으로 평탄화 |
-| groupingBy() | 지정한 기준으로 데이터를 그룹화 |
-| mapToInt() | 객체에서 정숫값 추출 |
-| average() | 숫자 스트림의 평균 계산 |
-
-**Stream의 특징**
-
-- 중간 연산은 기본적으로 지연 실행(Lazy Evaluation)된다.
-- 최종 연산이 실행되면서 필요한 데이터 처리가 진행된다.
-- 스트림은 최종 연산 후 다시 사용할 수 없다.
-- 원본 컬렉션을 변경하지 않고 결과를 생성하는 방식으로 활용할 수 있다.
-
-**JDBC와 Stream의 통합 흐름**
+### 8. DB에서 데이터 처리 결과까지
 
 ```text
-Oracle Database
-       │
-       ▼
-      JDBC
-       │
-       ▼
-    ResultSet
-       │
-       ▼
-  List<Student>
-       │
-       ▼
-    stream()
-       │
-       ├── filter()
-       ├── sorted()
-       └── map()
-       │
-       ▼
-    최종 연산
-       │
-       ▼
- 결과 데이터 / API 응답
+Oracle DB → JDBC → ResultSet → List<DTO>
+                              → Lambda·Stream
+                              → 필터링·정렬·그룹화
+                              → 결과 또는 API 응답
 ```
 
-**핵심**
-
-- JDBC는 데이터베이스에서 데이터를 조회한다.
-- List는 조회한 객체를 메모리에 저장한다.
-- Lambda는 처리 조건과 변환 동작을 정의한다.
-- Stream은 데이터를 필터링, 정렬, 변환, 집계한다.
-
-**주의사항**
-
-- java.util.stream.Stream은 I/O의 InputStream·OutputStream과 목적이 다르다.
-- 모든 데이터를 조회한 뒤 Stream으로 처리하는 것이 항상 효율적인 것은 아니다.
-- 대용량 데이터의 필터링·집계는 가능한 경우 SQL에서 처리하는 방법도 고려한다.
-- Stream의 중간 연산에서 공유 상태를 변경하는 부작용은 피하는 것이 좋다.
-- 병렬 스트림이 항상 일반 스트림보다 빠른 것은 아니다.
+- JDBC는 **데이터를 조회**하고, 컬렉션은 **조회 결과를 보관**한다.
+- 람다는 **처리 동작**을 정의하고, Stream은 **가공 파이프라인**을 구성한다.
+- `java.util.stream.Stream`은 I/O 스트림(`InputStream` 등)과 다른 API이다.
 
 ### ✅ Day30 핵심 정리
 
-- Java 네트워크 서버는 ServerSocket, Socket, Thread를 조합하여 다중 클라이언트 통신을 처리할 수 있다.
-- 데이터베이스는 체계적으로 관리되는 데이터 집합이다.
-- DBMS는 데이터베이스의 저장·조회·수정 및 무결성 관리를 지원한다.
-- 3단계 스키마는 외부·개념·내부 스키마로 구분된다.
-- 관계형 데이터베이스는 데이터를 테이블의 행과 열로 표현한다.
-- PK는 대표 식별자이며 FK는 테이블 간 참조 관계를 정의한다.
-- 개체·참조·도메인 무결성은 데이터의 일관성을 유지하기 위한 규칙이다.
-- 관계대수는 관계형 데이터에 대한 선택, 추출, 합집합, 차집합, 조인 등의 연산을 정의한다.
-- Oracle Database는 RDBMS이고 SQL Developer는 데이터베이스 작업을 지원하는 도구이다.
-- JDBC는 Java에서 데이터베이스를 연결하고 SQL을 실행하기 위한 표준 API이다.
-- Connection은 DB 연결, PreparedStatement는 매개변수 기반 SQL 실행, ResultSet은 조회 결과 처리를 담당한다.
-- executeQuery()는 조회 결과를 반환하며 executeUpdate()는 변경된 행 수를 반환한다.
-- 트랜잭션은 commit()과 rollback()을 통해 작업 결과를 관리한다.
-- 람다식은 함수형 인터페이스의 동작을 간결하게 표현한다.
-- Supplier, Consumer, Function, Predicate는 대표적인 함수형 인터페이스이다.
-- Stream은 Source, 중간 연산, 최종 연산으로 이루어진 데이터 처리 파이프라인이다.
-- filter()는 조건 검사, map()은 변환, sorted()는 정렬에 사용한다.
-- flatMap()은 중첩 데이터 평탄화, groupingBy()는 데이터 그룹화에 사용한다.
-- JDBC로 조회한 데이터를 컬렉션에 저장하고 Lambda와 Stream으로 가공할 수 있다.
+- DBMS는 데이터의 저장·조회·무결성을 관리하며 관계형 모델은 테이블과 키로 구조를 표현한다.
+- PK·FK·무결성 제약조건, 관계대수와 SQL의 대응을 이해한다.
+- JDBC의 `Connection → PreparedStatement → ResultSet` 흐름과 자원 정리를 익힌다.
+- `executeQuery()`와 `executeUpdate()`를 구분하고 필요한 작업에는 트랜잭션을 사용한다.
+- 람다는 함수형 인터페이스의 구현, Stream은 **Source → 중간 연산 → 최종 연산** 구조이다.
+- 실무 흐름은 **DB → JDBC → Collection → Lambda·Stream → 결과**로 연결된다.
 
 </details>
 
+---
 
+## ✅ Java Day1~30 학습 핵심 정리
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-## ✅ Java Day1~24 최종 핵심 정리
-
-| 학습 단계 | 핵심 학습 내용 |
-|---|---|
-| **Day1~4** | Java 실행 구조, 변수, 자료형, 연산자, 제어문 |
-| **Day5~7** | 반복문 심화, 입력 처리, String, 배열 |
-| **Day8~11** | 문자열·배열 활용, 메서드, 알고리즘, 호출 구조 |
-| **Day12~15** | 클래스, 생성자, 캡슐화, 상속, 다형성, JVM 메모리 |
-| **Day16~19** | 추상 클래스, 인터페이스, 중첩 클래스, 예외 처리 |
-| **Day20~22** | 표준 라이브러리, 날짜·시간, Regex, Reflection, Annotation |
-| **Day23~24** | Generic, Wildcard, PECS, Collection Framework |
+| 학습 범위 | 주요 내용 | 핵심 점검 기준 |
+|---|---|---|
+| **Day1~4** | Java 실행 원리, 타입, 연산자, 제어문 | 값·참조·형변환·분기·반복 설명 |
+| **Day5~11** | 입력·반복, 문자열·배열, 메서드, 알고리즘 | 배열·메서드·static 사용과 반복 제어 |
+| **Day12~19** | 클래스·생성자, 객체지향, 메모리, 예외, 중첩 클래스 | 캡슐화·다형성·DI·예외 흐름 구분 |
+| **Day20~23** | 표준 API, 날짜, 정규식, 리플렉션, 제네릭 | API 목적, Annotation·Reflection, PECS 이해 |
+| **Day24~25** | List·Set·Queue·Map, 정렬, 불변 컬렉션 | 요구사항별 컬렉션 선택과 안전한 순회 |
+| **Day26~27** | Thread·동기화·Executor, I/O 입문 | 공유 데이터 보호와 자원 수명 관리 |
+| **Day28~29** | I/O 스트림 조합, 파일, TCP 소켓·프로토콜 | 적합한 스트림·메시지 경계·접속자 관리 |
+| **Day30** | DBMS·Oracle·JDBC·Lambda·Stream | DB → JDBC → Collection → 가공 파이프라인 |
 
 ### 📌 반드시 이해해야 할 개념
 
-- [ ] JDK, JRE, JVM의 차이
-- [ ] 기본형과 참조형의 차이
-- [ ] Stack과 Heap의 역할
-- [ ] 참조값 복사와 객체 복사의 차이
-- [ ] 클래스와 객체의 관계
-- [ ] static과 인스턴스 멤버의 차이
-- [ ] 오버로딩과 오버라이딩의 차이
-- [ ] 캡슐화, 상속, 다형성, 추상화
-- [ ] 추상 클래스와 인터페이스의 차이
-- [ ] 중첩 클래스의 종류와 생성 방식
-- [ ] Checked Exception과 Unchecked Exception
-- [ ] throw와 throws의 차이
-- [ ] Object의 equals(), hashCode(), toString()
-- [ ] String과 StringBuilder의 차이
-- [ ] java.time과 날짜·시간 계산
-- [ ] Pattern과 Matcher의 사용법
-- [ ] Annotation과 Reflection의 관계
-- [ ] Generic 타입 매개변수와 와일드카드
-- [ ] PECS 원칙과 타입 소거
-- [ ] List, Set, Queue, Map의 차이
-- [ ] ArrayList와 LinkedList의 특징
-- [ ] HashMap, LinkedHashMap, TreeMap의 차이
-- [ ] Comparable과 Comparator의 차이
+**Java 기본과 객체지향**
+
+- [ ] JDK·JRE·JVM 및 컴파일 실행 구조
+- [ ] 기본형·참조형·형변환과 메서드 인자 전달
+- [ ] 배열·String 불변성 및 StringBuilder 사용
+- [ ] 오버로딩·오버라이딩·static·인스턴스의 차이
+- [ ] 클래스·객체·캡슐화·상속·다형성·추상화
+- [ ] Stack·Heap·GC와 객체의 생명주기
+- [ ] 추상 클래스·인터페이스·DI·중첩 클래스
+- [ ] Checked/Unchecked Exception, try-with-resources
+
+**표준 라이브러리와 자료구조**
+
+- [ ] equals()·hashCode(), java.time, Pattern·Matcher
+- [ ] Annotation·Reflection과 런타임 실행 흐름
+- [ ] 제네릭·와일드카드·PECS·타입 소거
+- [ ] List·Set·Queue·Deque·Map 선택 기준
+- [ ] Iterator·Comparable·Comparator·불변 컬렉션
+
+**동시성·네트워크·백엔드**
+
+- [ ] Thread 실행·상태·인터럽트와 동시성/병렬성
+- [ ] synchronized·volatile·Race Condition·Deadlock
+- [ ] ExecutorService·Future·Thread Pool·Virtual Thread
+- [ ] 바이트/문자 스트림·버퍼·인코딩·직렬화
+- [ ] File·Path·Files와 파일 자원 정리
+- [ ] ServerSocket·Socket·Blocking I/O·메시지 프로토콜
+- [ ] 관계형 DB·PK/FK·무결성·SQL 기초
+- [ ] JDBC의 Connection·PreparedStatement·ResultSet·트랜잭션
+- [ ] Lambda·함수형 인터페이스·Stream 중간/최종 연산
 
 ---
-
