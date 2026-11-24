@@ -1,9 +1,5 @@
 # 🗄️ Oracle Study
 
-**학습 주제:** Oracle Database / 관계형 데이터베이스 / SQL  
-**학습 자료:** 2026-11-23 「오라클 개념」 강의자료  
-**학습 방식:** 핵심 개념 → 구조 및 비교 → SQL 예제 → 주의사항 → 핵심 정리
-
 Oracle Database와 관계형 데이터베이스의 기초를 학습하고, 데이터 모델을 이해한 뒤 SQL로 데이터를 정의하고 조회하는 과정을 정리합니다.
 
 ---
@@ -13,6 +9,8 @@ Oracle Database와 관계형 데이터베이스의 기초를 학습하고, 데�
 | 일차 | 학습 주제 | 핵심 키워드 |
 |:---:|---|---|
 | **Day 01** | 데이터베이스 시스템과 관계형 데이터 모델 | DB·DBMS, 파일 시스템, 3단계 스키마, 릴레이션, Key, 무결성, 관계대수, SQL, NULL |
+| **Day 02** | 관계형 데이터 모델 심화 및 SQL 활용 | 키·무결성, JOIN, 관계대수, DDL·DML, SELECT, NULL, Subquery, View, Index |
+
 
 ---
 
@@ -451,6 +449,423 @@ DBMS (권한 검사·SQL 처리·무결성·트랜잭션)
 
 </details>
 
+
+---
+
+## Day2. 관계형 데이터 모델 심화 및 SQL 활용
+
+<details>
+<summary>📖 핵심 내용 보기</summary>
+
+### 🎯 학습 목표
+
+- 관계형 모델의 키와 무결성 제약조건이 실제 데이터 변경에 미치는 영향을 이해한다.
+- 관계대수와 JOIN의 차이를 설명하고 데이터를 연결하여 조회한다.
+- DDL·DML과 SELECT 문의 역할 및 논리적 처리 순서를 구분한다.
+- NULL, 집계 함수, 부속질의(Subquery)의 동작을 이해한다.
+- VIEW와 INDEX의 역할 및 성능 관련 주의사항을 이해한다.
+
+### 1. 관계형 데이터 모델과 키 심화
+
+**릴레이션(Relation)**은 행과 열로 구성된 논리적 데이터 구조이다.
+
+| 용어 | 의미 |
+|---|---|
+| 속성(Attribute) | 열(Column), 데이터의 항목 |
+| 튜플(Tuple) | 행(Row), 하나의 데이터 집합 |
+| 도메인(Domain) | 속성이 가질 수 있는 값의 집합 |
+| 차수(Degree) | 속성의 개수 |
+| 카디널리티(Cardinality) | 튜플의 개수 |
+| 스키마(Schema) | 릴레이션 구조에 대한 정의 |
+| 인스턴스(Instance) | 특정 시점의 실제 데이터 |
+
+**키의 계층 관계**
+
+```text
+슈퍼키 (유일성)
+   └── 후보키 (유일성 + 최소성)
+         ├── 기본키 (대표 후보키)
+         └── 대체키 (선택되지 않은 후보키)
+
+외래키: 다른 테이블 또는 자기 테이블의 PK·UNIQUE 키 참조
+복합키: 두 개 이상의 열로 구성된 키
+```
+
+- **기본키(PK)**: 중복과 NULL을 허용하지 않는 대표 식별자
+- **외래키(FK)**: 참조 대상과의 관계를 유지하는 열 또는 열의 조합
+- **자기 참조 FK**: 직원의 `MANAGER_ID`가 같은 직원 테이블의 `EMPLOYEE_ID`를 참조하는 구조
+
+**주의:** 순수 관계형 모델에서는 동일한 튜플의 중복과 행 순서가 의미 없지만, 실제 SQL 조회 결과는 `DISTINCT`나 `ORDER BY` 없이 중복 제거·정렬을 보장하지 않는다.
+
+### 2. 무결성 제약조건과 데이터 변경
+
+무결성은 데이터의 정확성과 일관성을 유지하기 위한 규칙이다.
+
+| 구분 | 핵심 규칙 | 대표 제약조건 |
+|---|---|---|
+| 도메인 무결성 | 정해진 타입과 값의 범위 준수 | 타입, CHECK, NOT NULL |
+| 개체 무결성 | 기본키는 유일하고 NULL이 아님 | PRIMARY KEY |
+| 참조 무결성 | 외래키가 유효한 대상 참조 | FOREIGN KEY |
+
+**데이터 변경 시 확인할 사항**
+
+- **INSERT**: PK 중복, NOT NULL, CHECK, FK 위반 여부
+- **UPDATE**: 변경 후에도 모든 제약조건을 만족하는지
+- **DELETE**: 삭제 대상이 다른 테이블에서 참조되고 있는지
+
+**주의:** FK가 참조하는 부모 행을 삭제할 때는 일반적으로 제약 위반이 발생할 수 있다. `ON DELETE CASCADE`나 `ON DELETE SET NULL`이 정의되어 있으면 동작이 달라진다. 외래키의 NULL 허용 여부는 별도의 NOT NULL 조건에 따라 결정된다.
+
+### 3. 관계대수와 JOIN 심화
+
+관계대수(Relational Algebra)는 릴레이션을 입력받아 새로운 릴레이션을 만드는 연산 체계이다.
+
+| 연산 | 기호 | SQL 관련 문법 |
+|---|:---:|---|
+| 선택 | σ | WHERE로 행 선택 |
+| 투영 | π | SELECT로 열 선택 |
+| 합집합 | ∪ | UNION |
+| 교집합 | ∩ | INTERSECT |
+| 차집합 | − | MINUS |
+| 카티션 프로덕트 | × | CROSS JOIN |
+| 조인 | ⋈ | JOIN ... ON |
+| 디비전 | ÷ | 특정 조건을 모두 만족하는 행 검색 |
+
+**JOIN의 종류**
+
+| 종류 | 특징 |
+|---|---|
+| 동등 조인(Equi Join) | `=` 조건으로 두 테이블 연결 |
+| 자연 조인(Natural Join) | 같은 이름의 열을 기준으로 자동 연결 |
+| 내부 조인(INNER JOIN) | 연결 조건을 만족하는 행만 반환 |
+| 외부 조인(OUTER JOIN) | 일치하지 않는 쪽의 행도 선택적으로 보존 |
+| 세미 조인(Semi Join) | 일치 여부를 기준으로 한쪽의 행만 조회하는 개념 |
+
+**디비전(Division)**은 ‘모든 조건을 만족하는 대상’을 찾는 연산이다. 예를 들어 **지정한 모든 과목을 수강한 학생**을 찾는 문제와 연결된다.
+
+**주의:** NATURAL JOIN은 같은 이름의 열이 늘어나면 의도하지 않은 조건이 추가될 수 있다. 실제 SQL에서는 `JOIN ... ON`으로 연결 기준을 명시하는 편이 이해하기 쉽다.
+
+### 4. SQL 분류와 SELECT 처리 순서
+
+| 분류 | 역할 | 주요 명령어 |
+|---|---|---|
+| DDL | 객체의 구조 정의·변경 | CREATE, ALTER, DROP |
+| DML | 데이터 삽입·수정·삭제 | INSERT, UPDATE, DELETE |
+| DQL | 데이터 조회 | SELECT |
+| DCL | 접근 권한 관리 | GRANT, REVOKE |
+| TCL | 트랜잭션 제어 | COMMIT, ROLLBACK |
+
+※ 강의자료처럼 SELECT를 DML에 포함하기도 하며, 학습 목적에 따라 DQL로 따로 구분하기도 한다.
+
+**SELECT 기본 구조**
+
+```sql
+SELECT 열_목록
+FROM 테이블
+WHERE 행_조건
+GROUP BY 그룹_기준
+HAVING 그룹_조건
+ORDER BY 정렬_기준;
+```
+
+```text
+작성 순서: SELECT → FROM → WHERE → GROUP BY → HAVING → ORDER BY
+논리 순서: FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY
+```
+
+- **WHERE**: 그룹화 이전에 개별 행 필터링
+- **GROUP BY**: 같은 값을 가진 행을 그룹화
+- **HAVING**: 그룹에 대한 집계 조건 검사
+- **ORDER BY**: 최종 결과 정렬
+
+**주의:** 위 순서는 SQL을 이해하기 위한 *논리적 처리 순서*다. 실제 물리적 실행 순서는 Oracle 옵티마이저의 실행 계획에 따라 달라진다.
+
+### 5. DDL·DML 기본 실습
+
+다음은 이후 조회 예제에서 사용할 **BOOK / PUBLISHER 테이블**이다.
+
+```sql
+-- 1. 테이블 생성(DDL)
+CREATE TABLE PUBLISHER (
+    PUBLISHER_ID   NUMBER(10) PRIMARY KEY,
+    PUBLISHER_NAME VARCHAR2(50) NOT NULL
+);
+
+CREATE TABLE BOOK (
+    BOOK_ID      NUMBER(10) PRIMARY KEY,
+    BOOK_NAME    VARCHAR2(100) NOT NULL,
+    PRICE        NUMBER(10) NOT NULL CHECK (PRICE >= 0),
+    DISCOUNT     NUMBER(10),
+    PUBLISHER_ID NUMBER(10),
+    CONSTRAINT FK_BOOK_PUBLISHER
+        FOREIGN KEY (PUBLISHER_ID)
+        REFERENCES PUBLISHER(PUBLISHER_ID)
+);
+
+-- 2. 데이터 삽입(DML)
+INSERT INTO PUBLISHER VALUES (10, '한빛아카데미');
+INSERT INTO PUBLISHER VALUES (20, '교보');
+
+INSERT INTO BOOK VALUES (1001, '데이터베이스', 30000, NULL, 10);
+INSERT INTO BOOK VALUES (1002, '자바',       28000, 1000, 10);
+INSERT INTO BOOK VALUES (1003, 'SQL',        25000, NULL, 20);
+INSERT INTO BOOK VALUES (1004, '알고리즘',   27000, 0,    20);
+
+COMMIT;
+```
+
+**구조 변경과 데이터 변경 비교**
+
+```sql
+-- DDL: 열 추가
+ALTER TABLE BOOK ADD (STOCK NUMBER DEFAULT 0);
+
+-- DML: 데이터 값 수정
+UPDATE BOOK SET STOCK = 10 WHERE BOOK_ID = 1001;
+
+-- DML: 특정 행 삭제
+DELETE FROM BOOK WHERE BOOK_ID = 1004;
+```
+
+**주의:** 위 `ALTER`, `UPDATE`, `DELETE`는 각각 실행할 수 있는 문법 예시이며, 뒤쪽 조회 예제를 그대로 재현하려면 먼저 실행하지 않는다. `DROP TABLE`은 테이블의 구조와 데이터를 제거하므로 특히 주의한다. Oracle의 일반적인 DDL은 암묵적 COMMIT을 수반한다.
+
+### 6. SELECT·JOIN·집계 함수
+
+**조건 조회와 정렬**
+
+```sql
+SELECT BOOK_NAME, PRICE
+FROM BOOK
+WHERE PRICE >= 27000
+ORDER BY PRICE DESC;
+```
+
+**테이블 연결(INNER JOIN)**
+
+```sql
+SELECT B.BOOK_NAME, B.PRICE, P.PUBLISHER_NAME
+FROM BOOK B
+JOIN PUBLISHER P
+  ON B.PUBLISHER_ID = P.PUBLISHER_ID;
+```
+
+**그룹별 집계**
+
+```sql
+SELECT P.PUBLISHER_NAME,
+       COUNT(*) AS BOOK_COUNT,
+       AVG(B.PRICE) AS AVG_PRICE
+FROM PUBLISHER P
+JOIN BOOK B
+  ON B.PUBLISHER_ID = P.PUBLISHER_ID
+GROUP BY P.PUBLISHER_NAME
+HAVING COUNT(*) >= 1
+ORDER BY AVG_PRICE DESC;
+```
+
+**집계 함수와 행 제한**
+
+| 기능 | 대표 문법 | 설명 |
+|---|---|---|
+| 개수 | COUNT(*) | 행의 개수 |
+| 합계 | SUM(PRICE) | 숫자 값의 합 |
+| 평균 | AVG(PRICE) | 숫자 값의 평균 |
+| 최댓값 | MAX(PRICE) | 최대값 |
+| 최솟값 | MIN(PRICE) | 최소값 |
+| 상위 N건 | FETCH FIRST n ROWS ONLY | 정렬된 결과의 일부 선택 |
+| 의사 열 | ROWNUM | Oracle이 조회 행에 부여하는 번호 |
+
+```sql
+-- 가격이 높은 도서 상위 3권
+SELECT BOOK_NAME, PRICE
+FROM BOOK
+ORDER BY PRICE DESC
+FETCH FIRST 3 ROWS ONLY;
+```
+
+**주의:** `ROWNUM`을 이용해 정렬된 상위 N건을 구하려면 정렬을 내부 쿼리에서 수행하고 바깥쪽에서 `ROWNUM`으로 제한해야 한다.
+
+### 7. NULL과 집계 함수
+
+NULL은 **0, 공백, 빈 문자열과 구분되는, 값이 없거나 알려지지 않은 상태**이다.
+
+| 표현 | 결과 및 의미 |
+|---|---|
+| `NULL + 10` | NULL |
+| `NULL = 10` | UNKNOWN(참도 거짓도 아님) |
+| `IS NULL` | NULL 여부 확인 |
+| `COUNT(*)` | 전체 행 수 |
+| `COUNT(열)` | 해당 열이 NULL이 아닌 행 수 |
+| `SUM(열)`, `AVG(열)` | 일반적으로 NULL 값을 제외하고 계산 |
+
+**NULL 처리 예제**
+
+```sql
+SELECT BOOK_NAME,
+       PRICE,
+       NVL(DISCOUNT, 0) AS DISCOUNT,
+       PRICE - NVL(DISCOUNT, 0) AS FINAL_PRICE
+FROM BOOK;
+
+SELECT COUNT(*) AS TOTAL_COUNT,
+       COUNT(DISCOUNT) AS DISCOUNT_COUNT
+FROM BOOK;
+
+SELECT * FROM BOOK WHERE DISCOUNT IS NULL;
+```
+
+- `NVL(값, 대체값)`: Oracle에서 NULL을 다른 값으로 대체
+- `COALESCE(값1, 값2, ...)`: 처음으로 NULL이 아닌 값을 반환
+
+**주의:** `WHERE DISCOUNT = NULL`은 NULL 행을 찾지 못한다. `IS NULL`을 사용해야 한다. 또한 COUNT(*)는 조건에 맞는 행이 없으면 0을 반환하지만, SUM·AVG는 계산 대상이 없으면 NULL이 될 수 있다.
+
+### 8. 부속질의(Subquery)
+
+부속질의는 SQL 문 안에 포함된 다른 SELECT 문이다.
+
+| 유형 | 특징 | 대표 위치 |
+|---|---|---|
+| 스칼라 부속질의 | 하나의 값을 반환하는 질의 | SELECT 등 |
+| 인라인 뷰(Inline View) | FROM 절에 포함된 부속질의 | FROM |
+| 중첩질의(Nested Subquery) | 조건 판단에 사용 | WHERE |
+| 비상관 부속질의 | 바깥 행에 의존하지 않음 | 다양한 위치 |
+| 상관 부속질의 | 바깥 쿼리의 열을 참조 | WHERE 등 |
+
+**비상관 부속질의 — 평균 이상 가격의 도서**
+
+```sql
+SELECT BOOK_NAME, PRICE
+FROM BOOK
+WHERE PRICE >= (SELECT AVG(PRICE) FROM BOOK);
+```
+
+**상관 부속질의 — 특정 출판사의 도서 존재 여부**
+
+```sql
+SELECT B.BOOK_NAME
+FROM BOOK B
+WHERE EXISTS (
+    SELECT 1
+    FROM PUBLISHER P
+    WHERE P.PUBLISHER_ID = B.PUBLISHER_ID
+      AND P.PUBLISHER_NAME = '한빛아카데미'
+);
+```
+
+**인라인 뷰 — 정렬한 결과에서 상위 3개 조회**
+
+```sql
+SELECT BOOK_NAME, PRICE
+FROM (
+    SELECT BOOK_NAME, PRICE
+    FROM BOOK
+    ORDER BY PRICE DESC
+)
+WHERE ROWNUM <= 3;
+```
+
+**핵심**
+
+- `EXISTS`: 조건에 맞는 행이 하나 이상 존재하면 TRUE
+- `NOT EXISTS`: 조건에 맞는 행이 없을 때 TRUE
+- 상관 부속질의는 외부 행의 값을 참조하여 조건을 평가한다.
+- 부속질의와 JOIN 중 어느 쪽이 빠른지는 SQL과 실행 계획에 따라 달라진다.
+
+### 9. 뷰(View)
+
+뷰는 SELECT 문을 정의하여 **테이블처럼 조회할 수 있는 데이터베이스 객체**이다.
+
+**뷰의 목적**
+
+- 복잡한 조회 SQL의 재사용
+- 필요한 열만 외부에 공개하는 논리적 인터페이스 제공
+- 데이터 조회 구조의 단순화
+
+```sql
+CREATE OR REPLACE VIEW V_BOOK_INFO AS
+SELECT B.BOOK_ID,
+       B.BOOK_NAME,
+       B.PRICE,
+       P.PUBLISHER_NAME
+FROM BOOK B
+JOIN PUBLISHER P
+  ON B.PUBLISHER_ID = P.PUBLISHER_ID;
+
+SELECT * FROM V_BOOK_INFO;
+```
+
+**주의:** 일반적인 뷰는 쿼리 정의를 저장하며, 조회할 때 기반 테이블을 참조한다. 데이터를 별도로 저장하는 **Materialized View**와 구분한다. 뷰 자체만으로 보안이 완성되는 것은 아니므로 권한 설정도 필요하다.
+
+### 10. 인덱스(Index)와 성능
+
+인덱스는 검색 조건에 필요한 데이터에 빠르게 접근하도록 돕는 자료구조이다. 강의자료에서는 **B-Tree 계열의 인덱스**를 중심으로 설명한다.
+
+```text
+인덱스 탐색(개념)
+
+루트 블록
+    │
+    ▼
+중간 브랜치 블록
+    │
+    ▼
+리프 블록 ──▶ 테이블 행 위치(ROWID)
+```
+
+**인덱스 활용 예제**
+
+```sql
+CREATE INDEX IDX_BOOK_PRICE ON BOOK(PRICE);
+
+SELECT BOOK_ID, BOOK_NAME, PRICE
+FROM BOOK
+WHERE PRICE >= 28000;
+```
+
+| 장점 | 주의할 점 |
+|---|---|
+| 조건 검색에 필요한 블록 접근 감소 가능 | INSERT·UPDATE·DELETE 시 인덱스 유지 비용 |
+| JOIN·정렬 등에 활용 가능 | 저장 공간 추가 사용 |
+| 선택도가 높은 조건에서 효율적일 수 있음 | 인덱스가 있어도 옵티마이저가 사용하지 않을 수 있음 |
+
+**인덱스 설계 기준**
+
+- WHERE 또는 JOIN에서 자주 사용되는 열인지 확인한다.
+- 검색 조건의 선택도와 조회되는 행의 비율을 고려한다.
+- 데이터 변경 빈도와 인덱스 유지 비용을 함께 고려한다.
+- 실제 성능은 실행 계획을 확인하여 판단한다.
+
+**주의:** 인덱스가 많을수록 항상 빠른 것은 아니다. 강의자료의 설명처럼 모든 조회에 전체 테이블 스캔이 비효율적인 것도 아니다. 데이터 규모와 조회 조건에 따라 Full Table Scan이 더 적합할 수 있다.
+
+### ✅ Day2 핵심 정리
+
+- 관계형 모델은 릴레이션·튜플·속성·도메인으로 데이터를 표현한다.
+- 후보키는 유일성과 최소성을 만족하고, 기본키는 그중 선택한 대표 키이다.
+- PK·FK·CHECK 등의 제약조건은 데이터 무결성을 유지한다.
+- JOIN은 관련된 테이블의 데이터를 결합하고, 디비전은 모든 조건을 만족하는 대상을 찾는 개념이다.
+- DDL은 구조 정의, DML은 데이터 변경, SELECT는 데이터 조회에 사용한다.
+- SELECT는 FROM·WHERE·GROUP BY·HAVING·SELECT·ORDER BY의 논리적 흐름으로 이해한다.
+- NULL 비교에는 `=`가 아닌 `IS NULL`을 사용하고, 집계 함수의 NULL 처리 방식을 구분한다.
+- 부속질의는 스칼라·인라인 뷰·중첩질의로 활용하며, 상관 여부에 따라 외부 쿼리 참조가 달라진다.
+- VIEW는 복잡한 SELECT를 재사용하는 논리적 인터페이스이다.
+- INDEX는 검색 효율을 높일 수 있지만 저장·변경 비용이 있으므로 사용 목적에 맞게 설계한다.
+
+</details>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 ---
 
 ## ✅ Oracle 학습 체크리스트
@@ -465,5 +880,3 @@ DBMS (권한 검사·SQL 처리·무결성·트랜잭션)
 - [ ] SELECT·WHERE·JOIN·GROUP BY·HAVING·ORDER BY를 활용할 수 있다.
 - [ ] NULL의 의미와 IS NULL / IS NOT NULL 사용법을 이해한다.
 - [ ] SQL의 DDL·DML·DQL·DCL·TCL 분류를 구분한다.
-
-> **학습 목표:** 관계형 데이터베이스의 구조와 무결성을 이해하고, Oracle SQL을 이용한 테이블 정의 및 기본적인 데이터 조회를 할 수 있다.
