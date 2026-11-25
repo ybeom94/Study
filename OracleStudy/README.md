@@ -10,6 +10,7 @@ Oracle Database와 관계형 데이터베이스의 기초를 학습하고, 데�
 |:---:|---|---|
 | **Day 01** | 데이터베이스 시스템과 관계형 데이터 모델 | DB·DBMS, 파일 시스템, 3단계 스키마, 릴레이션, Key, 무결성, 관계대수, SQL, NULL |
 | **Day 02** | 관계형 데이터 모델 심화 및 SQL 활용 | 키·무결성, JOIN, 관계대수, DDL·DML, SELECT, NULL, Subquery, View, Index |
+| **Day 03** | SQL 연산자·내장 함수 및 JDBC 활용 | 비교·논리 연산자, 문자·숫자·날짜 함수, 형변환, NULL 처리, 집계 함수, GROUP BY·HAVING, JDBC, PreparedStatement, ResultSet, Singleton |
 
 
 ---
@@ -848,6 +849,671 @@ WHERE PRICE >= 28000;
 - 부속질의는 스칼라·인라인 뷰·중첩질의로 활용하며, 상관 여부에 따라 외부 쿼리 참조가 달라진다.
 - VIEW는 복잡한 SELECT를 재사용하는 논리적 인터페이스이다.
 - INDEX는 검색 효율을 높일 수 있지만 저장·변경 비용이 있으므로 사용 목적에 맞게 설계한다.
+
+</details>
+
+
+---
+
+## Day3. SQL 연산자·내장 함수 및 JDBC 활용
+
+<details>
+<summary>📖 핵심 내용 보기</summary>
+
+### 🎯 학습 목표
+
+Oracle SQL의 연산자와 내장 함수를 활용하여 데이터를 조회·가공하고, GROUP BY와 HAVING을 이용한 집계 처리 및 JDBC 데이터베이스 연동 구조를 이해한다.
+
+### 1. SQL 명령어와 SELECT 실행 구조
+
+SQL은 관계형 데이터베이스의 데이터를 정의하고 조회·변경·제어하기 위한 언어이다.
+
+**SQL 명령어 분류**
+
+| 구분 | 주요 명령어 | 역할 |
+|---|---|---|
+| DDL | CREATE, ALTER, DROP, TRUNCATE | 데이터베이스 객체 정의 |
+| DML | INSERT, UPDATE, DELETE | 데이터 추가·수정·삭제 |
+| DQL | SELECT | 데이터 조회 |
+| DCL | GRANT, REVOKE | 사용자 권한 관리 |
+| TCL | COMMIT, ROLLBACK, SAVEPOINT | 트랜잭션 제어 |
+
+※ SELECT는 자료에 따라 DML에 포함하거나 DQL로 별도 구분한다.
+
+**SELECT 기본 구조**
+
+```sql
+SELECT 컬럼명
+FROM 테이블명
+WHERE 조건
+GROUP BY 그룹기준
+HAVING 그룹조건
+ORDER BY 정렬기준;
+```
+
+**논리적 처리 순서**
+
+```text
+FROM
+  ↓
+WHERE
+  ↓
+GROUP BY
+  ↓
+HAVING
+  ↓
+SELECT
+  ↓
+ORDER BY
+```
+
+- FROM: 조회 대상 지정
+- WHERE: 개별 행 필터링
+- GROUP BY: 지정한 기준으로 그룹화
+- HAVING: 그룹별 결과 필터링
+- SELECT: 출력할 컬럼과 표현식 결정
+- ORDER BY: 최종 결과 정렬
+
+**주의사항**
+
+- SQL 작성 순서와 논리적 처리 순서는 다르다.
+- 위 순서는 SQL을 이해하기 위한 논리적 순서이며, 실제 DB 실행 계획은 최적화 과정에서 달라질 수 있다.
+- Oracle에서 DDL은 일반적으로 암묵적 COMMIT을 발생시키므로 실행에 주의해야 한다.
+
+### 2. SQL 연산자와 조건 검색
+
+WHERE 절은 조건을 만족하는 행을 조회할 때 사용한다.
+
+**주요 연산자**
+
+| 종류 | 연산자 | 역할 |
+|---|---|---|
+| 산술 | +, -, *, / | 숫자 계산 |
+| 비교 | =, !=, <>, >, <, >=, <= | 값 비교 |
+| 논리 | AND, OR, NOT | 조건 결합 및 부정 |
+| 범위 | BETWEEN A AND B | 범위 검색 |
+| 목록 | IN (값1, 값2) | 여러 값 중 일치 여부 |
+| 패턴 | LIKE | 문자열 패턴 검색 |
+| NULL | IS NULL, IS NOT NULL | NULL 여부 검사 |
+
+**비교 및 논리 연산자**
+
+```sql
+SELECT ENAME, SAL
+FROM EMP
+WHERE DEPTNO = 20
+  AND SAL >= 2000;
+```
+
+**BETWEEN과 IN**
+
+```sql
+-- 급여가 1000 이상 3000 이하
+SELECT ENAME, SAL
+FROM EMP
+WHERE SAL BETWEEN 1000 AND 3000;
+
+-- 부서번호가 10 또는 20
+SELECT ENAME, DEPTNO
+FROM EMP
+WHERE DEPTNO IN (10, 20);
+```
+
+**LIKE 패턴 검색**
+
+| 패턴 | 의미 |
+|---|---|
+| `'A%'` | A로 시작 |
+| `'%A'` | A로 끝남 |
+| `'%A%'` | A를 포함 |
+| `'_A%'` | 두 번째 문자가 A |
+
+```sql
+SELECT ENAME
+FROM EMP
+WHERE ENAME LIKE 'A%';
+```
+
+**주의사항**
+
+- BETWEEN은 양쪽 경계를 포함한다.
+- LIKE의 `%`는 0개 이상의 문자, `_`는 정확히 한 문자를 의미한다.
+- NULL은 `= NULL`이 아닌 `IS NULL`로 검사한다.
+- AND와 OR를 함께 사용할 때는 괄호로 조건의 의도를 명확히 하는 것이 좋다.
+
+### 3. 문자 함수(Character Function)
+
+문자 함수는 문자열의 형식을 변경하거나 일부 문자열을 추출·검색한다.
+
+**주요 문자 함수**
+
+| 함수 | 역할 |
+|---|---|
+| UPPER() | 대문자 변환 |
+| LOWER() | 소문자 변환 |
+| INITCAP() | 단어별 첫 문자 대문자 변환 |
+| LENGTH() | 문자 수 반환 |
+| LENGTHB() | 바이트 수 반환 |
+| SUBSTR() | 문자열 일부 추출 |
+| INSTR() | 특정 문자열의 위치 검색 |
+| CONCAT() | 문자열 연결 |
+| REPLACE() | 문자열 치환 |
+| TRIM() | 양끝의 지정된 문자 제거 |
+| LTRIM() / RTRIM() | 왼쪽·오른쪽의 지정된 문자 제거 |
+| LPAD() / RPAD() | 지정한 길이까지 문자 채우기 |
+
+**Java 예제와 비교**
+
+| Java | Oracle |
+|---|---|
+| toUpperCase() | UPPER() |
+| toLowerCase() | LOWER() |
+| length() | LENGTH() |
+| substring() | SUBSTR() |
+| indexOf() | INSTR() |
+| replace() | REPLACE() |
+
+**SQL 예제**
+
+```sql
+SELECT
+    UPPER('oracle') AS UPPER_TEXT,
+    LOWER('ORACLE') AS LOWER_TEXT,
+    LENGTH('ORACLE') AS TEXT_LENGTH,
+    SUBSTR('ORACLE', 2, 3) AS SUB_TEXT,
+    INSTR('ORACLE', 'A') AS TEXT_POSITION
+FROM DUAL;
+```
+
+**실행 결과**
+
+| UPPER_TEXT | LOWER_TEXT | TEXT_LENGTH | SUB_TEXT | TEXT_POSITION |
+|---|---|---:|---|---:|
+| ORACLE | oracle | 6 | RAC | 3 |
+
+**핵심**
+
+- Oracle SUBSTR()의 문자 위치는 1부터 시작한다.
+- Java String의 인덱스는 0부터 시작한다.
+- LENGTH()는 문자 수, LENGTHB()는 바이트 수를 반환한다.
+
+### 4. 숫자 함수(Number Function)
+
+숫자 함수는 숫자의 반올림, 버림, 절댓값 및 나머지 등을 계산한다.
+
+**주요 숫자 함수**
+
+| 함수 | 역할 |
+|---|---|
+| ROUND(값, 자리수) | 지정한 자리에서 반올림 |
+| TRUNC(값, 자리수) | 지정한 자리 이하를 버림 |
+| CEIL() | 입력값 이상의 최소 정수 |
+| FLOOR() | 입력값 이하의 최대 정수 |
+| MOD() | 나머지 계산 |
+| ABS() | 절댓값 반환 |
+
+**ROUND와 TRUNC 비교**
+
+```sql
+SELECT
+    ROUND(12.567, 2) AS ROUND_VALUE,
+    TRUNC(12.567, 2) AS TRUNC_VALUE,
+    CEIL(12.3) AS CEIL_VALUE,
+    FLOOR(12.3) AS FLOOR_VALUE,
+    MOD(10, 3) AS MOD_VALUE
+FROM DUAL;
+```
+
+**실행 결과**
+
+| ROUND_VALUE | TRUNC_VALUE | CEIL_VALUE | FLOOR_VALUE | MOD_VALUE |
+|---:|---:|---:|---:|---:|
+| 12.57 | 12.56 | 13 | 12 | 1 |
+
+**자릿수 지정**
+
+```sql
+SELECT
+    ROUND(1256, -2) AS ROUND_VALUE,
+    TRUNC(1256, -2) AS TRUNC_VALUE
+FROM DUAL;
+```
+
+```text
+ROUND_VALUE : 1300
+TRUNC_VALUE : 1200
+```
+
+**핵심**
+
+- ROUND는 반올림한다.
+- TRUNC는 지정한 자리에서 잘라낸다.
+- 자리수가 음수이면 소수점 왼쪽 자리를 기준으로 처리한다.
+
+### 5. 날짜 함수와 데이터 타입 변환
+
+Oracle은 날짜 계산과 데이터 타입 변환을 위한 함수를 제공한다.
+
+**날짜 함수**
+
+| 함수 | 역할 |
+|---|---|
+| SYSDATE | 현재 데이터베이스 서버 날짜와 시간 |
+| ADD_MONTHS() | 지정한 개월 수 추가 |
+| MONTHS_BETWEEN() | 두 날짜 사이의 개월 수 계산 |
+| LAST_DAY() | 해당 월의 마지막 날짜 |
+| NEXT_DAY() | 지정한 요일의 다음 날짜 |
+| ROUND(날짜) | 지정한 날짜 단위로 반올림 |
+| TRUNC(날짜) | 지정한 날짜 단위로 절삭 |
+
+**SQL 예제**
+
+```sql
+SELECT
+    SYSDATE AS TODAY,
+    ADD_MONTHS(SYSDATE, 3) AS AFTER_3_MONTHS,
+    LAST_DAY(SYSDATE) AS MONTH_END
+FROM DUAL;
+```
+
+**데이터 타입 변환 함수**
+
+| 함수 | 역할 |
+|---|---|
+| TO_CHAR() | 문자로 변환 |
+| TO_NUMBER() | 숫자로 변환 |
+| TO_DATE() | 날짜로 변환 |
+
+**SQL 예제**
+
+```sql
+SELECT
+    TO_CHAR(
+        SYSDATE, 'YYYY-MM-DD'
+    ) AS TODAY_TEXT,
+    TO_NUMBER('12345') AS NUMBER_VALUE,
+    TO_DATE(
+        '2026-11-25', 'YYYY-MM-DD'
+    ) AS DATE_VALUE
+FROM DUAL;
+```
+
+**주요 날짜 형식**
+
+| 형식 | 의미 |
+|---|---|
+| YYYY | 4자리 연도 |
+| MM | 2자리 월 |
+| DD | 2자리 일 |
+| HH24 | 24시간 기준 시 |
+| MI | 분 |
+| SS | 초 |
+
+**주의사항**
+
+- 날짜를 문자열로 저장하는 것과 DATE 타입으로 저장하는 것은 다르다.
+- TO_DATE()에는 가능한 한 명시적인 날짜 형식을 지정한다.
+- 날짜 출력 형식은 세션의 NLS 설정에 영향을 받을 수 있다.
+- 숫자 및 날짜 계산 결과를 비교할 때 데이터 타입을 확인해야 한다.
+
+### 6. NULL 처리 함수
+
+NULL은 값이 존재하지 않거나 알려지지 않은 상태를 나타낸다.
+
+**주요 NULL 처리 함수**
+
+| 함수 | 역할 |
+|---|---|
+| NVL(A, B) | A가 NULL이면 B 반환 |
+| NVL2(A, B, C) | A가 NULL이 아니면 B, NULL이면 C |
+| NULLIF(A, B) | A와 B가 같으면 NULL, 다르면 A |
+| COALESCE(A, B, ...) | 첫 번째 NULL이 아닌 값 반환 |
+
+**NVL 예제**
+
+```sql
+SELECT
+    ENAME,
+    SAL,
+    COMM,
+    SAL + NVL(COMM, 0) AS TOTAL_SAL
+FROM EMP;
+```
+
+COMM이 NULL이면 0으로 대체하여 총급여를 계산한다.
+
+**COALESCE 예제**
+
+```sql
+SELECT
+    ENAME,
+    COALESCE(COMM, SAL, 0) AS RESULT
+FROM EMP;
+```
+
+**주의사항**
+
+- NULL과 숫자 0은 다른 값이다.
+- Oracle에서 NULL을 포함한 일반적인 산술 연산의 결과는 NULL이 된다.
+- Oracle SQL에서는 길이가 0인 문자열(`''`)을 NULL로 취급한다.
+- NVL의 두 인자는 데이터 타입 호환성을 고려해야 한다.
+
+### 7. 집계 함수(Aggregate Function)
+
+집계 함수는 여러 행의 데이터를 계산하여 하나의 결과를 반환한다.
+
+**단일행 함수와 집계 함수 비교**
+
+| 구분 | 단일행 함수 | 집계 함수 |
+|---|---|---|
+| 처리 대상 | 개별 행 | 여러 행 또는 그룹 |
+| 반환 결과 | 입력 행별 결과 | 그룹당 하나의 결과 |
+| 대표 함수 | UPPER, ROUND, SUBSTR | COUNT, SUM, AVG |
+
+**주요 집계 함수**
+
+| 함수 | 역할 |
+|---|---|
+| COUNT(*) | 전체 행 개수 |
+| COUNT(컬럼) | NULL이 아닌 컬럼 값의 개수 |
+| SUM() | 합계 |
+| AVG() | 평균 |
+| MAX() | 최댓값 |
+| MIN() | 최솟값 |
+| STDDEV() | 표준편차 |
+| VARIANCE() | 분산 |
+
+**SQL 예제**
+
+```sql
+SELECT
+    COUNT(*) AS EMP_COUNT,
+    SUM(SAL) AS TOTAL_SAL,
+    ROUND(AVG(SAL), 2) AS AVG_SAL,
+    MAX(SAL) AS MAX_SAL,
+    MIN(SAL) AS MIN_SAL
+FROM EMP;
+```
+
+**COUNT와 NULL**
+
+```sql
+SELECT
+    COUNT(*) AS ALL_COUNT,
+    COUNT(COMM) AS COMM_COUNT,
+    COUNT(DISTINCT JOB) AS JOB_COUNT
+FROM EMP;
+```
+
+**핵심**
+
+- COUNT(*)는 행의 개수를 계산한다.
+- COUNT(컬럼)는 NULL 값을 제외한다.
+- DISTINCT는 중복을 제거한 값을 기준으로 계산한다.
+- SUM, AVG 등도 일반적으로 NULL 값을 제외하고 계산한다.
+
+### 8. GROUP BY와 HAVING
+
+GROUP BY는 지정한 컬럼을 기준으로 데이터를 그룹화한다.
+
+HAVING은 그룹화된 결과에 조건을 적용한다.
+
+**GROUP BY 예제**
+
+```sql
+SELECT
+    DEPTNO,
+    COUNT(*) AS EMP_COUNT,
+    ROUND(AVG(SAL), 2) AS AVG_SAL
+FROM EMP
+GROUP BY DEPTNO;
+```
+
+**WHERE와 HAVING 비교**
+
+| 구분 | WHERE | HAVING |
+|---|---|---|
+| 적용 대상 | 개별 행 | 그룹 |
+| 논리적 처리 시점 | GROUP BY 이전 | GROUP BY 이후 |
+| 집계 함수 조건 | 직접 사용 불가 | 사용 가능 |
+| 주요 목적 | 원본 데이터 필터링 | 집계 결과 필터링 |
+
+**GROUP BY와 HAVING 활용**
+
+```sql
+SELECT
+    DEPTNO,
+    ROUND(AVG(SAL), 2) AS AVG_SAL
+FROM EMP
+WHERE SAL >= 1000
+GROUP BY DEPTNO
+HAVING AVG(SAL) >= 2000
+ORDER BY AVG_SAL DESC;
+```
+
+**논리적 처리 과정**
+
+```text
+EMP 테이블
+     │
+     ▼
+WHERE SAL >= 1000
+     │
+     ▼
+GROUP BY DEPTNO
+     │
+     ▼
+HAVING AVG(SAL) >= 2000
+     │
+     ▼
+SELECT DEPTNO, AVG(SAL)
+     │
+     ▼
+ORDER BY AVG_SAL DESC
+```
+
+**주의사항**
+
+- WHERE 절에는 집계 함수를 직접 사용할 수 없다.
+- 그룹별 집계 결과에 조건을 적용하려면 HAVING을 사용한다.
+- 집계 쿼리에서 SELECT의 일반 컬럼은 원칙적으로 GROUP BY에 포함되어야 한다.
+- SELECT의 별칭은 ORDER BY에서 사용할 수 있지만 일반적인 Oracle HAVING 문에서는 해당 별칭을 그대로 사용할 수 없는 경우가 있으므로 집계 표현식을 직접 사용하는 것이 안전하다.
+
+### 9. JDBC와 Oracle 데이터 조회
+
+JDBC(Java Database Connectivity)는 Java에서 데이터베이스에 연결하고 SQL을 실행하기 위한 표준 API이다.
+
+**JDBC 기본 구조**
+
+```text
+Java Application
+       │
+       ▼
+    JDBC API
+       │
+       ▼
+   JDBC Driver
+       │
+       ▼
+ Oracle Database
+```
+
+**JDBC 핵심 객체**
+
+| 객체 | 역할 |
+|---|---|
+| Connection | 데이터베이스 연결 |
+| PreparedStatement | 매개변수 기반 SQL 실행 |
+| ResultSet | SELECT 조회 결과 |
+| DriverManager | 데이터베이스 연결 생성 |
+
+**JDBC 처리 순서**
+
+```text
+1. Connection 생성
+          ↓
+2. PreparedStatement 생성
+          ↓
+3. SQL 실행
+          ↓
+4. ResultSet 조회
+          ↓
+5. 자원 해제
+```
+
+**주요 메서드**
+
+| 메서드 | 역할 |
+|---|---|
+| getConnection() | DB 연결 |
+| prepareStatement() | SQL 준비 |
+| setInt(), setString() | 매개변수 설정 |
+| executeQuery() | SELECT 실행 |
+| executeUpdate() | INSERT·UPDATE·DELETE 실행 |
+| next() | ResultSet의 다음 행 이동 |
+| getString(), getInt() | 결과값 조회 |
+| close() | 자원 해제 |
+
+**JDBC 조회 예제**
+
+```java
+import java.sql.*;
+
+public class Main {
+
+    public static void main(String[] args)
+            throws SQLException {
+
+        String url = System.getenv("DB_URL");
+        String user = System.getenv("DB_USER");
+        String password = System.getenv("DB_PASSWORD");
+
+        String sql =
+                "SELECT ENAME, SAL FROM EMP WHERE DEPTNO = ?";
+
+        try (Connection conn =
+                    DriverManager.getConnection(
+                        url, user, password);
+             PreparedStatement ps =
+                    conn.prepareStatement(sql)) {
+
+            ps.setInt(1, 20);
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                while (rs.next()) {
+                    System.out.println(
+                        rs.getString("ENAME") + " : " +
+                        rs.getInt("SAL")
+                    );
+                }
+            }
+        }
+    }
+}
+```
+
+※ 실행 전 Oracle JDBC Driver, 접속 환경변수 및 EMP 테이블이 준비되어 있어야 한다.
+
+**PreparedStatement와 ResultSet**
+
+- PreparedStatement는 SQL과 매개변수 값을 분리한다.
+- `?`는 바인딩할 값의 위치를 나타낸다.
+- ResultSet은 조회 결과를 행 단위로 탐색한다.
+- ResultSet의 최초 커서는 첫 번째 행 이전에 위치한다.
+- next()가 true를 반환하면 해당 행의 데이터를 읽을 수 있다.
+
+**주의사항**
+
+- 사용자 입력값을 SQL 문자열에 직접 결합하면 SQL Injection 위험이 발생한다.
+- PreparedStatement의 바인딩 기능을 활용한다.
+- ResultSet은 next()를 호출한 뒤 값을 읽어야 한다.
+- try-with-resources를 사용하여 Connection, PreparedStatement, ResultSet을 안전하게 닫는다.
+
+### 10. Singleton과 데이터베이스 연결 관리
+
+싱글톤(Singleton)은 특정 클래스의 인스턴스를 하나로 제한하고 공유하도록 설계하는 패턴이다.
+
+**싱글톤의 기본 구성**
+
+| 구성 | 역할 |
+|---|---|
+| private static 필드 | 인스턴스 저장 |
+| private 생성자 | 외부 객체 생성 제한 |
+| public static 메서드 | 인스턴스 접근 제공 |
+
+**싱글톤 기본 예제**
+
+```java
+public final class DbManager {
+
+    private static final DbManager INSTANCE =
+            new DbManager();
+
+    private DbManager() {
+    }
+
+    public static DbManager getInstance() {
+        return INSTANCE;
+    }
+}
+```
+
+**DBUtil과 Connection의 관계**
+
+```text
+           Application
+                │
+                ▼
+          DBUtil / Manager
+                │
+       ┌────────┼────────┐
+       ▼        ▼        ▼
+ Connection A  B        C
+       │        │        │
+       └────────┼────────┘
+                ▼
+         Oracle Database
+```
+
+**핵심**
+
+- DBUtil이나 Manager 객체는 공통 기능을 관리할 수 있다.
+- Connection은 실제 데이터베이스 연결을 나타낸다.
+- DBUtil을 싱글톤으로 만든다고 Connection까지 하나로 공유해야 하는 것은 아니다.
+- 여러 작업에서 하나의 Connection을 무분별하게 공유하면 트랜잭션 간섭과 동시성 문제가 발생할 수 있다.
+- 실제 서버에서는 Connection Pool을 이용해 연결을 효율적으로 관리하는 것이 일반적이다.
+
+**주의사항**
+
+- JDBC Connection을 전역 static 변수 하나로 공유하는 설계는 피하는 것이 좋다.
+- DBUtil은 반드시 싱글톤이어야 하는 것은 아니다.
+- 단순한 연결 유틸리티는 static 메서드만으로도 구성할 수 있다.
+- Connection Pool은 연결을 재사용하고 동시 요청에 연결을 제공하는 역할을 한다.
+
+### ✅ Day3 핵심 정리
+
+- SQL은 DDL, DML, DQL, DCL, TCL 등으로 구분할 수 있다.
+- SELECT의 작성 순서와 논리적 처리 순서는 다르다.
+- WHERE는 개별 행을 조건에 따라 조회한다.
+- BETWEEN은 양쪽 경계를 포함하며 IN은 여러 값 중 일치 여부를 검사한다.
+- LIKE는 `%`와 `_`를 이용하여 문자열 패턴을 검색한다.
+- 문자 함수는 문자열의 변환·추출·검색에 사용한다.
+- 숫자 함수는 반올림, 버림, 절댓값 및 나머지 계산을 수행한다.
+- 날짜 함수는 날짜 계산과 기간 처리에 사용한다.
+- TO_CHAR, TO_NUMBER, TO_DATE는 데이터 타입 변환 함수이다.
+- NVL과 COALESCE는 NULL 값을 처리하는 데 활용한다.
+- 집계 함수는 여러 행을 계산하여 그룹당 하나의 결과를 반환한다.
+- COUNT(*)는 전체 행 수, COUNT(컬럼)는 NULL을 제외한 값의 개수를 반환한다.
+- GROUP BY는 지정한 기준으로 데이터를 그룹화한다.
+- HAVING은 그룹화된 결과에 조건을 적용한다.
+- JDBC는 Java와 Oracle 데이터베이스를 연결하는 표준 API이다.
+- Connection은 DB 연결, PreparedStatement는 SQL 실행, ResultSet은 조회 결과 처리를 담당한다.
+- PreparedStatement는 SQL과 매개변수 값을 분리하여 안전한 쿼리 실행에 도움을 준다.
+- try-with-resources는 JDBC 자원을 안전하게 정리한다.
+- Singleton은 객체 인스턴스를 공유하는 설계 패턴이다.
+- DBUtil을 싱글톤으로 관리하는 것과 Connection을 하나로 공유하는 것은 다르다.
+- 실제 서버에서는 Connection Pool을 통한 연결 관리를 고려한다.
 
 </details>
 

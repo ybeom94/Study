@@ -1,5 +1,6 @@
 package Day.Day2;
 
+import java.nio.charset.StandardCharsets;
 import java.sql.*;
 import java.util.*;
 
@@ -89,8 +90,38 @@ public class BookDAO
         }
     }
 
+    public void find()
+    {
+        Scanner scan = new Scanner(System.in, "MS949");
+        System.out.print("책 제목 : ");
+        String name = scan.next();
+        try 
+        {
+            getConnection();
+            String sql = "SELECT bookname, publisher "
+                        + "FROM book "
+                        + "WHERE bookname LIKE '%'||?||'%'";
+            pStatement = conn.prepareStatement(sql);
+            pStatement.setString(1, name);
+            ResultSet rs = pStatement.executeQuery();
+            while (rs.next())
+            {
+                System.out.println(rs.getString(1) + " " + rs.getString(2));
+            }
+        } 
+        catch (Exception e) 
+        {
+            e.printStackTrace();
+        }
+        finally
+        {
+            disConnection();
+        }
+    }
+
     public static void main(String[] args)
     {
-        new BookDAO().bookAllData();
+        // new BookDAO().bookAllData();
+        new BookDAO().find();
     }
 }
