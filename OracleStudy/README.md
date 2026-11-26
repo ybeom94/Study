@@ -11,6 +11,7 @@ Oracle Database와 관계형 데이터베이스의 기초를 학습하고, 데�
 | **Day 01** | 데이터베이스 시스템과 관계형 데이터 모델 | DB·DBMS, 파일 시스템, 3단계 스키마, 릴레이션, Key, 무결성, 관계대수, SQL, NULL |
 | **Day 02** | 관계형 데이터 모델 심화 및 SQL 활용 | 키·무결성, JOIN, 관계대수, DDL·DML, SELECT, NULL, Subquery, View, Index |
 | **Day 03** | SQL 연산자·내장 함수 및 JDBC 활용 | 비교·논리 연산자, 문자·숫자·날짜 함수, 형변환, NULL 처리, 집계 함수, GROUP BY·HAVING, JDBC, PreparedStatement, ResultSet, Singleton |
+| **Day 04** | GROUP BY·HAVING 및 JOIN | 집계 함수, 다중 컬럼 그룹화, WHERE·HAVING, INNER·OUTER JOIN, Equi·Non-Equi Join, UNION·INTERSECT·MINUS, CASE·순위 함수 |
 
 
 ---
@@ -1514,6 +1515,505 @@ public final class DbManager {
 - Singleton은 객체 인스턴스를 공유하는 설계 패턴이다.
 - DBUtil을 싱글톤으로 관리하는 것과 Connection을 하나로 공유하는 것은 다르다.
 - 실제 서버에서는 Connection Pool을 통한 연결 관리를 고려한다.
+
+</details>
+
+
+---
+
+## Day4. GROUP BY·HAVING 및 JOIN
+
+<details>
+<summary>📖 핵심 내용 보기</summary>
+
+### 🎯 학습 목표
+
+집계 함수와 GROUP BY·HAVING을 이용하여 데이터를 그룹별로 분석하고, JOIN과 집합 연산자를 활용하여 여러 테이블의 데이터를 조회할 수 있다.
+
+### 1. 집계 함수(Aggregate Function)
+
+집계 함수는 여러 행의 데이터를 계산하여 하나의 통계 결과를 반환한다.
+
+**주요 집계 함수**
+
+| 함수 | 역할 |
+|---|---|
+| COUNT(*) | 전체 행 개수 |
+| COUNT(컬럼) | NULL이 아닌 값의 개수 |
+| SUM() | 합계 |
+| AVG() | 평균 |
+| MAX() | 최댓값 |
+| MIN() | 최솟값 |
+
+**SQL 예제**
+
+```sql
+SELECT
+    COUNT(*) AS EMP_COUNT,
+    SUM(SAL) AS TOTAL_SAL,
+    ROUND(AVG(SAL), 2) AS AVG_SAL,
+    MAX(SAL) AS MAX_SAL,
+    MIN(SAL) AS MIN_SAL
+FROM EMP;
+```
+
+**주의사항**
+
+- COUNT(*)는 NULL 여부와 관계없이 전체 행을 계산한다.
+- COUNT(컬럼)는 해당 컬럼이 NULL인 행을 제외한다.
+- SUM(), AVG() 등은 일반적으로 NULL 값을 제외하고 계산한다.
+- 일반 컬럼과 집계 함수를 함께 조회할 때는 그룹화 규칙을 확인해야 한다.
+
+### 2. GROUP BY를 이용한 데이터 그룹화
+
+GROUP BY는 지정한 컬럼의 값이 같은 행들을 하나의 그룹으로 묶는다.
+
+**기본 문법**
+
+```sql
+SELECT 그룹컬럼, 집계함수(컬럼)
+FROM 테이블
+GROUP BY 그룹컬럼;
+```
+
+**부서별 사원 수와 평균 급여**
+
+```sql
+SELECT
+    DEPTNO,
+    COUNT(*) AS EMP_COUNT,
+    ROUND(AVG(SAL), 2) AS AVG_SAL
+FROM EMP
+GROUP BY DEPTNO
+ORDER BY DEPTNO;
+```
+
+**다중 컬럼 그룹화**
+
+두 개 이상의 컬럼을 지정하면 해당 컬럼들의 값 조합을 기준으로 그룹화한다.
+
+```sql
+SELECT
+    DEPTNO,
+    JOB,
+    COUNT(*) AS EMP_COUNT
+FROM EMP
+GROUP BY DEPTNO, JOB
+ORDER BY DEPTNO, JOB;
+```
+
+**핵심**
+
+- `GROUP BY DEPTNO`: 부서별 그룹
+- `GROUP BY DEPTNO, JOB`: 부서와 직급별 그룹
+- COUNT(), SUM(), AVG() 등으로 그룹별 통계 계산
+- GROUP BY는 결과 정렬을 보장하지 않으므로 정렬하려면 ORDER BY 사용
+
+**주의사항**
+
+집계 쿼리의 SELECT 절에서 사용하는 일반 컬럼은 원칙적으로 GROUP BY에 포함되어야 한다.
+
+예를 들어 DEPTNO로만 그룹화한 상태에서 ENAME을 일반 컬럼으로 함께 조회하면 그룹에 속한 어떤 사원의 이름을 출력해야 할지 결정할 수 없다.
+
+### 3. HAVING과 WHERE의 차이
+
+WHERE는 개별 행에 조건을 적용하고, HAVING은 그룹화된 결과에 조건을 적용한다.
+
+| 구분 | WHERE | HAVING |
+|---|---|---|
+| 처리 시점 | GROUP BY 이전 | GROUP BY 이후 |
+| 적용 대상 | 개별 행 | 그룹 |
+| 집계 함수 조건 | 직접 사용 불가 | 사용 가능 |
+| 주요 목적 | 원본 데이터 필터링 | 집계 결과 필터링 |
+
+**사원이 3명 이상인 부서**
+
+```sql
+SELECT
+    DEPTNO,
+    COUNT(*) AS EMP_COUNT
+FROM EMP
+GROUP BY DEPTNO
+HAVING COUNT(*) >= 3;
+```
+
+**WHERE와 HAVING 동시 사용**
+
+```sql
+SELECT
+    DEPTNO,
+    ROUND(AVG(SAL), 2) AS AVG_SAL
+FROM EMP
+WHERE SAL >= 1000
+GROUP BY DEPTNO
+HAVING AVG(SAL) >= 2000
+ORDER BY AVG_SAL DESC;
+```
+
+**처리 흐름**
+
+```text
+EMP 데이터
+    │
+    ▼
+WHERE SAL >= 1000
+    │
+    ▼
+GROUP BY DEPTNO
+    │
+    ▼
+HAVING AVG(SAL) >= 2000
+    │
+    ▼
+SELECT 결과
+    │
+    ▼
+ORDER BY 정렬
+```
+
+**핵심**
+
+- WHERE: 급여 1000 이상인 사원만 선택
+- GROUP BY: 부서별 그룹 생성
+- HAVING: 평균 급여 2000 이상인 부서만 선택
+- ORDER BY: 최종 결과를 평균 급여 내림차순 정렬
+
+### 4. SQL의 논리적 처리 순서
+
+SQL은 작성하는 순서와 논리적으로 처리하는 순서가 다르다.
+
+**SQL 작성 순서**
+
+```text
+SELECT
+FROM
+WHERE
+GROUP BY
+HAVING
+ORDER BY
+```
+
+**논리적 처리 순서**
+
+```text
+1. FROM       → 테이블 및 조회 대상 결정
+2. WHERE      → 개별 행 필터링
+3. GROUP BY   → 그룹 생성
+4. HAVING     → 그룹 필터링
+5. SELECT     → 출력 컬럼 및 계산 결과
+6. ORDER BY   → 최종 정렬
+```
+
+**복합 SQL 예제**
+
+```sql
+SELECT
+    DEPTNO,
+    JOB,
+    COUNT(*) AS EMP_COUNT,
+    ROUND(AVG(SAL), 2) AS AVG_SAL
+FROM EMP
+WHERE HIREDATE >= DATE '1981-01-01'
+  AND COMM IS NOT NULL
+GROUP BY DEPTNO, JOB
+HAVING AVG(SAL) >= 2000
+ORDER BY AVG_SAL DESC, DEPTNO, JOB;
+```
+
+**핵심**
+
+- 개별 행 조건은 WHERE에서 처리한다.
+- 그룹을 만드는 기준은 GROUP BY에 지정한다.
+- 그룹 통계 조건은 HAVING에 지정한다.
+- 최종 출력 순서는 ORDER BY에서 결정한다.
+
+**주의사항**
+
+- SELECT에서 정의한 별칭을 같은 쿼리의 WHERE에서 바로 사용할 수 없다.
+- 날짜 조건에는 문자 변환 오류를 줄이기 위해 명시적인 날짜 리터럴이나 TO_DATE()를 사용하는 것이 좋다.
+- 실제 데이터베이스의 물리적 실행 계획은 옵티마이저에 따라 달라질 수 있다.
+
+### 5. INNER JOIN과 Equi·Non-Equi JOIN
+
+JOIN은 두 개 이상의 테이블을 연결하여 관련 데이터를 함께 조회하는 기능이다.
+
+**JOIN의 주요 종류**
+
+| 종류 | 의미 |
+|---|---|
+| INNER JOIN | 조인 조건을 만족하는 행만 조회 |
+| LEFT OUTER JOIN | 왼쪽 테이블의 모든 행 유지 |
+| RIGHT OUTER JOIN | 오른쪽 테이블의 모든 행 유지 |
+| FULL OUTER JOIN | 양쪽 테이블의 모든 행 유지 |
+
+**Equi-Join(등가 조인)**
+
+두 테이블의 컬럼값이 같은 경우 연결한다.
+
+```sql
+SELECT
+    E.ENAME,
+    E.DEPTNO,
+    D.DNAME
+FROM EMP E
+INNER JOIN DEPT D
+    ON E.DEPTNO = D.DEPTNO;
+```
+
+**테이블 별칭**
+
+| 별칭 | 테이블 |
+|---|---|
+| E | EMP |
+| D | DEPT |
+
+`E.DEPTNO = D.DEPTNO`는 두 테이블을 연결하는 조건이다.
+
+**Non-Equi Join(비등가 조인)**
+
+등호 외의 비교 조건으로 테이블을 연결한다.
+
+```sql
+SELECT
+    E.ENAME,
+    E.SAL,
+    S.GRADE
+FROM EMP E
+JOIN SALGRADE S
+    ON E.SAL BETWEEN S.LOSAL AND S.HISAL;
+```
+
+※ SALGRADE 테이블은 GRADE, LOSAL, HISAL 컬럼이 있는 급여 등급 테이블을 가정한다.
+
+**핵심**
+
+- INNER JOIN은 조건을 만족하는 행만 반환한다.
+- Equi-Join은 `=` 조건을 사용한다.
+- Non-Equi Join은 BETWEEN, 범위 비교 등을 사용한다.
+- 테이블 별칭을 사용하면 중복되는 컬럼명을 명확히 구분할 수 있다.
+
+### 6. OUTER JOIN과 누락 데이터 처리
+
+OUTER JOIN은 조인 조건에 일치하지 않는 행도 유지해야 할 때 사용한다.
+
+**JOIN 비교**
+
+| 종류 | 반환 대상 |
+|---|---|
+| INNER JOIN | 양쪽에서 조건에 일치하는 행 |
+| LEFT JOIN | 왼쪽 전체 + 오른쪽 일치 행 |
+| RIGHT JOIN | 오른쪽 전체 + 왼쪽 일치 행 |
+| FULL JOIN | 양쪽 전체 행 |
+
+**LEFT JOIN — 모든 사원 조회**
+
+```sql
+SELECT
+    E.ENAME,
+    D.DNAME
+FROM EMP E
+LEFT JOIN DEPT D
+    ON E.DEPTNO = D.DEPTNO;
+```
+
+EMP의 모든 사원을 유지하며, 대응하는 부서가 없다면 D.DNAME은 NULL로 반환된다.
+
+**RIGHT JOIN — 모든 부서 조회**
+
+```sql
+SELECT
+    E.ENAME,
+    D.DNAME
+FROM EMP E
+RIGHT JOIN DEPT D
+    ON E.DEPTNO = D.DEPTNO;
+```
+
+DEPT의 모든 부서를 유지하며, 소속 사원이 없는 부서도 출력할 수 있다.
+
+**FULL OUTER JOIN — 양쪽 전체 조회**
+
+```sql
+SELECT
+    E.ENAME,
+    D.DNAME
+FROM EMP E
+FULL OUTER JOIN DEPT D
+    ON E.DEPTNO = D.DEPTNO;
+```
+
+**주의사항**
+
+- INNER JOIN은 조인 조건에 일치하지 않는 행을 제외한다.
+- OUTER JOIN에서 일치하지 않는 쪽의 컬럼은 NULL로 표시된다.
+- LEFT JOIN 후 WHERE 절에서 오른쪽 테이블의 컬럼에 조건을 걸면 일부 NULL 행이 제외되어 의도와 다르게 동작할 수 있다.
+- JOIN 조건이 빠지거나 부정확하면 예상보다 많은 행이 반환될 수 있다.
+
+### 7. 집합 연산자(Set Operators)
+
+집합 연산자는 여러 SELECT 문의 결과를 하나로 결합하거나 비교하는 기능이다.
+
+**주요 집합 연산자**
+
+| 연산자 | 역할 | 중복 처리 |
+|---|---|---|
+| UNION | 두 조회 결과 합집합 | 중복 제거 |
+| UNION ALL | 두 조회 결과 연결 | 중복 유지 |
+| INTERSECT | 공통 결과 조회 | 중복 제거 |
+| MINUS | 첫 번째 결과에서 두 번째 결과 제외 | 중복 제거 |
+
+**UNION**
+
+```sql
+SELECT DEPTNO FROM EMP
+UNION
+SELECT DEPTNO FROM DEPT;
+```
+
+**UNION ALL**
+
+```sql
+SELECT DEPTNO FROM EMP
+UNION ALL
+SELECT DEPTNO FROM DEPT;
+```
+
+**INTERSECT**
+
+```sql
+SELECT DEPTNO FROM EMP
+INTERSECT
+SELECT DEPTNO FROM DEPT;
+```
+
+**MINUS**
+
+```sql
+SELECT DEPTNO FROM DEPT
+MINUS
+SELECT DEPTNO FROM EMP;
+```
+
+위 MINUS 예제는 DEPT에는 존재하지만 EMP에는 나타나지 않는 부서번호를 조회한다.
+
+**JOIN과 집합 연산자의 차이**
+
+| 구분 | JOIN | 집합 연산자 |
+|---|---|---|
+| 주요 목적 | 테이블 사이의 데이터 연결 | SELECT 결과 결합 및 비교 |
+| 결합 방향 | 컬럼을 옆으로 결합 | 결과 행을 집합으로 처리 |
+| 주요 조건 | ON | 컬럼 개수와 타입 호환성 |
+
+**주의사항**
+
+- 집합 연산에 참여하는 SELECT 문의 컬럼 개수가 같아야 한다.
+- 대응하는 컬럼의 데이터 타입 그룹이 호환되어야 한다.
+- UNION은 중복을 제거하지만 UNION ALL은 중복을 유지한다.
+- 결과의 정렬이 필요하면 전체 집합 연산의 마지막에 ORDER BY를 사용한다.
+
+### 8. 내장 함수와 조건·순위 처리 복습
+
+강의자료 후반부에서는 기존 단일행 함수를 복습하고, 조건 분기와 순위 처리 함수를 함께 소개한다.
+
+**주요 함수**
+
+| 구분 | 함수 | 역할 |
+|---|---|---|
+| 문자 | SUBSTR, INSTR, UPPER, LOWER | 문자열 추출·검색·변환 |
+| 숫자 | ROUND, TRUNC, CEIL, MOD | 반올림·절삭·올림·나머지 |
+| 날짜 | ADD_MONTHS, MONTHS_BETWEEN, LAST_DAY | 날짜 계산 |
+| 변환 | TO_CHAR, TO_NUMBER, TO_DATE | 데이터 타입 변환 |
+| NULL | NVL | NULL 대체 |
+| 조건 | DECODE, CASE | 조건에 따른 결과 선택 |
+| 순위 | RANK, DENSE_RANK | 데이터 순위 계산 |
+
+**DECODE와 CASE 비교**
+
+| 구분 | DECODE | CASE |
+|---|---|---|
+| 비교 방식 | 값 비교 중심 | 값 비교 및 조건식 |
+| 표현력 | 단순한 분기 | 다양한 비교 및 복합 조건 |
+| 표준 SQL | Oracle 고유 함수 | 표준 SQL 표현식 |
+
+**DECODE 예제**
+
+```sql
+SELECT
+    ENAME,
+    DECODE(
+        DEPTNO,
+        10, '회계부',
+        20, '연구부',
+        30, '영업부',
+        '기타'
+    ) AS DEPT_NAME
+FROM EMP;
+```
+
+**CASE 예제**
+
+```sql
+SELECT
+    ENAME,
+    SAL,
+    CASE
+        WHEN SAL >= 3000 THEN 'HIGH'
+        WHEN SAL >= 2000 THEN 'MID'
+        ELSE 'LOW'
+    END AS SAL_GRADE
+FROM EMP;
+```
+
+**RANK와 DENSE_RANK**
+
+```sql
+SELECT
+    ENAME,
+    SAL,
+    RANK() OVER (
+        ORDER BY SAL DESC
+    ) AS SAL_RANK,
+    DENSE_RANK() OVER (
+        ORDER BY SAL DESC
+    ) AS DENSE_RANK
+FROM EMP;
+```
+
+| 구분 | 동점자 발생 시 순위 |
+|---|---|
+| RANK() | 다음 순위를 건너뜀 |
+| DENSE_RANK() | 다음 순위를 연속해서 부여 |
+
+예를 들어 점수가 같은 사람이 2등에 두 명 있다면:
+
+- RANK: 1, 2, 2, 4
+- DENSE_RANK: 1, 2, 2, 3
+
+**주의사항**
+
+- Oracle의 SUBSTR() 위치는 1부터 시작한다.
+- NULL을 포함한 산술 연산은 일반적으로 NULL을 반환한다.
+- NVL은 NULL 값을 대체하며 대체값의 타입 호환성을 고려해야 한다.
+- RANK와 DENSE_RANK는 집계 함수와 달리 OVER 절을 이용한 분석 함수로 활용할 수 있다.
+
+### ✅ Day4 핵심 정리
+
+- 집계 함수는 여러 행을 계산하여 통계 결과를 반환한다.
+- GROUP BY는 같은 값을 가진 행들을 그룹으로 묶는다.
+- 다중 컬럼 GROUP BY는 여러 컬럼의 값 조합을 기준으로 그룹화한다.
+- WHERE는 개별 행을, HAVING은 그룹별 결과를 필터링한다.
+- SQL 작성 순서와 논리적 처리 순서는 다르다.
+- 집계 쿼리에서 SELECT의 일반 컬럼은 원칙적으로 GROUP BY에 포함해야 한다.
+- INNER JOIN은 조인 조건을 만족하는 행만 조회한다.
+- Equi-Join은 등호 조건, Non-Equi Join은 범위 등의 비교 조건을 사용한다.
+- LEFT·RIGHT·FULL OUTER JOIN은 일치하지 않는 데이터도 유지할 수 있다.
+- JOIN의 ON 절은 테이블을 연결하는 조건을 지정한다.
+- UNION은 중복을 제거하고 UNION ALL은 중복을 유지한다.
+- INTERSECT는 교집합, MINUS는 차집합을 구한다.
+- 집합 연산자는 조회 결과의 컬럼 개수와 데이터 타입 호환성이 중요하다.
+- DECODE와 CASE는 조건에 따라 결과를 선택한다.
+- RANK는 동점 이후 순위를 건너뛰고 DENSE_RANK는 연속해서 부여한다.
+- GROUP BY만으로 결과의 순서가 보장되지 않으며 정렬에는 ORDER BY를 사용한다.
 
 </details>
 
