@@ -12,6 +12,7 @@ Oracle Database와 관계형 데이터베이스의 기초를 학습하고, 데�
 | **Day 02** | 관계형 데이터 모델 심화 및 SQL 활용 | 키·무결성, JOIN, 관계대수, DDL·DML, SELECT, NULL, Subquery, View, Index |
 | **Day 03** | SQL 연산자·내장 함수 및 JDBC 활용 | 비교·논리 연산자, 문자·숫자·날짜 함수, 형변환, NULL 처리, 집계 함수, GROUP BY·HAVING, JDBC, PreparedStatement, ResultSet, Singleton |
 | **Day 04** | GROUP BY·HAVING 및 JOIN | 집계 함수, 다중 컬럼 그룹화, WHERE·HAVING, INNER·OUTER JOIN, Equi·Non-Equi Join, UNION·INTERSECT·MINUS, CASE·순위 함수 |
+| **Day 05** | JOIN 심화 및 JDBC 계층 설계 | ANSI JOIN, ON·WHERE, OUTER JOIN, SELF JOIN, 다중 JOIN, 집합 연산자, VO·DAO·DBUtil, PreparedStatement, SQL Injection, CRUD·Transaction |
 
 
 ---
@@ -2017,6 +2018,603 @@ FROM EMP;
 
 </details>
 
+
+---
+
+## Day5. JOIN 심화 및 JDBC 계층 설계
+
+<details>
+<summary>📖 핵심 내용 보기</summary>
+
+### 🎯 학습 목표
+
+테이블 간 관계와 JOIN 조건을 이해하고, 누락 데이터 검색·다중 JOIN·집계 쿼리를 작성한다. 또한 JDBC에서 VO, DAO, DBUtil의 역할을 구분하고 PreparedStatement를 활용한 안전한 데이터베이스 처리 구조를 이해한다.
+
+### 1. JOIN의 핵심 원리와 ANSI 표준 문법
+
+JOIN은 서로 다른 테이블에 저장된 데이터를 조건에 따라 연결하여 조회하는 기능이다.
+
+**JOIN이 필요한 이유**
+
+- 데이터 중복을 줄이기 위해 정보를 여러 테이블로 분리한다.
+- 테이블 사이의 관계를 이용하여 필요한 정보를 함께 조회한다.
+- PK(기본키)와 FK(외래키)가 대표적인 연결 기준이 된다.
+
+**EMP와 DEPT의 관계**
+
+```text
+EMP (사원)                  DEPT (부서)
+┌────────────┐              ┌────────────┐
+│ EMPNO (PK) │              │ DEPTNO(PK) │
+│ ENAME      │              │ DNAME      │
+│ DEPTNO(FK) │─────────────▶│            │
+└────────────┘              └────────────┘
+```
+
+**ANSI JOIN 문법**
+
+```sql
+SELECT E.EMPNO, E.ENAME, D.DNAME
+FROM EMP E
+INNER JOIN DEPT D
+    ON E.DEPTNO = D.DEPTNO;
+```
+
+**Oracle 전통 문법과 비교**
+
+```sql
+-- Oracle 전통 문법
+SELECT E.ENAME, D.DNAME
+FROM EMP E, DEPT D
+WHERE E.DEPTNO = D.DEPTNO;
+
+-- ANSI 표준 문법 (권장)
+SELECT E.ENAME, D.DNAME
+FROM EMP E
+INNER JOIN DEPT D
+    ON E.DEPTNO = D.DEPTNO;
+```
+
+| 구분 | Oracle 전통 문법 | ANSI JOIN |
+|---|---|---|
+| 테이블 연결 | FROM에 나열 | JOIN 명시 |
+| 연결 조건 | WHERE | ON |
+| 가독성 | 조건 구분이 어려울 수 있음 | 연결 조건이 명확함 |
+| 권장 | 기존 SQL 유지보수 | 신규 SQL 작성 |
+
+**주의사항**
+
+- JOIN에는 반드시 PK와 FK 관계가 있어야 하는 것은 아니다.
+- 두 테이블을 연결할 수 있는 적절한 조건이 중요하다.
+- 연결 조건이 누락되면 예상보다 많은 행이 생성될 수 있다.
+
+### 2. INNER JOIN과 OUTER JOIN
+
+JOIN은 조인 조건에 일치하지 않는 행을 어떻게 처리하는지에 따라 구분한다.
+
+**JOIN 종류 비교**
+
+| JOIN | 조회 범위 | 주요 활용 |
+|---|---|---|
+| INNER JOIN | 양쪽에서 조건에 일치하는 행 | 사원과 소속 부서 |
+| LEFT JOIN | 왼쪽 전체 + 오른쪽 일치 행 | 주문이 없는 회원 포함 |
+| RIGHT JOIN | 오른쪽 전체 + 왼쪽 일치 행 | 사원이 없는 부서 포함 |
+| FULL OUTER JOIN | 양쪽 전체 행 | 양쪽 누락 데이터 비교 |
+
+**LEFT JOIN**
+
+```sql
+SELECT E.ENAME, D.DNAME
+FROM EMP E
+LEFT JOIN DEPT D
+    ON E.DEPTNO = D.DEPTNO;
+```
+
+**RIGHT JOIN**
+
+```sql
+SELECT E.ENAME, D.DNAME
+FROM EMP E
+RIGHT JOIN DEPT D
+    ON E.DEPTNO = D.DEPTNO;
+```
+
+**FULL OUTER JOIN**
+
+```sql
+SELECT E.ENAME, D.DNAME
+FROM EMP E
+FULL OUTER JOIN DEPT D
+    ON E.DEPTNO = D.DEPTNO;
+```
+
+**Equi-Join과 Non-Equi Join**
+
+| 구분 | 의미 | 조건 |
+|---|---|---|
+| Equi-Join | 동일한 값을 기준으로 연결 | `=` |
+| Non-Equi Join | 범위 등의 비교 조건으로 연결 | BETWEEN, `<`, `>` 등 |
+
+**Non-Equi JOIN — 급여 등급 조회**
+
+```sql
+SELECT E.ENAME, E.SAL, S.GRADE
+FROM EMP E
+JOIN SALGRADE S
+    ON E.SAL BETWEEN S.LOSAL AND S.HISAL;
+```
+
+**핵심**
+
+- INNER/OUTER는 일치하지 않는 행의 유지 여부에 따른 구분이다.
+- Equi/Non-Equi는 조인 조건의 종류에 따른 구분이다.
+- OUTER JOIN에서 연결되지 않은 상대 테이블의 컬럼은 NULL로 반환된다.
+
+### 3. ON과 WHERE의 차이 및 누락 데이터 조회
+
+ON은 테이블을 연결하는 조건이고, WHERE는 조인 결과에서 필요한 행을 필터링하는 조건이다.
+
+특히 OUTER JOIN에서는 조건의 위치에 따라 결과가 달라진다.
+
+**ON 조건 — 모든 부서 유지**
+
+```sql
+SELECT D.DNAME, E.ENAME, E.SAL
+FROM DEPT D
+LEFT JOIN EMP E
+    ON D.DEPTNO = E.DEPTNO
+   AND E.SAL >= 2000;
+```
+
+- 모든 부서가 결과에 유지된다.
+- 급여가 2000 이상인 사원만 연결된다.
+- 조건에 맞는 사원이 없는 부서도 NULL과 함께 표시된다.
+
+**WHERE 조건 — 조건에 맞는 사원만 조회**
+
+```sql
+SELECT D.DNAME, E.ENAME, E.SAL
+FROM DEPT D
+LEFT JOIN EMP E
+    ON D.DEPTNO = E.DEPTNO
+WHERE E.SAL >= 2000;
+```
+
+- JOIN을 수행한 뒤 급여 조건을 적용한다.
+- 연결되지 않은 사원의 SAL은 NULL이다.
+- NULL은 `SAL >= 2000` 조건을 만족하지 않으므로 해당 행이 제외된다.
+
+**누락 데이터 조회 — 사원이 없는 부서**
+
+```sql
+SELECT D.DEPTNO, D.DNAME
+FROM DEPT D
+LEFT JOIN EMP E
+    ON D.DEPTNO = E.DEPTNO
+WHERE E.EMPNO IS NULL;
+```
+
+**핵심**
+
+- LEFT JOIN은 왼쪽 테이블의 행을 유지한다.
+- `IS NULL`을 이용하여 연결된 데이터가 없는 행을 찾을 수 있다.
+- 미주문 회원, 미배정 부서 등 누락 데이터 조회에 활용한다.
+
+**주의사항**
+
+- NULL 검사에는 `= NULL` 대신 `IS NULL`을 사용한다.
+- 누락 여부를 검사할 때는 상대 테이블의 PK처럼 NULL이 될 수 없는 컬럼을 사용하는 것이 좋다.
+- OUTER JOIN에서 WHERE 조건을 잘못 사용하면 필요한 행이 사라질 수 있다.
+
+### 4. SELF JOIN과 다중 JOIN
+
+**SELF JOIN(자기 조인)**
+
+하나의 테이블을 서로 다른 별칭으로 참조하여 자기 자신과 연결하는 방식이다.
+
+대표적으로 사원과 관리자 관계를 조회할 수 있다.
+
+```sql
+SELECT
+    E.ENAME AS EMPLOYEE,
+    M.ENAME AS MANAGER
+FROM EMP E
+LEFT JOIN EMP M
+    ON E.MGR = M.EMPNO;
+```
+
+| 별칭 | 역할 |
+|---|---|
+| E | 사원 |
+| M | 관리자 |
+| E.MGR | 사원의 관리자 번호 |
+| M.EMPNO | 관리자의 사원 번호 |
+
+**다중 JOIN(Multiple JOIN)**
+
+세 개 이상의 테이블을 연결할 때는 JOIN을 연속으로 사용한다.
+
+```sql
+SELECT
+    M.NAME,
+    O.ORDER_ID,
+    P.PRODUCT_NAME
+FROM MEMBER M
+JOIN ORDERS O
+    ON M.MEMBER_ID = O.MEMBER_ID
+JOIN PRODUCT P
+    ON O.PRODUCT_ID = P.PRODUCT_ID;
+```
+
+※ MEMBER, ORDERS, PRODUCT는 관계를 설명하기 위한 예시 테이블이다.
+
+**다중 JOIN 구조**
+
+```text
+MEMBER
+   │ MEMBER_ID
+   ▼
+ORDERS
+   │ PRODUCT_ID
+   ▼
+PRODUCT
+```
+
+**주의사항**
+
+- SELF JOIN은 같은 테이블을 참조하므로 별칭을 구분해야 한다.
+- 다중 JOIN에서는 각 테이블의 연결 조건을 명확하게 작성한다.
+- 1:N 관계를 연결하면 하나의 원본 행이 여러 결과 행으로 나타날 수 있다.
+- JOIN이 중첩될수록 결과 행 수와 중복 여부를 확인해야 한다.
+
+### 5. JOIN과 GROUP BY·HAVING의 결합
+
+JOIN으로 여러 테이블을 연결한 후 GROUP BY와 집계 함수를 이용해 통계 정보를 계산할 수 있다.
+
+**부서별 사원 수와 총급여**
+
+```sql
+SELECT
+    D.DEPTNO,
+    D.DNAME,
+    COUNT(E.EMPNO) AS EMP_COUNT,
+    NVL(SUM(E.SAL), 0) AS TOTAL_SAL
+FROM DEPT D
+LEFT JOIN EMP E
+    ON D.DEPTNO = E.DEPTNO
+GROUP BY D.DEPTNO, D.DNAME
+ORDER BY D.DEPTNO;
+```
+
+**처리 흐름**
+
+```text
+EMP + DEPT
+    │
+    ▼
+LEFT JOIN
+    │
+    ▼
+GROUP BY DEPTNO, DNAME
+    │
+    ▼
+COUNT() / SUM()
+    │
+    ▼
+ORDER BY
+```
+
+**COUNT(*)와 COUNT(컬럼)의 차이**
+
+LEFT JOIN을 이용해 사원이 없는 부서를 조회할 때는 집계 함수 선택이 중요하다.
+
+| 함수 | 사원이 없는 부서 |
+|---|---|
+| COUNT(*) | 결과 행 1개로 계산될 수 있음 |
+| COUNT(E.EMPNO) | 0명으로 계산 |
+| SUM(E.SAL) | NULL이 될 수 있음 |
+| NVL(SUM(E.SAL), 0) | 0으로 표시 |
+
+**사원이 3명 이상인 부서만 조회**
+
+```sql
+SELECT
+    D.DNAME,
+    COUNT(E.EMPNO) AS EMP_COUNT
+FROM DEPT D
+LEFT JOIN EMP E
+    ON D.DEPTNO = E.DEPTNO
+GROUP BY D.DEPTNO, D.DNAME
+HAVING COUNT(E.EMPNO) >= 3;
+```
+
+**핵심**
+
+- JOIN은 여러 테이블의 데이터를 연결한다.
+- GROUP BY는 연결된 데이터를 그룹화한다.
+- HAVING은 집계된 그룹에 조건을 적용한다.
+- OUTER JOIN으로 누락 행까지 보존하는 경우 COUNT 대상에 주의한다.
+
+### 6. JOIN과 집합 연산자의 차이
+
+JOIN은 테이블 사이의 데이터를 연결하고, 집합 연산자는 여러 SELECT 결과를 결합하거나 비교한다.
+
+| 구분 | JOIN | 집합 연산자 |
+|---|---|---|
+| 목적 | 관련 테이블의 데이터 연결 | 조회 결과의 결합 및 비교 |
+| 결합 방향 | 주로 컬럼 확장 | 행 방향 결합 |
+| 주요 조건 | ON | 컬럼 개수·타입 호환성 |
+| 대표 문법 | INNER, LEFT, RIGHT, FULL | UNION, UNION ALL, INTERSECT, MINUS |
+
+**집합 연산자 종류**
+
+| 연산자 | 역할 |
+|---|---|
+| UNION | 합집합, 중복 제거 |
+| UNION ALL | 중복을 유지하며 결합 |
+| INTERSECT | 교집합 |
+| MINUS | 첫 번째 결과에서 두 번째 결과 제외 |
+
+**UNION과 UNION ALL**
+
+```sql
+-- 중복 제거
+SELECT DEPTNO FROM EMP
+UNION
+SELECT DEPTNO FROM DEPT;
+
+-- 중복 유지
+SELECT DEPTNO FROM EMP
+UNION ALL
+SELECT DEPTNO FROM DEPT;
+```
+
+**MINUS의 방향성**
+
+```sql
+-- 사원이 없는 부서번호
+SELECT DEPTNO FROM DEPT
+MINUS
+SELECT DEPTNO FROM EMP;
+```
+
+**주의사항**
+
+- 집합 연산에 참여하는 SELECT의 컬럼 개수는 같아야 한다.
+- 대응하는 컬럼의 데이터 타입은 호환되어야 한다.
+- MINUS는 SELECT 순서에 따라 결과가 달라진다.
+- 정렬이 필요하면 집합 연산 전체의 마지막에 ORDER BY를 작성한다.
+- UNION ALL은 중복 제거를 수행하지 않으므로 UNION보다 유리한 경우가 많다.
+
+### 7. JDBC 계층 설계 — VO·DAO·DBUtil
+
+JDBC는 Java에서 Oracle Database와 연결하여 SQL을 실행하기 위한 표준 API이다.
+
+**JDBC 핵심 객체**
+
+| 객체 | 역할 |
+|---|---|
+| DriverManager | DB 연결 생성 |
+| Connection | 데이터베이스 연결 관리 |
+| PreparedStatement | SQL 실행 및 매개변수 설정 |
+| ResultSet | SELECT 조회 결과 처리 |
+
+**VO, DAO, DBUtil 역할**
+
+| 구분 | 역할 | 주요 구성 |
+|---|---|---|
+| VO (Value Object) | 데이터 저장 및 전달 | 필드, 생성자, Getter |
+| DAO (Data Access Object) | SQL 실행 및 결과 처리 | CRUD 메서드 |
+| DBUtil | 공통 DB 연결 기능 | getConnection() |
+
+**계층별 처리 구조**
+
+```text
+Main / Application
+        │
+        ▼
+       DAO
+        │
+        ├── DBUtil → Connection 생성
+        │
+        ▼
+  PreparedStatement
+        │
+        ▼
+   Oracle Database
+        │
+        ▼
+     ResultSet
+        │
+        ▼
+        VO
+        │
+        ▼
+   List<VO> / 결과값
+        │
+        ▼
+Main / Application
+```
+
+**VO 예제**
+
+```java
+public class EmpVO {
+
+    private final int empno;
+    private final String ename;
+
+    public EmpVO(int empno, String ename) {
+        this.empno = empno;
+        this.ename = ename;
+    }
+
+    public int getEmpno() {
+        return empno;
+    }
+
+    public String getEname() {
+        return ename;
+    }
+}
+```
+
+**DAO 조회 예제 — 메서드 내부 구조**
+
+```java
+public List<EmpVO> findByDept(int deptno)
+        throws SQLException {
+
+    String sql =
+        "SELECT EMPNO, ENAME FROM EMP WHERE DEPTNO = ?";
+
+    List<EmpVO> result = new ArrayList<>();
+
+    try (Connection conn = DBUtil.getConnection();
+         PreparedStatement ps = conn.prepareStatement(sql)) {
+
+        ps.setInt(1, deptno);
+
+        try (ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                result.add(new EmpVO(
+                    rs.getInt("EMPNO"),
+                    rs.getString("ENAME")
+                ));
+            }
+        }
+    }
+
+    return result;
+}
+```
+
+※ DAO 예제는 EmpDAO 클래스의 메서드 일부이다. `java.sql.*`, `java.util.*` import와 별도 `DBUtil.getConnection()` 구현이 필요하다.
+
+**핵심**
+
+- VO는 데이터를 보관하고 전달한다.
+- DAO는 데이터베이스에 접근하고 SQL을 실행한다.
+- DBUtil은 공통 연결 코드를 관리한다.
+- ResultSet의 각 행을 VO로 변환하여 List에 저장할 수 있다.
+- DBUtil을 공통으로 사용하더라도 Connection을 전역 객체 하나로 공유할 필요는 없다.
+
+### 8. PreparedStatement와 안전한 데이터베이스 처리
+
+PreparedStatement는 SQL 구조와 입력값을 분리하여 실행하는 JDBC 객체이다.
+
+**Statement와 PreparedStatement 비교**
+
+| 구분 | Statement | PreparedStatement |
+|---|---|---|
+| SQL 작성 | 문자열로 SQL 전달 | SQL에 `?` 사용 가능 |
+| 매개변수 바인딩 | 지원하지 않음 | 지원 |
+| 재사용 | 가능 | 매개변수 변경 후 재실행 가능 |
+| SQL Injection 방어 | 문자열 결합 시 취약 | 값 바인딩 시 위험 감소 |
+
+**SQL Injection이란?**
+
+사용자 입력을 SQL 문자열에 직접 결합하면 입력값이 SQL 문법으로 해석되어 의도하지 않은 쿼리가 실행될 수 있는 보안 문제이다.
+
+**안전하지 않은 방식**
+
+```java
+String sql =
+    "SELECT * FROM MEMBER WHERE ID = '" + id + "'";
+```
+
+**PreparedStatement 사용**
+
+```java
+String sql =
+    "SELECT * FROM MEMBER WHERE ID = ?";
+
+PreparedStatement ps = conn.prepareStatement(sql);
+
+ps.setString(1, id);
+
+try (ResultSet rs = ps.executeQuery()) {
+    while (rs.next()) {
+        // 조회 결과 처리
+    }
+}
+```
+
+※ 위 코드는 이미 생성된 Connection과 사용자 ID가 있는 메서드 내부 예제이다.
+
+**바인딩 관련 주의사항**
+
+- `?`의 번호는 1부터 시작한다.
+- 값의 타입에 따라 setInt(), setString() 등을 사용한다.
+- PreparedStatement는 입력값을 SQL 문법과 분리한다.
+- 테이블명·컬럼명·정렬 방향 등 SQL 구조는 `?`로 바인딩할 수 없으므로 허용 목록 등을 이용해 검증해야 한다.
+
+**CRUD와 실행 메서드**
+
+| CRUD | SQL | JDBC 실행 메서드 | 반환 |
+|---|---|---|---|
+| Create | INSERT | executeUpdate() | 변경 행 수 |
+| Read | SELECT | executeQuery() | ResultSet |
+| Update | UPDATE | executeUpdate() | 변경 행 수 |
+| Delete | DELETE | executeUpdate() | 변경 행 수 |
+
+**트랜잭션(Transaction)**
+
+여러 SQL을 하나의 논리적인 작업 단위로 처리해야 할 때 사용한다.
+
+```text
+트랜잭션 시작
+      │
+      ▼
+여러 SQL 실행
+      │
+      ▼
+  모두 성공?
+   │      │
+  Yes     No
+   │      │
+   ▼      ▼
+ COMMIT  ROLLBACK
+```
+
+**핵심**
+
+- `setAutoCommit(false)`: 자동 커밋 비활성화
+- `commit()`: 변경 사항 확정
+- `rollback()`: 확정되지 않은 변경 사항 취소
+- try-with-resources: Connection, PreparedStatement, ResultSet 등 자원 정리
+
+**주의사항**
+
+- 실제 DB 작업에서는 SQL Injection 방어와 입력값 검증이 중요하다.
+- Connection을 장시간 유지하거나 전역으로 공유하는 설계는 주의해야 한다.
+- 여러 SQL이 함께 성공하거나 실패해야 하는 경우 트랜잭션을 사용한다.
+- 예외가 발생하면 상황에 따라 rollback()을 수행해야 한다.
+- 실제 서버에서는 Connection Pool을 통한 연결 재사용을 고려한다.
+
+### ✅ Day5 핵심 정리
+
+- JOIN은 여러 테이블의 데이터를 조건에 따라 연결하는 기능이다.
+- ANSI JOIN은 ON 절로 연결 조건을 명확하게 표현한다.
+- INNER JOIN은 일치하는 행만, OUTER JOIN은 일치하지 않는 행도 유지할 수 있다.
+- Equi-Join은 등호, Non-Equi Join은 범위 등의 조건을 이용한다.
+- ON은 연결 조건, WHERE는 결과 필터링에 사용한다.
+- OUTER JOIN에서 WHERE 조건의 위치에 따라 결과가 달라질 수 있다.
+- LEFT JOIN과 IS NULL을 이용하면 연결되지 않은 데이터를 찾을 수 있다.
+- SELF JOIN은 동일한 테이블을 서로 다른 별칭으로 연결한다.
+- 다중 JOIN은 세 개 이상의 테이블을 순차적으로 연결한다.
+- JOIN과 GROUP BY·HAVING을 결합하면 여러 테이블을 이용한 통계 분석이 가능하다.
+- OUTER JOIN으로 빈 그룹까지 조회할 때 COUNT(*)와 COUNT(컬럼)의 차이에 주의한다.
+- JOIN은 테이블 간 연결, 집합 연산자는 SELECT 결과의 결합 및 비교에 사용한다.
+- VO는 데이터를 저장하고 전달하며 DAO는 SQL 실행을 담당한다.
+- DBUtil은 데이터베이스 연결에 필요한 공통 기능을 관리한다.
+- PreparedStatement는 SQL과 입력값을 분리하여 SQL Injection 위험을 줄인다.
+- SELECT는 executeQuery(), INSERT·UPDATE·DELETE는 executeUpdate()를 사용한다.
+- 트랜잭션은 여러 SQL을 하나의 작업 단위로 관리한다.
+- JDBC 자원은 try-with-resources 등을 이용하여 안전하게 정리한다.
+
+</details>
 
 
 
