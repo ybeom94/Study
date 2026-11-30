@@ -13,6 +13,7 @@ Oracle Database와 관계형 데이터베이스의 기초를 학습하고, 데�
 | **Day 03** | SQL 연산자·내장 함수 및 JDBC 활용 | 비교·논리 연산자, 문자·숫자·날짜 함수, 형변환, NULL 처리, 집계 함수, GROUP BY·HAVING, JDBC, PreparedStatement, ResultSet, Singleton |
 | **Day 04** | GROUP BY·HAVING 및 JOIN | 집계 함수, 다중 컬럼 그룹화, WHERE·HAVING, INNER·OUTER JOIN, Equi·Non-Equi Join, UNION·INTERSECT·MINUS, CASE·순위 함수 |
 | **Day 05** | JOIN 심화 및 JDBC 계층 설계 | ANSI JOIN, ON·WHERE, OUTER JOIN, SELF JOIN, 다중 JOIN, 집합 연산자, VO·DAO·DBUtil, PreparedStatement, SQL Injection, CRUD·Transaction |
+| **Day 06** | 서브쿼리 및 DDL·DML 활용 | Subquery, IN·ANY·ALL, EXISTS, Correlated Subquery, Inline View, WITH, Data Type, Constraint, CREATE·ALTER·DROP, DML, Transaction, ROWNUM |
 
 
 ---
@@ -2616,6 +2617,728 @@ try (ResultSet rs = ps.executeQuery()) {
 
 </details>
 
+
+---
+
+## Day6. 서브쿼리 및 DDL·DML 활용
+
+<details>
+<summary>📖 핵심 내용 보기</summary>
+
+### 🎯 학습 목표
+
+서브쿼리를 활용하여 복잡한 조건 검색과 데이터 집계를 수행하고, Oracle DDL·DML을 이용한 테이블 구조 설계, 제약조건 설정, 데이터 변경 및 트랜잭션 관리 방법을 이해한다.
+
+### 1. 서브쿼리(Subquery)의 개념과 종류
+
+서브쿼리는 SQL 문장 내부에 포함된 또 다른 SELECT 문으로, 조회한 결과를 외부 쿼리의 조건이나 데이터로 활용한다.
+
+**기본 구조**
+
+```sql
+SELECT 컬럼
+FROM 테이블
+WHERE 컬럼 연산자 (
+    SELECT 컬럼
+    FROM 테이블
+    WHERE 조건
+);
+```
+
+**서브쿼리의 종류**
+
+| 종류 | 특징 | 주요 활용 |
+|---|---|---|
+| 단일행 서브쿼리 | 결과가 최대 한 행 | =, >, < 등 비교 |
+| 다중행 서브쿼리 | 여러 행 반환 | IN, ANY, ALL |
+| 다중열 서브쿼리 | 여러 컬럼 반환 | 컬럼 조합 비교 |
+| 스칼라 서브쿼리 | 하나의 값 반환 | SELECT 절의 계산 결과 |
+| 인라인 뷰 | FROM 절에 서브쿼리 작성 | 임시 조회 결과 활용 |
+| 상관 서브쿼리 | 외부 쿼리의 컬럼 참조 | 행별 비교, EXISTS |
+
+**서브쿼리 사용 위치**
+
+| 위치 | 활용 |
+|---|---|
+| SELECT | 각 행에 추가 조회값 표시 |
+| FROM | 조회 결과를 가상 테이블로 활용 |
+| WHERE | 조건 비교 및 존재 여부 검사 |
+| HAVING | 집계된 그룹의 조건 검사 |
+
+**주의사항**
+
+- 서브쿼리가 반환하는 행과 컬럼 수에 맞는 연산자를 사용해야 한다.
+- 단일값이 필요한 위치에서 여러 행을 반환하면 오류가 발생할 수 있다.
+- 상관 서브쿼리는 외부 쿼리의 컬럼을 참조한다.
+- 서브쿼리가 항상 먼저 실행되는 것은 아니며 실제 처리 방식은 Oracle 옵티마이저에 따라 달라질 수 있다.
+
+### 2. 단일행·다중행·다중열 서브쿼리
+
+**단일행 서브쿼리(Single-Row Subquery)**
+
+최대 한 행의 결과를 이용하여 조건을 비교한다.
+
+**전체 평균 급여보다 높은 사원 조회**
+
+```sql
+SELECT ENAME, SAL
+FROM EMP
+WHERE SAL > (
+    SELECT AVG(SAL)
+    FROM EMP
+);
+```
+
+**다중행 서브쿼리(Multi-Row Subquery)**
+
+여러 행을 반환하는 서브쿼리로 IN, ANY, ALL 등을 사용한다.
+
+| 연산자 | 의미 |
+|---|---|
+| IN | 결과값 중 하나와 일치 |
+| ANY / SOME | 결과값 중 하나 이상과 비교 조건 만족 |
+| ALL | 결과값 모두와 비교 조건 만족 |
+
+**SALES 또는 RESEARCH 부서의 사원 조회**
+
+```sql
+SELECT ENAME, DEPTNO
+FROM EMP
+WHERE DEPTNO IN (
+    SELECT DEPTNO
+    FROM DEPT
+    WHERE DNAME IN ('SALES', 'RESEARCH')
+);
+```
+
+**ANY와 ALL 비교**
+
+```sql
+-- 30번 부서의 급여 중 하나보다 높은 사원
+SELECT ENAME, SAL
+FROM EMP
+WHERE SAL > ANY (
+    SELECT SAL
+    FROM EMP
+    WHERE DEPTNO = 30
+      AND SAL IS NOT NULL
+);
+
+-- 30번 부서의 모든 급여보다 높은 사원
+SELECT ENAME, SAL
+FROM EMP
+WHERE SAL > ALL (
+    SELECT SAL
+    FROM EMP
+    WHERE DEPTNO = 30
+      AND SAL IS NOT NULL
+);
+```
+
+**핵심**
+
+- `> ANY`: 비교 대상 중 하나보다 크면 참
+- `> ALL`: 비교 대상 모두보다 커야 참
+- 비교 대상에 NULL이 있거나 결과가 비어 있는 경우 결과에 주의한다.
+
+**다중열 서브쿼리(Multi-Column Subquery)**
+
+여러 컬럼의 값 조합을 기준으로 비교한다.
+
+```sql
+SELECT E.ENAME, E.DEPTNO, E.JOB
+FROM EMP E
+WHERE (E.DEPTNO, E.JOB) IN (
+    SELECT DEPTNO, JOB
+    FROM EMP
+    WHERE SAL >= 3000
+);
+```
+
+**핵심**
+
+- 단일행과 다중행은 반환하는 행의 수를 기준으로 구분한다.
+- 다중열은 반환하는 컬럼의 수를 기준으로 구분한다.
+- 여러 컬럼을 비교할 때는 컬럼의 순서와 데이터 타입을 맞춰야 한다.
+
+### 3. 상관 서브쿼리와 EXISTS
+
+**상관 서브쿼리(Correlated Subquery)**
+
+내부 서브쿼리가 외부 쿼리의 컬럼을 참조하는 구조이다.
+
+**부서별 최고 급여 사원 조회**
+
+```sql
+SELECT
+    E.ENAME,
+    E.DEPTNO,
+    E.SAL
+FROM EMP E
+WHERE E.SAL = (
+    SELECT MAX(X.SAL)
+    FROM EMP X
+    WHERE X.DEPTNO = E.DEPTNO
+);
+```
+
+**동작 개념**
+
+```text
+외부 쿼리 EMP E
+       │
+       ▼
+  현재 사원의 DEPTNO
+       │
+       ▼
+   내부 서브쿼리
+       │
+       ▼
+ 해당 부서 MAX(SAL)
+       │
+       ▼
+ 외부 사원의 급여와 비교
+```
+
+**EXISTS와 NOT EXISTS**
+
+| 연산자 | 역할 |
+|---|---|
+| EXISTS | 조건을 만족하는 행이 존재하면 참 |
+| NOT EXISTS | 조건을 만족하는 행이 존재하지 않으면 참 |
+
+**사원이 존재하는 부서 조회**
+
+```sql
+SELECT D.DEPTNO, D.DNAME
+FROM DEPT D
+WHERE EXISTS (
+    SELECT 1
+    FROM EMP E
+    WHERE E.DEPTNO = D.DEPTNO
+);
+```
+
+**사원이 없는 부서 조회**
+
+```sql
+SELECT D.DEPTNO, D.DNAME
+FROM DEPT D
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM EMP E
+    WHERE E.DEPTNO = D.DEPTNO
+);
+```
+
+**IN과 EXISTS 비교**
+
+| 구분 | IN | EXISTS |
+|---|---|---|
+| 비교 대상 | 값의 일치 여부 | 행의 존재 여부 |
+| 판단 기준 | 반환값 | 조건을 만족하는 행 존재 |
+| 주요 활용 | 여러 값 중 일치 검사 | 관계 데이터의 존재 검사 |
+
+**NOT IN과 NULL의 주의사항**
+
+```sql
+SELECT *
+FROM EMP
+WHERE DEPTNO NOT IN (
+    SELECT DEPTNO
+    FROM DEPT
+);
+```
+
+서브쿼리 결과에 NULL이 포함되면 NOT IN의 비교 결과가 UNKNOWN이 되어 의도한 행이 반환되지 않을 수 있다.
+
+**핵심**
+
+- NOT IN은 서브쿼리 결과의 NULL 여부를 확인해야 한다.
+- NOT EXISTS는 일치하는 행의 존재 여부를 검사한다.
+- NULL이 포함될 수 있는 데이터의 존재·부재 검사는 NOT EXISTS를 고려한다.
+- IN과 EXISTS의 성능 우열은 데이터와 실행 계획에 따라 달라진다.
+
+### 4. 스칼라 서브쿼리·인라인 뷰·WITH 절
+
+**스칼라 서브쿼리(Scalar Subquery)**
+
+하나의 값을 반환하는 서브쿼리이다.
+
+**사원별 부서명 조회**
+
+```sql
+SELECT
+    E.ENAME,
+    (
+        SELECT D.DNAME
+        FROM DEPT D
+        WHERE D.DEPTNO = E.DEPTNO
+    ) AS DNAME
+FROM EMP E;
+```
+
+**주의사항**
+
+- 결과가 없으면 NULL을 반환할 수 있다.
+- 결과가 여러 행이면 오류가 발생한다.
+- 여러 컬럼이 필요하다면 JOIN을 고려할 수 있다.
+
+**인라인 뷰(Inline View)**
+
+FROM 절의 서브쿼리 결과를 하나의 테이블처럼 활용한다.
+
+**평균 급여가 2000 이상인 부서**
+
+```sql
+SELECT
+    X.DEPTNO,
+    X.AVG_SAL
+FROM (
+    SELECT
+        DEPTNO,
+        AVG(SAL) AS AVG_SAL
+    FROM EMP
+    GROUP BY DEPTNO
+) X
+WHERE X.AVG_SAL >= 2000;
+```
+
+**WITH 절(CTE: Common Table Expression)**
+
+서브쿼리에 이름을 부여하여 복잡한 SQL을 읽기 쉽게 구성한다.
+
+```sql
+WITH DEPT_AVG AS (
+    SELECT
+        DEPTNO,
+        AVG(SAL) AS AVG_SAL
+    FROM EMP
+    GROUP BY DEPTNO
+)
+SELECT *
+FROM DEPT_AVG
+WHERE AVG_SAL >= 2000;
+```
+
+**비교**
+
+| 구분 | 특징 |
+|---|---|
+| Scalar Subquery | 하나의 값 조회 |
+| Inline View | FROM 절의 조회 결과 활용 |
+| WITH(CTE) | 이름을 가진 쿼리 블록 정의 |
+
+**핵심**
+
+- 인라인 뷰는 복잡한 집계 결과를 다시 조회하는 데 유용하다.
+- WITH 절은 복잡한 쿼리의 가독성과 재사용성을 높인다.
+- WITH 절이 항상 임시 테이블을 물리적으로 생성하는 것은 아니다.
+
+### 5. JOIN과 서브쿼리의 선택
+
+JOIN과 서브쿼리는 모두 여러 데이터 집합의 관계를 활용하여 원하는 결과를 조회한다.
+
+| 구분 | JOIN | Subquery |
+|---|---|---|
+| 주요 목적 | 관련 컬럼 조회 및 데이터 결합 | 조건 검색 및 중간 결과 활용 |
+| 특징 | 테이블 연결 관계 표현 | 쿼리 내부에 다른 쿼리 포함 |
+| 주요 활용 | 사원과 부서 정보 함께 조회 | 평균보다 높은 급여 검색 |
+| 선택 기준 | 필요한 출력 구조 | 비교·존재 검사·집계 목적 |
+
+**JOIN 예제**
+
+```sql
+SELECT E.ENAME, D.DNAME
+FROM EMP E
+JOIN DEPT D
+    ON E.DEPTNO = D.DEPTNO;
+```
+
+**서브쿼리 예제**
+
+```sql
+SELECT ENAME, SAL
+FROM EMP
+WHERE SAL > (
+    SELECT AVG(SAL)
+    FROM EMP
+);
+```
+
+**핵심**
+
+- 다른 테이블의 컬럼을 결과에 함께 표시할 때는 JOIN을 고려한다.
+- 집계 결과와 비교하거나 존재 여부를 검사할 때는 서브쿼리가 유용하다.
+- 동일한 문제를 JOIN과 서브쿼리로 모두 해결할 수 있는 경우가 있다.
+- 어느 방식이 더 빠른지는 실행 계획과 데이터 특성을 확인해야 한다.
+
+### 6. Oracle 데이터 타입과 제약조건
+
+**Oracle 주요 데이터 타입**
+
+| 데이터 타입 | 역할 |
+|---|---|
+| CHAR(n) | 고정 길이 문자열 |
+| VARCHAR2(n) | 가변 길이 문자열 |
+| NUMBER(p, s) | 정밀도와 소수 자릿수를 지정하는 숫자 |
+| DATE | 날짜와 시각 |
+| TIMESTAMP | 소수 초 단위까지 표현 가능한 날짜·시간 |
+| CLOB | 대용량 문자 데이터 |
+| BLOB | 대용량 바이너리 데이터 |
+
+**NUMBER(p, s)**
+
+| 구분 | 의미 |
+|---|---|
+| p | 전체 유효 숫자 자릿수 |
+| s | 소수점 이하 자릿수 |
+
+예: `NUMBER(7, 2)`는 최대 7자리의 유효 숫자 중 소수점 이하 2자리를 표현한다.
+
+**주요 제약조건(Constraint)**
+
+| 제약조건 | 역할 |
+|---|---|
+| PRIMARY KEY | 행의 고유 식별 |
+| FOREIGN KEY | 참조 관계 및 참조 무결성 관리 |
+| NOT NULL | NULL 입력 방지 |
+| UNIQUE | 중복 값 방지 |
+| CHECK | 지정한 조건 검사 |
+| DEFAULT | 값을 지정하지 않았을 때 기본값 제공 |
+
+**CREATE TABLE 예제**
+
+```sql
+-- 부서 테이블
+CREATE TABLE DEPT_STUDY (
+    DEPTNO NUMBER(2)
+        CONSTRAINT PK_DEPT_STUDY PRIMARY KEY,
+    DNAME VARCHAR2(30) NOT NULL
+);
+
+-- 사원 테이블
+CREATE TABLE EMP_STUDY (
+    EMPNO NUMBER(4)
+        CONSTRAINT PK_EMP_STUDY PRIMARY KEY,
+    ENAME VARCHAR2(50) NOT NULL,
+    SAL NUMBER(9, 2) DEFAULT 0
+        CONSTRAINT CK_EMP_STUDY_SAL CHECK (SAL >= 0),
+    DEPTNO NUMBER(2),
+    CONSTRAINT FK_EMP_STUDY_DEPT
+        FOREIGN KEY (DEPTNO)
+        REFERENCES DEPT_STUDY(DEPTNO)
+);
+```
+
+**테이블 관계**
+
+```text
+DEPT_STUDY                  EMP_STUDY
+┌──────────────┐            ┌───────────────┐
+│ DEPTNO (PK)  │◀───────────│ DEPTNO (FK)   │
+│ DNAME        │            │ EMPNO (PK)    │
+└──────────────┘            │ ENAME         │
+                            │ SAL           │
+                            └───────────────┘
+```
+
+**주의사항**
+
+- PRIMARY KEY는 UNIQUE와 NOT NULL의 성질을 가진다.
+- FOREIGN KEY는 참조 대상 테이블의 기본키 또는 UNIQUE 키를 참조한다.
+- FOREIGN KEY 컬럼은 별도로 NOT NULL을 지정하지 않으면 NULL이 허용될 수 있다.
+- UNIQUE는 Oracle의 단일 컬럼에서 여러 NULL 값을 허용할 수 있다.
+- CHECK는 일반적으로 조건이 FALSE일 때 위반되며 UNKNOWN(NULL)은 허용할 수 있으므로 NOT NULL과 구분한다.
+- FK는 논리적 참조 관계를 정의하며 테이블 사이에 물리적 연결이 만들어지는 것은 아니다.
+
+### 7. DDL — 테이블 생성·변경·삭제
+
+DDL(Data Definition Language)은 테이블 등 데이터베이스 객체의 구조를 생성하거나 변경·삭제하는 SQL이다.
+
+**주요 DDL**
+
+| 명령어 | 역할 |
+|---|---|
+| CREATE | 객체 생성 |
+| ALTER | 객체 구조 변경 |
+| RENAME | 객체 이름 변경 |
+| DROP | 객체 삭제 |
+| TRUNCATE | 테이블의 모든 행 제거 |
+| COMMENT | 테이블·컬럼 설명 등록 |
+
+**ALTER TABLE**
+
+```sql
+-- 컬럼 추가
+ALTER TABLE EMP_STUDY
+ADD EMAIL VARCHAR2(100);
+
+-- 컬럼 타입·길이 변경
+ALTER TABLE EMP_STUDY
+MODIFY EMAIL VARCHAR2(200);
+
+-- 컬럼 이름 변경
+ALTER TABLE EMP_STUDY
+RENAME COLUMN EMAIL TO CONTACT_EMAIL;
+
+-- 컬럼 삭제
+ALTER TABLE EMP_STUDY
+DROP COLUMN CONTACT_EMAIL;
+```
+
+**DROP·TRUNCATE·DELETE 비교**
+
+| 구분 | DROP TABLE | TRUNCATE TABLE | DELETE |
+|---|---|---|---|
+| 분류 | DDL | DDL | DML |
+| 데이터 제거 | 전체 | 전체 | 조건별 또는 전체 |
+| 테이블 구조 | 삭제 | 유지 | 유지 |
+| WHERE 사용 | 불가능 | 불가능 | 가능 |
+| 일반적인 ROLLBACK | 불가능 | 불가능 | COMMIT 전 가능 |
+
+**SQL 예제**
+
+```sql
+-- 모든 데이터 제거, 구조 유지
+TRUNCATE TABLE EMP_STUDY;
+
+-- 테이블 자체 삭제
+DROP TABLE EMP_STUDY;
+
+-- 조건에 맞는 데이터만 삭제
+DELETE FROM EMP_STUDY
+WHERE EMPNO = 1001;
+```
+
+※ 위 명령어들은 각각의 용도를 설명하는 독립적인 예제이다. DROP 이후에는 해당 테이블을 다시 생성하지 않는 한 DELETE를 실행할 수 없다.
+
+**CTAS(Create Table As Select)**
+
+조회 결과를 기반으로 새로운 테이블을 생성한다.
+
+```sql
+-- 전체 데이터 복사
+CREATE TABLE EMP_COPY AS
+SELECT * FROM EMP;
+
+-- 일부 데이터만 복사
+CREATE TABLE EMP_HIGH_SAL AS
+SELECT EMPNO, ENAME, SAL
+FROM EMP
+WHERE SAL >= 3000;
+```
+
+**핵심**
+
+- CTAS는 SELECT 결과를 이용하여 테이블을 생성한다.
+- 조회 조건으로 복사할 데이터를 선택할 수 있다.
+- PK·FK·인덱스 등 기존 테이블의 모든 제약조건과 객체가 자동으로 복사되지는 않는다.
+
+**주의사항**
+
+- Oracle의 DDL은 일반적으로 암묵적인 COMMIT을 발생시킨다.
+- TRUNCATE는 일반적인 ROLLBACK으로 취소할 수 없다.
+- DROP은 테이블 구조까지 제거하므로 실행 전에 확인해야 한다.
+- 삭제된 테이블의 복구 가능 여부는 휴지통 및 복구 설정 등 환경에 따라 달라진다.
+
+### 8. DML과 트랜잭션(Transaction)
+
+DML(Data Manipulation Language)은 테이블에 저장된 데이터를 추가·수정·삭제하는 SQL이다.
+
+**주요 DML**
+
+| 명령어 | 역할 |
+|---|---|
+| INSERT | 데이터 추가 |
+| UPDATE | 데이터 수정 |
+| DELETE | 데이터 삭제 |
+| MERGE | 조건에 따라 INSERT 또는 UPDATE 등 수행 |
+
+**INSERT**
+
+```sql
+INSERT INTO DEPT_STUDY (DEPTNO, DNAME)
+VALUES (10, '개발');
+
+INSERT INTO EMP_STUDY
+    (EMPNO, ENAME, SAL, DEPTNO)
+VALUES
+    (1001, '홍길동', 3000, 10);
+
+COMMIT;
+```
+
+**UPDATE**
+
+```sql
+UPDATE EMP_STUDY
+SET SAL = 3500
+WHERE EMPNO = 1001;
+```
+
+**DELETE**
+
+```sql
+DELETE FROM EMP_STUDY
+WHERE EMPNO = 1001;
+```
+
+**트랜잭션 제어**
+
+| 명령어 | 역할 |
+|---|---|
+| COMMIT | 변경 사항 확정 |
+| ROLLBACK | 확정되지 않은 변경 사항 취소 |
+| SAVEPOINT | 트랜잭션 중간 지점 지정 |
+
+**기본 흐름**
+
+```text
+트랜잭션 시작
+      │
+      ▼
+INSERT / UPDATE / DELETE
+      │
+      ▼
+    성공 여부
+     │    │
+    성공  실패
+     │    │
+     ▼    ▼
+  COMMIT ROLLBACK
+```
+
+**주의사항**
+
+- UPDATE와 DELETE에 WHERE가 없으면 대상 테이블의 모든 행에 영향을 줄 수 있다.
+- COMMIT 이후에는 일반적인 ROLLBACK으로 이전 상태를 복원할 수 없다.
+- Oracle에서 DDL을 실행하면 진행 중이던 DML 작업의 트랜잭션에도 영향을 줄 수 있다.
+- DEFAULT는 값을 생략했을 때 적용되며, 명시적인 NULL 입력을 항상 기본값으로 바꾸는 것은 아니다.
+- `SELECT ... FOR UPDATE`는 조회한 행에 잠금을 설정할 때 활용한다.
+
+### 9. ROWNUM과 Top-N·페이지 처리
+
+Oracle의 ROWNUM은 쿼리 블록에서 결과 행에 순차적으로 부여되는 가상 컬럼이다.
+
+**ROWNUM과 정렬**
+
+```sql
+SELECT EMPNO, ENAME, SAL
+FROM EMP
+WHERE ROWNUM <= 5;
+```
+
+위 쿼리는 5개 행을 가져오지만 급여가 높은 사원 5명을 보장하지 않는다.
+
+**Top-N 쿼리**
+
+```sql
+SELECT EMPNO, ENAME, SAL
+FROM (
+    SELECT EMPNO, ENAME, SAL
+    FROM EMP
+    ORDER BY SAL DESC, EMPNO
+)
+WHERE ROWNUM <= 5;
+```
+
+**핵심**
+
+- 먼저 인라인 뷰에서 급여 기준으로 정렬한다.
+- 외부 쿼리에서 ROWNUM으로 행 수를 제한한다.
+- 정렬 기준이 동일한 행의 순서까지 결정하려면 추가 정렬 컬럼을 지정한다.
+
+**ROWNUM의 주의사항**
+
+```sql
+SELECT *
+FROM EMP
+WHERE ROWNUM BETWEEN 11 AND 15;
+```
+
+위 방식은 원하는 11~15번째 행을 조회하지 못한다.
+
+ROWNUM이 1부터 부여되는 특성상 첫 번째 후보 행이 `ROWNUM >= 11` 조건을 만족할 수 없기 때문이다.
+
+**인라인 뷰를 이용한 페이지 처리**
+
+```sql
+SELECT EMPNO, ENAME, SAL, RN
+FROM (
+    SELECT X.*, ROWNUM AS RN
+    FROM (
+        SELECT EMPNO, ENAME, SAL
+        FROM EMP
+        ORDER BY SAL DESC, EMPNO
+    ) X
+    WHERE ROWNUM <= 15
+)
+WHERE RN BETWEEN 11 AND 15
+ORDER BY RN;
+```
+
+**처리 순서**
+
+```text
+EMP 테이블
+    │
+    ▼
+정렬 (ORDER BY)
+    │
+    ▼
+앞에서 15개 행 추출
+    │
+    ▼
+ROWNUM을 RN으로 저장
+    │
+    ▼
+RN 11~15 필터링
+    │
+    ▼
+페이지 결과
+```
+
+**순위 함수 비교**
+
+| 함수 | 특징 |
+|---|---|
+| ROWNUM | 쿼리 블록에서 행 번호 부여 |
+| ROW_NUMBER() | 지정한 정렬 기준에 따라 고유 순번 부여 |
+| RANK() | 동점 발생 시 이후 순위 건너뜀 |
+| DENSE_RANK() | 동점 발생 시 이후 순위를 건너뛰지 않음 |
+
+**핵심**
+
+- ROWNUM은 Top-N 조회와 기존 Oracle 페이지 처리에 활용한다.
+- 원하는 순위의 결과를 얻으려면 정렬과 행 번호 부여 순서를 고려한다.
+- 복잡한 페이지 처리는 인라인 뷰 또는 분석 함수를 활용할 수 있다.
+- Oracle 12c 이후에는 OFFSET·FETCH를 이용한 페이지 처리도 가능하다.
+
+### ✅ Day6 핵심 정리
+
+- 서브쿼리는 SQL 내부의 SELECT 결과를 외부 쿼리에서 활용하는 기능이다.
+- 단일행 서브쿼리는 일반 비교 연산자, 다중행 서브쿼리는 IN·ANY·ALL 등을 활용한다.
+- 다중열 서브쿼리는 여러 컬럼의 값 조합을 비교한다.
+- 상관 서브쿼리는 외부 쿼리의 컬럼을 참조한다.
+- EXISTS와 NOT EXISTS는 조건에 맞는 행의 존재 여부를 검사한다.
+- NOT IN은 서브쿼리 결과에 NULL이 포함될 경우 주의해야 한다.
+- 스칼라 서브쿼리는 하나의 값을 반환한다.
+- 인라인 뷰는 FROM 절의 서브쿼리 결과를 테이블처럼 사용한다.
+- WITH 절은 이름을 가진 쿼리 블록을 정의한다.
+- JOIN과 서브쿼리는 조회 목적과 데이터 관계에 따라 선택한다.
+- Oracle 주요 데이터 타입은 CHAR, VARCHAR2, NUMBER, DATE, TIMESTAMP, CLOB, BLOB 등이다.
+- PRIMARY KEY는 고유 식별, FOREIGN KEY는 참조 무결성을 관리한다.
+- NOT NULL, UNIQUE, CHECK, DEFAULT는 데이터 입력 규칙을 정의한다.
+- DDL은 CREATE·ALTER·DROP·TRUNCATE 등 객체의 구조를 관리한다.
+- CTAS는 SELECT 결과를 기반으로 새 테이블을 생성한다.
+- DML은 INSERT·UPDATE·DELETE 등을 이용하여 데이터를 변경한다.
+- COMMIT은 변경 확정, ROLLBACK은 미확정 변경을 취소한다.
+- Oracle DDL은 일반적으로 암묵적 COMMIT이 발생하므로 실행에 주의한다.
+- ROWNUM은 결과 행에 번호를 부여하며 Top-N 조회에 활용할 수 있다.
+- 페이지 처리 시 정렬과 ROWNUM 적용 순서를 정확히 이해해야 한다.
+
+</details>
 
 
 
