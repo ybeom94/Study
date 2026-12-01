@@ -14,6 +14,7 @@ Oracle Database와 관계형 데이터베이스의 기초를 학습하고, 데�
 | **Day 04** | GROUP BY·HAVING 및 JOIN | 집계 함수, 다중 컬럼 그룹화, WHERE·HAVING, INNER·OUTER JOIN, Equi·Non-Equi Join, UNION·INTERSECT·MINUS, CASE·순위 함수 |
 | **Day 05** | JOIN 심화 및 JDBC 계층 설계 | ANSI JOIN, ON·WHERE, OUTER JOIN, SELF JOIN, 다중 JOIN, 집합 연산자, VO·DAO·DBUtil, PreparedStatement, SQL Injection, CRUD·Transaction |
 | **Day 06** | 서브쿼리 및 DDL·DML 활용 | Subquery, IN·ANY·ALL, EXISTS, Correlated Subquery, Inline View, WITH, Data Type, Constraint, CREATE·ALTER·DROP, DML, Transaction, ROWNUM |
+| **Day 07** | DDL·DML 심화 및 데이터베이스 객체·권한 관리 | Subquery 복습, DDL·DML, MERGE, Transaction, VIEW, SEQUENCE, SYNONYM, GRANT·REVOKE, ROLE |
 
 
 ---
@@ -3340,6 +3341,698 @@ RN 11~15 필터링
 
 </details>
 
+
+---
+
+## Day7. DDL·DML 심화 및 데이터베이스 객체·권한 관리
+
+<details>
+<summary>📖 핵심 내용 보기</summary>
+
+### 🎯 학습 목표
+
+서브쿼리와 DDL·DML의 핵심 사용법을 복습하고, Oracle의 VIEW·SEQUENCE·SYNONYM을 활용한 데이터베이스 객체 관리와 GRANT·REVOKE·ROLE을 통한 접근 권한 관리 방법을 이해한다.
+
+### 1. 서브쿼리(Subquery) 핵심 복습
+
+서브쿼리는 SQL 내부에 포함된 또 다른 SELECT 문으로, 조회 결과를 외부 쿼리에서 활용하는 기능이다.
+
+**서브쿼리의 주요 종류**
+
+| 종류 | 특징 | 주요 활용 |
+|---|---|---|
+| 단일행 | 최대 한 행 반환 | =, >, < 등 비교 |
+| 다중행 | 여러 행 반환 | IN, ANY, ALL |
+| 다중열 | 여러 컬럼 반환 | 여러 컬럼 조합 비교 |
+| 스칼라 | 하나의 값 반환 | SELECT 절의 계산 결과 |
+| 인라인 뷰 | FROM 절에 작성 | 중간 조회 결과 활용 |
+| 상관 서브쿼리 | 외부 쿼리 컬럼 참조 | 행별 비교, EXISTS |
+
+**단일행 서브쿼리 — 평균 급여보다 높은 사원**
+
+```sql
+SELECT ENAME, SAL
+FROM EMP
+WHERE SAL > (
+    SELECT AVG(SAL)
+    FROM EMP
+);
+```
+
+**다중열 서브쿼리 — 부서별 최고 급여 사원**
+
+```sql
+SELECT ENAME, DEPTNO, SAL
+FROM EMP
+WHERE (DEPTNO, SAL) IN (
+    SELECT DEPTNO, MAX(SAL)
+    FROM EMP
+    GROUP BY DEPTNO
+);
+```
+
+**ANY와 ALL**
+
+| 연산자 | 의미 |
+|---|---|
+| IN | 반환된 값 중 하나와 일치 |
+| > ANY | 반환된 값 중 하나보다 크면 참 |
+| > ALL | 반환된 모든 값보다 커야 참 |
+| EXISTS | 조건을 만족하는 행이 존재하면 참 |
+| NOT EXISTS | 조건을 만족하는 행이 없으면 참 |
+
+**부서별 최고 급여 사원 — 상관 서브쿼리**
+
+```sql
+SELECT E.ENAME, E.DEPTNO, E.SAL
+FROM EMP E
+WHERE E.SAL = (
+    SELECT MAX(X.SAL)
+    FROM EMP X
+    WHERE X.DEPTNO = E.DEPTNO
+);
+```
+
+**주의사항**
+
+- 서브쿼리의 결과 행·컬럼 수에 맞는 연산자를 사용해야 한다.
+- 단일값이 필요한 위치에서 여러 행이 반환되면 오류가 발생할 수 있다.
+- NOT IN은 서브쿼리 결과에 NULL이 포함되면 의도한 결과가 나오지 않을 수 있다.
+- 서브쿼리가 항상 먼저 물리적으로 실행되는 것은 아니며, 실제 실행 순서는 옵티마이저가 결정한다.
+
+### 2. DDL과 데이터베이스 테이블 설계
+
+DDL(Data Definition Language)은 테이블 등 데이터베이스 객체의 구조를 생성·변경·삭제하는 SQL이다.
+
+**주요 DDL**
+
+| 명령어 | 역할 |
+|---|---|
+| CREATE | 객체 생성 |
+| ALTER | 객체 구조 변경 |
+| DROP | 객체 삭제 |
+| TRUNCATE | 테이블의 전체 데이터 제거 |
+| RENAME | 객체 이름 변경 |
+
+**Oracle 주요 데이터 타입**
+
+| 데이터 타입 | 역할 |
+|---|---|
+| CHAR(n) | 고정 길이 문자열 |
+| VARCHAR2(n) | 가변 길이 문자열 |
+| NUMBER(p, s) | 정밀도와 소수 자릿수를 지정하는 숫자 |
+| DATE | 날짜 및 시간 |
+| TIMESTAMP | 소수 초까지 표현 가능한 날짜·시간 |
+| CLOB | 대용량 문자 데이터 |
+| BLOB | 대용량 바이너리 데이터 |
+
+**주요 제약조건**
+
+| 제약조건 | 역할 |
+|---|---|
+| PRIMARY KEY | 행의 고유 식별 |
+| FOREIGN KEY | 테이블 간 참조 관계 관리 |
+| UNIQUE | 중복 값 제한 |
+| NOT NULL | NULL 입력 금지 |
+| CHECK | 지정한 조건 검사 |
+| DEFAULT | 값 생략 시 기본값 지정 |
+
+**CREATE TABLE 예제**
+
+```sql
+CREATE TABLE STUDY_MEMBER (
+    MEMBER_ID NUMBER(10) PRIMARY KEY,
+    NAME VARCHAR2(50) NOT NULL,
+    EMAIL VARCHAR2(100) UNIQUE,
+    AGE NUMBER(3) CHECK (AGE >= 0),
+    REG_DATE DATE DEFAULT SYSDATE
+);
+```
+
+**ALTER TABLE 예제**
+
+```sql
+-- 컬럼 추가
+ALTER TABLE STUDY_MEMBER
+ADD PHONE VARCHAR2(20);
+
+-- 컬럼 길이 변경
+ALTER TABLE STUDY_MEMBER
+MODIFY NAME VARCHAR2(100);
+
+-- 컬럼 삭제
+ALTER TABLE STUDY_MEMBER
+DROP COLUMN PHONE;
+```
+
+**DROP·TRUNCATE·DELETE 비교**
+
+| 구분 | DROP | TRUNCATE | DELETE |
+|---|---|---|---|
+| 종류 | DDL | DDL | DML |
+| 테이블 구조 | 삭제 | 유지 | 유지 |
+| WHERE | 불가능 | 불가능 | 가능 |
+| 일반적인 ROLLBACK | 불가능 | 불가능 | COMMIT 전 가능 |
+
+**주의사항**
+
+- PRIMARY KEY는 중복 및 NULL을 허용하지 않는다.
+- FOREIGN KEY는 참조 대상의 키와 데이터 관계를 유지한다.
+- UNIQUE와 NOT NULL은 서로 다른 제약조건이다.
+- Oracle의 DDL은 일반적으로 암묵적인 COMMIT을 발생시킨다.
+- TRUNCATE는 일반적인 ROLLBACK으로 복원할 수 없다.
+
+### 3. DML과 MERGE를 이용한 데이터 관리
+
+DML(Data Manipulation Language)은 테이블의 데이터를 추가·수정·삭제하는 SQL이다.
+
+**주요 DML**
+
+| 명령어 | 역할 |
+|---|---|
+| INSERT | 데이터 추가 |
+| UPDATE | 데이터 수정 |
+| DELETE | 데이터 삭제 |
+| MERGE | 조건에 따라 기존 데이터 수정 또는 신규 데이터 추가 |
+
+**INSERT**
+
+```sql
+INSERT INTO STUDY_MEMBER
+    (MEMBER_ID, NAME, EMAIL, AGE)
+VALUES
+    (1, '홍길동', 'hong@test.com', 25);
+```
+
+**UPDATE**
+
+```sql
+UPDATE STUDY_MEMBER
+SET AGE = 26
+WHERE MEMBER_ID = 1;
+```
+
+**DELETE**
+
+```sql
+DELETE FROM STUDY_MEMBER
+WHERE MEMBER_ID = 1;
+```
+
+**MERGE**
+
+MERGE는 대상 테이블에 일치하는 데이터가 존재하는지 검사한 뒤, 조건에 따라 INSERT 또는 UPDATE 등을 수행하는 SQL이다.
+
+**기본 구조**
+
+```sql
+MERGE INTO 대상테이블 T
+USING 원본데이터 S
+ON (연결조건)
+WHEN MATCHED THEN
+    UPDATE SET 컬럼 = 값
+WHEN NOT MATCHED THEN
+    INSERT (컬럼)
+    VALUES (값);
+```
+
+**MERGE 예제**
+
+```sql
+MERGE INTO STUDY_MEMBER M
+USING (
+    SELECT
+        1 AS MEMBER_ID,
+        '홍길동' AS NAME,
+        25 AS AGE
+    FROM DUAL
+) S
+ON (M.MEMBER_ID = S.MEMBER_ID)
+
+WHEN MATCHED THEN
+    UPDATE SET
+        M.NAME = S.NAME,
+        M.AGE = S.AGE
+
+WHEN NOT MATCHED THEN
+    INSERT (MEMBER_ID, NAME, AGE)
+    VALUES (S.MEMBER_ID, S.NAME, S.AGE);
+```
+
+**동작 과정**
+
+```text
+MERGE 실행
+    │
+    ▼
+ON 조건 비교
+    │
+    ├── 일치하는 행 존재
+    │       │
+    │       ▼
+    │     UPDATE
+    │
+    └── 일치하는 행 없음
+            │
+            ▼
+          INSERT
+```
+
+**핵심**
+
+- MERGE는 조건부 데이터 변경을 하나의 SQL로 표현한다.
+- 외부 시스템의 데이터를 기존 테이블에 반영할 때 활용할 수 있다.
+- 회원 정보 동기화, 상품 정보 갱신 등에 사용한다.
+
+**주의사항**
+
+- UPDATE와 DELETE는 WHERE 조건이 없으면 전체 행에 영향을 줄 수 있다.
+- MERGE의 ON 조건은 어떤 데이터를 동일한 데이터로 판단할지 결정한다.
+- MERGE의 원본에서 하나의 대상 행에 여러 행이 대응하면 오류가 발생할 수 있다.
+- MERGE는 중복 및 동시성 문제를 모두 자동으로 해결하지 않으므로 PK·UNIQUE 제약조건이 중요하다.
+
+### 4. 트랜잭션과 TCL
+
+트랜잭션(Transaction)은 여러 SQL 작업을 하나의 논리적인 작업 단위로 처리하는 개념이다.
+
+**주요 TCL**
+
+| 명령어 | 역할 |
+|---|---|
+| COMMIT | 변경 내용 확정 |
+| ROLLBACK | 미확정 변경 취소 |
+| SAVEPOINT | 트랜잭션의 중간 복귀 지점 설정 |
+| ROLLBACK TO | 지정한 SAVEPOINT까지 변경 취소 |
+
+**트랜잭션 처리 구조**
+
+```text
+트랜잭션 시작
+      │
+      ▼
+INSERT / UPDATE / DELETE
+      │
+      ▼
+    성공 여부
+     │    │
+    성공  실패
+     │    │
+     ▼    ▼
+  COMMIT ROLLBACK
+```
+
+**SAVEPOINT 예제**
+
+```sql
+INSERT INTO STUDY_MEMBER
+    (MEMBER_ID, NAME, AGE)
+VALUES
+    (2, '김철수', 22);
+
+SAVEPOINT STEP1;
+
+UPDATE STUDY_MEMBER
+SET AGE = 23
+WHERE MEMBER_ID = 2;
+
+-- UPDATE만 취소
+ROLLBACK TO STEP1;
+
+-- INSERT는 확정
+COMMIT;
+```
+
+**실무 예시 — 쇼핑몰 주문 처리**
+
+```text
+주문 요청
+    │
+    ▼
+재고 수량 감소
+    │
+    ▼
+주문 정보 저장
+    │
+    ▼
+결제 내역 저장
+    │
+    ▼
+  모두 성공?
+   │      │
+  Yes     No
+   │      │
+   ▼      ▼
+ COMMIT  ROLLBACK
+```
+
+**주의사항**
+
+- COMMIT 이후에는 일반적인 ROLLBACK으로 이전 상태를 복원할 수 없다.
+- SAVEPOINT는 트랜잭션 중간 지점으로 돌아갈 때 사용한다.
+- DDL 실행은 현재 트랜잭션에 암묵적인 COMMIT을 발생시킬 수 있다.
+- 여러 데이터 변경 작업이 함께 성공하거나 실패해야 한다면 하나의 트랜잭션으로 관리한다.
+
+### 5. VIEW — 가상 테이블
+
+VIEW는 SELECT 쿼리를 데이터베이스 객체로 저장하여 테이블처럼 조회할 수 있도록 하는 기능이다.
+
+일반적인 VIEW는 조회 결과 자체를 저장하지 않고 SELECT 정의를 저장한다.
+
+**VIEW의 주요 목적**
+
+| 목적 | 설명 |
+|---|---|
+| SQL 단순화 | 복잡한 조회문을 간단하게 사용 |
+| 재사용성 | 동일한 조회 구조 재사용 |
+| 데이터 접근 제한 | 필요한 컬럼과 행만 노출 |
+| 논리적 추상화 | 원본 테이블의 구조를 일부 숨김 |
+
+**VIEW 생성**
+
+```sql
+CREATE OR REPLACE VIEW V_MEMBER AS
+SELECT MEMBER_ID, NAME, AGE
+FROM STUDY_MEMBER;
+```
+
+**VIEW 조회**
+
+```sql
+SELECT *
+FROM V_MEMBER;
+```
+
+**WITH CHECK OPTION**
+
+VIEW를 통한 데이터 변경 후에도 VIEW의 조건을 만족하도록 제한한다.
+
+```sql
+CREATE OR REPLACE VIEW V_ADULT_MEMBER AS
+SELECT MEMBER_ID, NAME, AGE
+FROM STUDY_MEMBER
+WHERE AGE >= 18
+WITH CHECK OPTION;
+```
+
+위 VIEW를 통해 AGE를 17로 변경하면 VIEW 조건을 위반하므로 해당 변경이 거부된다.
+
+**WITH READ ONLY**
+
+VIEW를 조회 전용으로 설정한다.
+
+```sql
+CREATE OR REPLACE VIEW V_MEMBER_READ AS
+SELECT MEMBER_ID, NAME
+FROM STUDY_MEMBER
+WITH READ ONLY;
+```
+
+**VIEW 삭제**
+
+```sql
+DROP VIEW V_MEMBER_READ;
+```
+
+**VIEW와 원본 테이블**
+
+```text
+STUDY_MEMBER
+     │
+     ▼
+ SELECT 정의
+     │
+     ▼
+   VIEW
+     │
+     ▼
+ 조회 결과 제공
+```
+
+**주의사항**
+
+- VIEW는 일반적으로 원본 테이블의 변경 사항을 조회 시 반영한다.
+- 모든 VIEW가 INSERT·UPDATE·DELETE를 지원하는 것은 아니다.
+- GROUP BY, DISTINCT, 집계 함수 등이 포함된 복잡한 VIEW는 수정에 제약이 있다.
+- WITH CHECK OPTION은 VIEW의 조회 조건을 위반하는 변경을 막는다.
+- WITH READ ONLY는 VIEW를 통한 데이터 변경을 금지한다.
+- VIEW 생성에는 필요한 시스템 권한과 원본 객체에 대한 적절한 권한이 있어야 한다.
+
+### 6. SEQUENCE — 자동 번호 생성
+
+SEQUENCE는 지정한 규칙에 따라 숫자를 생성하는 독립적인 데이터베이스 객체이다.
+
+주로 회원번호, 게시글번호, 주문번호 등의 식별값 생성에 활용한다.
+
+**주요 옵션**
+
+| 옵션 | 역할 |
+|---|---|
+| START WITH | 시작 번호 |
+| INCREMENT BY | 증가 또는 감소 간격 |
+| MINVALUE | 최소값 |
+| MAXVALUE | 최대값 |
+| CYCLE / NOCYCLE | 최대·최소 범위 도달 후 순환 여부 |
+| CACHE / NOCACHE | 번호 사전 할당·캐시 설정 |
+
+**SEQUENCE 생성**
+
+```sql
+CREATE SEQUENCE BOARD_SEQ
+START WITH 1
+INCREMENT BY 1
+NOCYCLE;
+```
+
+**NEXTVAL과 CURRVAL**
+
+| 구분 | 역할 |
+|---|---|
+| NEXTVAL | 다음 시퀀스 값 생성 |
+| CURRVAL | 현재 세션에서 마지막으로 생성한 값 조회 |
+
+```sql
+-- 다음 번호 생성
+SELECT BOARD_SEQ.NEXTVAL
+FROM DUAL;
+
+-- 현재 세션의 마지막 번호 조회
+SELECT BOARD_SEQ.CURRVAL
+FROM DUAL;
+```
+
+**게시글 테이블과 연결**
+
+```sql
+CREATE TABLE STUDY_BOARD (
+    BOARD_NO NUMBER PRIMARY KEY,
+    TITLE VARCHAR2(100) NOT NULL
+);
+```
+
+```sql
+INSERT INTO STUDY_BOARD
+    (BOARD_NO, TITLE)
+VALUES
+    (BOARD_SEQ.NEXTVAL, '첫 번째 게시글');
+```
+
+**SEQUENCE 처리 구조**
+
+```text
+INSERT 요청
+     │
+     ▼
+BOARD_SEQ.NEXTVAL
+     │
+     ▼
+새 번호 생성
+     │
+     ▼
+BOARD_NO에 저장
+```
+
+**주의사항**
+
+- CURRVAL은 해당 세션에서 NEXTVAL을 먼저 사용해야 조회할 수 있다.
+- SEQUENCE는 트랜잭션의 ROLLBACK으로 이전 번호로 돌아가지 않는다.
+- CACHE, ROLLBACK, 동시 실행 등으로 번호에 빈 구간이 발생할 수 있다.
+- SEQUENCE는 번호의 연속성을 보장하지 않는다.
+- SEQUENCE와 PRIMARY KEY는 서로 다른 개념이다.
+
+### 7. SYNONYM — 객체 별칭
+
+SYNONYM은 테이블, VIEW 등 데이터베이스 객체에 다른 이름을 부여하는 기능이다.
+
+**주요 목적**
+
+- 길고 복잡한 객체 이름 간소화
+- 다른 사용자 스키마의 객체를 간단하게 참조
+- 객체 접근 경로의 가독성 개선
+
+**SYNONYM 종류**
+
+| 구분 | PRIVATE SYNONYM | PUBLIC SYNONYM |
+|---|---|---|
+| 사용 범위 | 특정 스키마 중심 | 여러 사용자에게 공개 |
+| 생성 문법 | CREATE SYNONYM | CREATE PUBLIC SYNONYM |
+| 활용 | 개인 또는 애플리케이션 별칭 | 공통 객체 이름 |
+
+**SYNONYM 생성**
+
+```sql
+CREATE SYNONYM MEMBER_ALIAS
+FOR STUDY_MEMBER;
+```
+
+**별칭으로 조회**
+
+```sql
+SELECT *
+FROM MEMBER_ALIAS;
+```
+
+**SYNONYM 삭제**
+
+```sql
+DROP SYNONYM MEMBER_ALIAS;
+```
+
+**다른 스키마의 객체에 별칭 부여**
+
+```sql
+-- OTHER_USER가 소유한 테이블을 가정
+CREATE SYNONYM OTHER_MEMBER
+FOR OTHER_USER.STUDY_MEMBER;
+```
+
+**VIEW와 SYNONYM 비교**
+
+| 구분 | VIEW | SYNONYM |
+|---|---|---|
+| 목적 | SELECT 정의를 객체로 저장 | 객체에 별칭 부여 |
+| 컬럼 제한 | 가능 | 별칭 자체로는 불가능 |
+| 행 필터링 | 가능 | 별칭 자체로는 불가능 |
+| 데이터 추상화 | 조회 구조 제공 | 객체 이름 간소화 |
+
+**주의사항**
+
+- SYNONYM은 원본 객체의 데이터를 복사하지 않는다.
+- SYNONYM은 원본 테이블의 컬럼과 행을 자동으로 제한하지 않는다.
+- SYNONYM을 만들었다고 원본 객체에 대한 접근 권한이 생기지는 않는다.
+- 다른 스키마의 객체를 사용하려면 적절한 권한이 필요하다.
+- 별칭 자체와 실제 접근 권한은 구분해야 한다.
+
+### 8. GRANT·REVOKE·ROLE — 데이터베이스 권한 관리
+
+Oracle은 사용자별로 데이터베이스 객체의 생성·조회·변경 권한을 관리할 수 있다.
+
+**권한(Privilege)의 종류**
+
+| 구분 | 의미 | 예시 |
+|---|---|---|
+| 시스템 권한 | 데이터베이스 전체 작업에 대한 권한 | CREATE SESSION, CREATE TABLE |
+| 객체 권한 | 특정 객체에 대한 접근 권한 | SELECT, INSERT, UPDATE, DELETE |
+
+**GRANT — 권한 부여**
+
+```sql
+-- 시스템 권한
+GRANT CREATE TABLE TO TEST_USER;
+
+-- 객체 권한
+GRANT SELECT ON STUDY_MEMBER TO TEST_USER;
+```
+
+**REVOKE — 권한 회수**
+
+```sql
+REVOKE SELECT
+ON STUDY_MEMBER
+FROM TEST_USER;
+```
+
+※ TEST_USER는 미리 생성된 사용자이며, 권한 부여·회수 문장은 실행 계정에 적절한 관리자 또는 객체 권한이 있어야 한다.
+
+**WITH GRANT OPTION과 WITH ADMIN OPTION**
+
+| 구분 | WITH GRANT OPTION | WITH ADMIN OPTION |
+|---|---|---|
+| 대상 | 객체 권한 | 시스템 권한 및 ROLE |
+| 역할 | 받은 객체 권한을 다른 사용자에게 재부여 | 받은 권한 또는 ROLE을 다른 사용자에게 부여 |
+| 주요 예시 | SELECT ON 테이블 | CREATE TABLE 권한 |
+
+**ROLE — 권한 그룹**
+
+ROLE은 여러 권한을 묶어 사용자에게 부여하는 데이터베이스 객체이다.
+
+**ROLE 생성 및 권한 부여**
+
+```sql
+-- ROLE 생성
+CREATE ROLE READ_ROLE;
+
+-- ROLE에 조회 권한 추가
+GRANT SELECT ON STUDY_MEMBER
+TO READ_ROLE;
+
+-- 사용자에게 ROLE 부여
+GRANT READ_ROLE TO TEST_USER;
+```
+
+**ROLE 구조**
+
+```text
+SELECT 권한
+INSERT 권한
+UPDATE 권한
+     │
+     ▼
+    ROLE
+     │
+     ▼
+   사용자
+```
+
+**실무 활용**
+
+| 사용자 역할 | 권한 예시 |
+|---|---|
+| 조회 전용 사용자 | SELECT |
+| 데이터 처리 사용자 | SELECT, INSERT, UPDATE |
+| 관리자 | 관리 목적에 필요한 별도 권한 |
+
+**주의사항**
+
+- 시스템 권한과 객체 권한은 서로 다르다.
+- GRANT는 권한 부여, REVOKE는 권한 회수이다.
+- ROLE을 사용하면 여러 사용자에게 권한을 일괄적으로 관리하기 편리하다.
+- 객체 권한을 WITH GRANT OPTION으로 재부여했다면 권한 회수 시 종속된 부여에도 영향을 줄 수 있다.
+- VIEW와 SYNONYM을 사용하더라도 필요한 객체 접근 권한을 별도로 관리해야 한다.
+- 권한은 필요한 만큼만 부여하는 최소 권한 원칙을 따르는 것이 좋다.
+
+### ✅ Day7 핵심 정리
+
+- 서브쿼리는 다른 SELECT 결과를 SQL 내부에서 재사용하는 기능이다.
+- 단일행·다중행·다중열·스칼라·인라인 뷰는 반환 형태와 사용 위치에 따라 구분한다.
+- DDL은 데이터베이스 객체의 구조를 생성·변경·삭제한다.
+- DML은 INSERT·UPDATE·DELETE 등을 이용하여 데이터를 변경한다.
+- MERGE는 조건에 따라 기존 데이터를 수정하거나 새로운 데이터를 추가한다.
+- 트랜잭션은 여러 SQL 작업을 하나의 논리적 단위로 관리한다.
+- COMMIT은 작업 확정, ROLLBACK은 미확정 작업 취소에 사용한다.
+- VIEW는 SELECT 정의를 저장하여 테이블처럼 조회할 수 있는 객체이다.
+- WITH CHECK OPTION은 VIEW의 조건을 위반하는 변경을 제한한다.
+- WITH READ ONLY는 VIEW를 통한 데이터 변경을 금지한다.
+- SEQUENCE는 지정한 규칙에 따라 숫자를 생성한다.
+- NEXTVAL은 다음 번호, CURRVAL은 현재 세션의 마지막 번호를 조회한다.
+- SEQUENCE는 ROLLBACK 후에도 이전 번호로 돌아가지 않으며 연속성을 보장하지 않는다.
+- SYNONYM은 데이터베이스 객체에 별칭을 부여한다.
+- VIEW는 조회 구조를 정의하지만 SYNONYM은 원본 객체에 대한 별칭을 제공한다.
+- GRANT는 권한을 부여하고 REVOKE는 권한을 회수한다.
+- 시스템 권한은 데이터베이스 작업, 객체 권한은 특정 객체의 접근을 제어한다.
+- ROLE은 여러 권한을 묶어 사용자에게 부여하는 기능이다.
+- 실무에서는 데이터 구조, 변경 작업, 객체 재사용, 접근 권한을 함께 설계해야 한다.
+
+</details>
 
 
 
