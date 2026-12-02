@@ -15,6 +15,7 @@ Oracle Database와 관계형 데이터베이스의 기초를 학습하고, 데�
 | **Day 05** | JOIN 심화 및 JDBC 계층 설계 | ANSI JOIN, ON·WHERE, OUTER JOIN, SELF JOIN, 다중 JOIN, 집합 연산자, VO·DAO·DBUtil, PreparedStatement, SQL Injection, CRUD·Transaction |
 | **Day 06** | 서브쿼리 및 DDL·DML 활용 | Subquery, IN·ANY·ALL, EXISTS, Correlated Subquery, Inline View, WITH, Data Type, Constraint, CREATE·ALTER·DROP, DML, Transaction, ROWNUM |
 | **Day 07** | DDL·DML 심화 및 데이터베이스 객체·권한 관리 | Subquery 복습, DDL·DML, MERGE, Transaction, VIEW, SEQUENCE, SYNONYM, GRANT·REVOKE, ROLE |
+| **Day 08** | VIEW·SEQUENCE·SYNONYM 심화 및 INDEX | VIEW, Materialized View, NEXTVAL·CURRVAL, SYNONYM, Privilege·ROLE, B-Tree Index, Composite·Bitmap·Function-Based Index, EXPLAIN PLAN |
 
 
 ---
@@ -4034,6 +4035,625 @@ UPDATE 권한
 
 </details>
 
+
+---
+
+## Day8. VIEW·SEQUENCE·SYNONYM 심화 및 INDEX
+
+<details>
+<summary>📖 핵심 내용 보기</summary>
+
+### 🎯 학습 목표
+
+Oracle의 VIEW·SEQUENCE·SYNONYM과 권한 관리 기능을 실무에 활용하고, INDEX의 구조와 종류를 이해하여 SQL 조회 성능을 분석하고 최적화하는 방법을 익힌다.
+
+### 1. Oracle 주요 데이터베이스 객체
+
+Oracle은 테이블 이외에도 데이터 조회, 번호 생성, 객체 접근, 성능 개선을 위한 다양한 객체를 제공한다.
+
+**주요 객체 비교**
+
+| 객체 | 역할 | 대표 명령어 |
+|---|---|---|
+| VIEW | SELECT 정의를 저장하는 가상 테이블 | CREATE VIEW |
+| SEQUENCE | 규칙에 따라 숫자 생성 | CREATE SEQUENCE |
+| SYNONYM | 데이터베이스 객체의 별칭 | CREATE SYNONYM |
+| INDEX | 데이터 검색을 위한 자료구조 | CREATE INDEX |
+| ROLE | 여러 권한을 묶어 관리 | CREATE ROLE |
+
+**실무 활용**
+
+| 기능 | 활용 예시 |
+|---|---|
+| VIEW | 공개할 데이터만 조회 |
+| SEQUENCE | 게시글·주문 번호 생성 |
+| SYNONYM | 다른 스키마 객체의 이름 간소화 |
+| INDEX | 회원 검색 및 게시글 목록 조회 최적화 |
+| ROLE | 사용자별 접근 권한 관리 |
+
+**핵심**
+
+- VIEW는 데이터 조회 구조를 정의한다.
+- SEQUENCE는 독립적으로 숫자를 생성한다.
+- SYNONYM은 객체 이름을 간단하게 만든다.
+- INDEX는 데이터 접근 경로를 제공한다.
+- ROLE은 권한 관리를 단순화한다.
+
+### 2. VIEW의 종류와 활용
+
+VIEW는 SELECT 문을 데이터베이스 객체로 저장하여 테이블처럼 조회할 수 있도록 하는 기능이다.
+
+일반적인 VIEW는 데이터를 별도로 저장하지 않고 조회 정의를 보관한다.
+
+**VIEW 종류**
+
+| 종류 | 특징 |
+|---|---|
+| 단순 VIEW | 일반적으로 하나의 테이블에서 단순 조회 |
+| 복합 VIEW | JOIN, GROUP BY, 집계 함수 등 포함 |
+| Inline View | FROM 절에서 사용되는 서브쿼리 |
+| Materialized View | 조회 결과를 물리적으로 저장하는 객체 |
+
+**단순 VIEW 생성**
+
+```sql
+CREATE OR REPLACE VIEW V_EMP AS
+SELECT EMPNO, ENAME, DEPTNO
+FROM EMP;
+```
+
+**VIEW 조회**
+
+```sql
+SELECT *
+FROM V_EMP;
+```
+
+**복합 VIEW 생성**
+
+```sql
+CREATE OR REPLACE VIEW V_DEPT_SAL AS
+SELECT
+    DEPTNO,
+    COUNT(*) AS EMP_COUNT,
+    AVG(SAL) AS AVG_SAL
+FROM EMP
+GROUP BY DEPTNO;
+```
+
+**WITH CHECK OPTION**
+
+VIEW를 통해 데이터를 변경할 때 조회 조건을 위반하지 않도록 제한한다.
+
+```sql
+CREATE OR REPLACE VIEW V_DEPT20 AS
+SELECT EMPNO, ENAME, DEPTNO
+FROM EMP
+WHERE DEPTNO = 20
+WITH CHECK OPTION;
+```
+
+**WITH READ ONLY**
+
+VIEW를 통한 데이터 변경을 금지한다.
+
+```sql
+CREATE OR REPLACE VIEW V_EMP_READ AS
+SELECT EMPNO, ENAME
+FROM EMP
+WITH READ ONLY;
+```
+
+**VIEW 삭제**
+
+```sql
+DROP VIEW V_EMP_READ;
+```
+
+**일반 VIEW와 Materialized View**
+
+| 구분 | VIEW | Materialized View |
+|---|---|---|
+| 저장 대상 | SELECT 정의 | 조회 결과 데이터 |
+| 데이터 조회 | 원본 데이터를 바탕으로 조회 | 저장된 결과를 조회 |
+| 데이터 갱신 | 원본 변경이 조회에 반영 | 설정된 Refresh 방식에 따름 |
+| 주요 목적 | SQL 재사용 및 추상화 | 집계·조회 성능 개선 |
+
+**주의사항**
+
+- 복합 VIEW라고 해서 모두 수정할 수 없는 것은 아니며, 실제 수정 가능 여부는 VIEW 정의와 Oracle 규칙에 따라 결정된다.
+- GROUP BY나 집계 함수를 사용한 VIEW는 일반적으로 직접 수정할 수 없다.
+- VIEW 삭제는 원본 테이블을 삭제하지 않는다.
+- VIEW만으로 완전한 보안이 보장되지는 않으므로 접근 권한을 함께 관리해야 한다.
+- Materialized View는 일반 VIEW와 달리 저장 공간과 Refresh 관리가 필요하다.
+
+### 3. SEQUENCE와 자동 번호 생성
+
+SEQUENCE는 지정된 규칙에 따라 숫자를 생성하는 독립적인 데이터베이스 객체이다.
+
+주로 게시글 번호, 회원번호, 주문번호 등의 식별값 생성에 활용한다.
+
+**주요 옵션**
+
+| 옵션 | 역할 |
+|---|---|
+| START WITH | 시작 번호 |
+| INCREMENT BY | 번호 증가·감소 간격 |
+| MINVALUE | 최소값 |
+| MAXVALUE | 최대값 |
+| CYCLE / NOCYCLE | 범위 초과 시 순환 여부 |
+| CACHE / NOCACHE | 번호 캐싱 여부 |
+
+**SEQUENCE 생성**
+
+```sql
+CREATE SEQUENCE BOARD_SEQ
+START WITH 1
+INCREMENT BY 1
+NOCYCLE
+CACHE 20;
+```
+
+**NEXTVAL과 CURRVAL 비교**
+
+| 구분 | NEXTVAL | CURRVAL |
+|---|---|---|
+| 역할 | 다음 번호 생성 | 현재 세션의 마지막 생성값 조회 |
+| 번호 증가 | O | X |
+| 최초 사용 | 바로 가능 | NEXTVAL 사용 후 가능 |
+
+```sql
+-- 새로운 번호 생성
+SELECT BOARD_SEQ.NEXTVAL
+FROM DUAL;
+
+-- 현재 세션에서 마지막으로 생성한 번호
+SELECT BOARD_SEQ.CURRVAL
+FROM DUAL;
+```
+
+**INSERT와 SEQUENCE 연결**
+
+```sql
+CREATE TABLE STUDY_BOARD (
+    BOARD_NO NUMBER PRIMARY KEY,
+    TITLE VARCHAR2(100) NOT NULL
+);
+```
+
+```sql
+INSERT INTO STUDY_BOARD (BOARD_NO, TITLE)
+VALUES (BOARD_SEQ.NEXTVAL, '첫 번째 게시글');
+```
+
+**SEQUENCE 변경 및 삭제**
+
+```sql
+-- 증가 간격 변경
+ALTER SEQUENCE BOARD_SEQ
+INCREMENT BY 5;
+
+-- 삭제
+DROP SEQUENCE BOARD_SEQ;
+```
+
+**주의사항**
+
+- SEQUENCE는 트랜잭션과 독립적으로 번호를 생성한다.
+- ROLLBACK을 수행해도 사용된 번호는 복구되지 않는다.
+- CACHE, 동시 접근, 실패한 트랜잭션 등으로 번호에 빈 구간이 발생할 수 있다.
+- SEQUENCE만으로 테이블의 중복 데이터 저장까지 방지되는 것은 아니다.
+- 실제 데이터의 고유성을 보장하려면 PRIMARY KEY 또는 UNIQUE 제약조건이 필요하다.
+
+### 4. SYNONYM과 객체 접근
+
+SYNONYM은 데이터베이스 객체에 별칭을 부여하는 기능이다.
+
+다른 스키마의 테이블이나 이름이 긴 객체를 간단하게 참조할 때 사용한다.
+
+**SYNONYM 종류**
+
+| 구분 | Private Synonym | Public Synonym |
+|---|---|---|
+| 사용 범위 | 해당 스키마의 이름 공간 | 공용 이름 공간 |
+| 생성 | CREATE SYNONYM | CREATE PUBLIC SYNONYM |
+| 권한 | 생성 권한 필요 | 별도의 공용 생성 권한 필요 |
+
+**Private Synonym 생성**
+
+```sql
+-- SCOTT.EMP에 접근 권한이 있다고 가정
+CREATE SYNONYM MY_EMP
+FOR SCOTT.EMP;
+```
+
+**별칭으로 조회**
+
+```sql
+SELECT *
+FROM MY_EMP;
+```
+
+**Public Synonym 생성**
+
+```sql
+-- 적절한 관리자 권한 필요
+CREATE PUBLIC SYNONYM SHARED_EMP
+FOR SCOTT.EMP;
+```
+
+**SYNONYM 삭제**
+
+```sql
+DROP SYNONYM MY_EMP;
+```
+
+**VIEW와 SYNONYM 비교**
+
+| 구분 | VIEW | SYNONYM |
+|---|---|---|
+| 목적 | 조회 구조 정의 | 객체 별칭 |
+| 컬럼 제한 | 가능 | 불가능 |
+| 조건 필터링 | 가능 | 불가능 |
+| 원본 데이터 복사 | X | X |
+| 권한 관리 | 별도 고려 필요 | 별도 고려 필요 |
+
+**주의사항**
+
+- SYNONYM은 원본 객체에 대한 접근 권한을 자동으로 부여하지 않는다.
+- 다른 스키마의 테이블을 조회하려면 적절한 SELECT 권한이 필요하다.
+- Public Synonym이라고 해서 모든 사용자가 원본 객체를 자유롭게 사용할 수 있는 것은 아니다.
+- SYNONYM은 데이터 복사나 백업 기능이 아니다.
+
+### 5. GRANT·REVOKE·ROLE을 이용한 권한 관리
+
+Oracle은 사용자에게 허용할 데이터베이스 작업과 객체 접근 범위를 권한으로 관리한다.
+
+**권한 종류**
+
+| 구분 | 역할 | 예시 |
+|---|---|---|
+| 시스템 권한 | 데이터베이스 작업 허용 | CREATE SESSION, CREATE TABLE |
+| 객체 권한 | 특정 객체의 사용 허용 | SELECT, INSERT, UPDATE, DELETE |
+
+**GRANT와 REVOKE**
+
+| 명령어 | 역할 |
+|---|---|
+| GRANT | 권한 부여 |
+| REVOKE | 권한 회수 |
+
+**사용자 접속 권한 부여**
+
+```sql
+-- 관리자 계정에서 실행
+GRANT CREATE SESSION
+TO TEST_USER;
+```
+
+**객체 권한 부여**
+
+```sql
+-- EMP 소유자 또는 권한 있는 계정에서 실행
+GRANT SELECT ON EMP
+TO TEST_USER;
+```
+
+**객체 권한 회수**
+
+```sql
+REVOKE SELECT ON EMP
+FROM TEST_USER;
+```
+
+**권한 재부여 옵션**
+
+| 옵션 | 대상 | 역할 |
+|---|---|---|
+| WITH GRANT OPTION | 객체 권한 | 다른 사용자에게 객체 권한 재부여 |
+| WITH ADMIN OPTION | 시스템 권한·ROLE | 받은 권한이나 ROLE을 다른 사용자에게 부여 |
+
+**ROLE**
+
+ROLE은 여러 권한을 하나의 그룹으로 묶어 관리하는 데이터베이스 객체이다.
+
+```sql
+-- 적절한 권한을 가진 계정에서 실행
+
+-- ROLE 생성
+CREATE ROLE APP_READ_ROLE;
+
+-- ROLE에 객체 권한 추가
+GRANT SELECT ON EMP
+TO APP_READ_ROLE;
+
+-- 사용자에게 ROLE 부여
+GRANT APP_READ_ROLE
+TO TEST_USER;
+```
+
+**권한 관리 구조**
+
+```text
+SELECT 권한
+INSERT 권한
+UPDATE 권한
+     │
+     ▼
+    ROLE
+     │
+     ▼
+  사용자
+```
+
+**주의사항**
+
+- GRANT와 REVOKE는 권한을 부여하거나 회수한다.
+- ROLE은 여러 권한을 일괄적으로 관리할 때 유용하다.
+- 사용자 생성과 권한 부여는 관리자 또는 적절한 권한을 가진 계정에서 수행해야 한다.
+- 객체 소유자와 객체를 사용하는 계정의 역할을 구분한다.
+- 실제 운영 환경에서는 최소 권한 원칙을 적용한다.
+
+### 6. INDEX의 개념과 B-Tree 구조
+
+INDEX는 테이블에서 원하는 데이터를 효율적으로 찾기 위한 검색용 자료구조이다.
+
+일반적으로 B-Tree 계열 인덱스가 널리 사용된다.
+
+**인덱스와 전체 테이블 검색 비교**
+
+| 구분 | Full Table Scan | Index Scan |
+|---|---|---|
+| 접근 방식 | 테이블 전체 범위 탐색 | 인덱스로 필요한 위치 탐색 |
+| 장점 | 대량 행 조회에 유리할 수 있음 | 선택적인 조건 검색에 유리 |
+| 단점 | 불필요한 행도 확인할 수 있음 | 인덱스 탐색과 테이블 접근 비용 발생 |
+| 사용 상황 | 대량 데이터 조회 | 일부 데이터 검색 |
+
+**B-Tree 인덱스 구조**
+
+```text
+             Root
+              │
+       ┌──────┴──────┐
+       ▼             ▼
+   Branch A       Branch B
+       │             │
+   ┌───┴───┐     ┌───┴───┐
+   ▼       ▼     ▼       ▼
+ Leaf    Leaf   Leaf    Leaf
+   │       │     │       │
+   └───────┴─────┴───────┘
+              │
+              ▼
+          ROWID 참조
+              │
+              ▼
+         테이블 데이터
+```
+
+**주요 구성 요소**
+
+| 구성 요소 | 역할 |
+|---|---|
+| Root Block | 검색 시작점 |
+| Branch Block | 검색 경로 선택 |
+| Leaf Block | 인덱스 키와 행 위치 정보 관리 |
+| ROWID | 테이블의 행을 찾기 위한 위치 식별자 |
+
+**INDEX RANGE SCAN**
+
+인덱스에서 특정 값 또는 범위에 해당하는 키를 탐색하는 방식이다.
+
+**TABLE ACCESS BY INDEX ROWID**
+
+인덱스에서 찾은 ROWID를 이용하여 실제 테이블 행을 조회하는 방식이다.
+
+**핵심**
+
+- B-Tree 인덱스는 정렬된 키를 바탕으로 검색 경로를 줄인다.
+- 모든 검색이 인덱스를 사용하는 것은 아니다.
+- 필요한 데이터가 많으면 Full Table Scan이 더 효율적일 수 있다.
+- 인덱스의 사용 여부는 Oracle 옵티마이저가 실행 비용 등을 고려해 결정한다.
+
+### 7. INDEX 종류와 관리 SQL
+
+**주요 INDEX 종류**
+
+| 종류 | 특징 | 주요 활용 |
+|---|---|---|
+| B-Tree | 일반적인 인덱스 구조 | 검색·범위 조회 |
+| Unique Index | 인덱스 키의 중복 제한 | 고유값 검색 |
+| Composite Index | 여러 컬럼을 조합 | 복합 조건 조회 |
+| Bitmap Index | 비트맵 구조 사용 | 데이터 웨어하우스·분석 |
+| Function-Based Index | 함수·표현식 결과 인덱싱 | 변환값 검색 |
+| Reverse Key Index | 키 바이트 순서를 뒤집어 저장 | 순차 키 삽입 경합 완화 |
+| Invisible Index | 옵티마이저가 기본적으로 사용하지 않도록 설정 | 인덱스 영향 테스트 |
+
+**기본 인덱스 생성**
+
+```sql
+CREATE INDEX IDX_EMP_ENAME
+ON EMP(ENAME);
+```
+
+**복합 인덱스 생성**
+
+```sql
+CREATE INDEX IDX_EMP_DEPT_SAL
+ON EMP(DEPTNO, SAL);
+```
+
+**복합 인덱스의 컬럼 순서**
+
+`(DEPTNO, SAL)` 인덱스는 다음과 같은 조회 조건에 활용할 수 있다.
+
+```sql
+SELECT EMPNO, ENAME, SAL
+FROM EMP
+WHERE DEPTNO = 20
+  AND SAL >= 2000;
+```
+
+**복합 인덱스 핵심**
+
+- 여러 컬럼을 하나의 검색 키로 관리한다.
+- 선행 컬럼은 인덱스 접근 방식에 중요한 영향을 준다.
+- 검색 조건, 정렬, 데이터 분포 등을 고려하여 컬럼 순서를 결정한다.
+
+**함수 기반 인덱스**
+
+```sql
+CREATE INDEX IDX_EMP_UPPER_ENAME
+ON EMP(UPPER(ENAME));
+```
+
+```sql
+SELECT *
+FROM EMP
+WHERE UPPER(ENAME) = 'SCOTT';
+```
+
+**INDEX 관리**
+
+```sql
+-- 인덱스 정보 조회
+SELECT INDEX_NAME, STATUS
+FROM USER_INDEXES
+WHERE TABLE_NAME = 'EMP';
+
+-- 인덱스 재구성
+ALTER INDEX IDX_EMP_ENAME REBUILD;
+
+-- 인덱스 삭제
+DROP INDEX IDX_EMP_ENAME;
+```
+
+**주의사항**
+
+- UNIQUE 제약조건이 필요한 경우에는 UNIQUE INDEX만 직접 생성하기보다 제약조건으로 데이터 규칙을 정의하는 것이 일반적이다.
+- Bitmap Index는 변경 작업이 잦은 OLTP 환경에 신중하게 사용해야 한다.
+- Reverse Key Index는 일반적인 범위 검색에 불리하다.
+- Invisible Index는 삭제 전 영향도를 확인할 때 활용할 수 있다.
+- 인덱스 생성·재구성은 비용이 발생하는 작업이므로 필요한 경우에만 수행한다.
+
+### 8. INDEX 성능 최적화와 실행 계획
+
+인덱스는 조회 성능을 개선할 수 있지만, 무조건 많이 생성하는 것은 좋지 않다.
+
+**INDEX의 장점과 비용**
+
+| 장점 | 비용 |
+|---|---|
+| 검색 대상 범위 축소 | 추가 저장 공간 필요 |
+| 조건 검색 성능 향상 가능 | INSERT·UPDATE·DELETE 유지 비용 |
+| 일부 정렬 작업 최적화 가능 | 인덱스 관리 부담 |
+| JOIN 검색 지원 가능 | 부적절한 인덱스는 성능 개선 효과가 작음 |
+
+**인덱스 활용을 방해할 수 있는 SQL 패턴**
+
+| 패턴 | 문제점 | 개선 방향 |
+|---|---|---|
+| `UPPER(ENAME)` | 일반 ENAME 인덱스와 표현식이 달라짐 | 함수 기반 인덱스 검토 |
+| `SUBSTR(PHONE, 1, 3)` | 컬럼 가공으로 일반 인덱스 활용 제한 | 검색 조건 변경 또는 함수 기반 인덱스 |
+| `LIKE '%홍길동'` | 앞쪽 와일드카드로 일반 B-Tree 범위 검색 제한 | 검색 방식 재설계 |
+| 지나치게 넓은 범위 조회 | 인덱스 탐색 비용 증가 | Full Scan과 비용 비교 |
+
+**주의사항**
+
+위 패턴에서 인덱스가 절대 사용되지 않는다는 의미는 아니다. 실제 접근 방식은 인덱스 종류, 통계 정보, SQL 조건 및 옵티마이저 판단에 따라 달라진다.
+
+**실행 계획(EXPLAIN PLAN)**
+
+EXPLAIN PLAN은 Oracle이 해당 SQL을 어떤 방식으로 실행할 계획인지 확인하기 위한 도구이다.
+
+```sql
+EXPLAIN PLAN FOR
+SELECT *
+FROM EMP
+WHERE ENAME = 'SCOTT';
+```
+
+**실행 계획 출력**
+
+```sql
+SELECT *
+FROM TABLE(DBMS_XPLAN.DISPLAY);
+```
+
+**주요 실행 계획 용어**
+
+| 용어 | 의미 |
+|---|---|
+| TABLE ACCESS FULL | 테이블 전체 탐색 |
+| INDEX UNIQUE SCAN | 고유 인덱스로 특정 키 탐색 |
+| INDEX RANGE SCAN | 인덱스의 특정 범위 탐색 |
+| TABLE ACCESS BY INDEX ROWID | 인덱스의 ROWID로 테이블 행 접근 |
+
+**인덱스 설계 순서**
+
+```text
+1. 자주 실행되는 SQL 확인
+           │
+           ▼
+2. WHERE 조건 분석
+           │
+           ▼
+3. JOIN 조건 확인
+           │
+           ▼
+4. ORDER BY 및 범위 조건 확인
+           │
+           ▼
+5. 적합한 INDEX 설계
+           │
+           ▼
+6. EXPLAIN PLAN 확인
+           │
+           ▼
+7. 실제 성능 및 DML 비용 검증
+```
+
+**실무 활용 예시**
+
+| 시스템 | 주요 검색 조건 | 고려할 INDEX |
+|---|---|---|
+| 회원 관리 | 이메일로 회원 조회 | EMAIL의 UNIQUE 제약조건·인덱스 |
+| 게시판 | 작성자별 작성일 조회 | (WRITER, REGDATE) |
+| 쇼핑몰 | 회원별 주문일 조회 | (MEMBER_ID, ORDER_DATE) |
+
+**핵심**
+
+- 인덱스는 자주 조회하는 조건을 기준으로 설계한다.
+- 복합 인덱스는 컬럼 순서가 중요하다.
+- 전체 테이블에서 많은 데이터를 조회하면 Full Table Scan이 유리할 수 있다.
+- 인덱스가 존재해도 옵티마이저가 사용하지 않을 수 있다.
+- EXPLAIN PLAN은 예상 실행 계획이며 실제 실행 결과와 차이가 있을 수 있다.
+- 최종 성능은 실행 시간·읽기 작업·실제 실행 통계 등을 통해 검증해야 한다.
+
+### ✅ Day8 핵심 정리
+
+- VIEW는 SELECT 정의를 저장하여 테이블처럼 조회하는 객체이다.
+- 단순 VIEW와 복합 VIEW는 조회 구조가 다르며 데이터 변경 가능 여부도 다를 수 있다.
+- Materialized View는 조회 결과를 물리적으로 저장하고 Refresh를 통해 관리한다.
+- SEQUENCE는 독립적으로 숫자를 생성하며 연속성을 보장하지 않는다.
+- NEXTVAL은 다음 번호를 생성하고 CURRVAL은 현재 세션의 마지막 번호를 조회한다.
+- SYNONYM은 객체의 별칭이며 접근 권한을 자동으로 부여하지 않는다.
+- GRANT는 권한 부여, REVOKE는 권한 회수에 사용한다.
+- ROLE은 여러 권한을 하나의 그룹으로 관리한다.
+- INDEX는 데이터 검색을 위한 자료구조이다.
+- B-Tree 인덱스는 Root·Branch·Leaf 구조를 통해 탐색 범위를 줄인다.
+- ROWID는 실제 테이블 행을 찾기 위한 위치 정보이다.
+- Full Table Scan과 Index Scan은 데이터 양과 조회 조건에 따라 선택된다.
+- Unique Index는 고유 키 관리에 활용한다.
+- Composite Index는 여러 컬럼을 결합하며 컬럼 순서가 중요하다.
+- Bitmap Index는 분석용 데이터 처리에, Function-Based Index는 함수 결과 검색에 활용할 수 있다.
+- Reverse Key와 Invisible Index는 특정 목적을 위한 인덱스이다.
+- 인덱스는 조회 성능을 개선할 수 있지만 저장 공간과 DML 관리 비용이 발생한다.
+- 인덱스 활용 여부는 SQL 조건과 옵티마이저에 따라 달라진다.
+- EXPLAIN PLAN은 SQL의 예상 실행 계획을 확인하는 기능이다.
+- 인덱스 설계 후에는 반드시 실제 성능과 유지 비용을 검증해야 한다.
+
+</details>
 
 
 
