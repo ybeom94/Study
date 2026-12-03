@@ -16,6 +16,7 @@ Oracle Database와 관계형 데이터베이스의 기초를 학습하고, 데�
 | **Day 06** | 서브쿼리 및 DDL·DML 활용 | Subquery, IN·ANY·ALL, EXISTS, Correlated Subquery, Inline View, WITH, Data Type, Constraint, CREATE·ALTER·DROP, DML, Transaction, ROWNUM |
 | **Day 07** | DDL·DML 심화 및 데이터베이스 객체·권한 관리 | Subquery 복습, DDL·DML, MERGE, Transaction, VIEW, SEQUENCE, SYNONYM, GRANT·REVOKE, ROLE |
 | **Day 08** | VIEW·SEQUENCE·SYNONYM 심화 및 INDEX | VIEW, Materialized View, NEXTVAL·CURRVAL, SYNONYM, Privilege·ROLE, B-Tree Index, Composite·Bitmap·Function-Based Index, EXPLAIN PLAN |
+| **Day 09** | Oracle INDEX 심화 및 SQL 성능 최적화 | B-Tree, ROWID, Composite Index, Function-Based Index, Bitmap Index, Cardinality, ORDER BY, EXPLAIN PLAN, Optimizer |
 
 
 ---
@@ -4655,6 +4656,634 @@ FROM TABLE(DBMS_XPLAN.DISPLAY);
 
 </details>
 
+
+---
+
+## Day9. Oracle INDEX 심화 및 SQL 성능 최적화
+
+<details>
+<summary>📖 핵심 내용 보기</summary>
+
+### 🎯 학습 목표
+
+Oracle 인덱스의 내부 구조와 종류별 특징을 이해하고, 카디널리티와 SQL 조건을 고려하여 적합한 인덱스를 설계한다. 또한 ORDER BY와 실행 계획을 분석하여 조회 성능을 개선하는 방법을 익힌다.
+
+### 1. Oracle SQL 주요 개념 복습
+
+강의자료에서는 데이터 가공·조회 구조·조건 검색·성능 최적화를 위한 네 가지 핵심 기능을 연결하여 설명한다.
+
+| 구분 | 핵심 목적 | 주요 기능 |
+|---|---|---|
+| 내장 함수 | 데이터 가공 및 계산 | UPPER, NVL, SUM, AVG |
+| VIEW | 조회 구조의 재사용 | CREATE VIEW |
+| Subquery | 다른 조회 결과 활용 | IN, ANY, ALL, EXISTS |
+| INDEX | 데이터 검색 최적화 | CREATE INDEX |
+
+**SQL의 논리적 처리 순서**
+
+```text
+FROM
+  ↓
+WHERE
+  ↓
+GROUP BY
+  ↓
+HAVING
+  ↓
+SELECT
+  ↓
+ORDER BY
+```
+
+**핵심**
+
+- WHERE는 개별 행을 필터링한다.
+- GROUP BY는 지정한 기준으로 그룹화한다.
+- HAVING은 집계 결과에 조건을 적용한다.
+- ORDER BY는 최종 조회 결과를 정렬한다.
+- INDEX는 SQL의 결과를 변경하지 않고 데이터에 접근하는 비용을 줄이는 데 활용한다.
+
+**주의사항**
+
+논리적 처리 순서는 SQL을 이해하기 위한 개념이다. 실제 데이터 접근 순서와 실행 방법은 Oracle 옵티마이저가 결정한다.
+
+### 2. INDEX와 B-Tree 내부 구조
+
+INDEX는 테이블에서 원하는 데이터를 빠르게 검색하기 위한 별도의 자료구조이다.
+
+Oracle에서 일반적으로 사용하는 인덱스는 B-Tree 계열 구조이다.
+
+**B-Tree 구성 요소**
+
+| 구성 요소 | 역할 |
+|---|---|
+| Root Block | 인덱스 검색의 시작점 |
+| Branch Block | 검색할 하위 블록 결정 |
+| Leaf Block | 인덱스 키와 행 위치 정보 저장 |
+| ROWID | 실제 테이블 행의 위치 식별 |
+
+**검색 과정**
+
+```text
+검색 조건: ENAME = 'SCOTT'
+           │
+           ▼
+       Root Block
+           │
+           ▼
+      Branch Block
+           │
+           ▼
+       Leaf Block
+           │
+           ▼
+      KEY + ROWID
+           │
+           ▼
+       Table Row
+```
+
+**FULL TABLE SCAN과 INDEX SCAN**
+
+| 구분 | FULL TABLE SCAN | INDEX SCAN |
+|---|---|---|
+| 접근 방식 | 테이블 블록을 전체적으로 탐색 | 인덱스에서 조건에 맞는 키 탐색 |
+| 장점 | 많은 행을 조회할 때 유리할 수 있음 | 일부 행 검색에 유리할 수 있음 |
+| 비용 | 테이블 읽기 | 인덱스 읽기 및 필요한 테이블 접근 |
+| 선택 기준 | 조회 범위 및 비용 | 검색 선택도 및 비용 |
+
+**기본 인덱스 생성**
+
+```sql
+CREATE INDEX IDX_EMP_ENAME
+ON EMP(ENAME);
+```
+
+**인덱스 활용 조회**
+
+```sql
+SELECT EMPNO, ENAME, SAL
+FROM EMP
+WHERE ENAME = 'SCOTT';
+```
+
+**핵심**
+
+- B-Tree는 정렬된 키를 이용하여 탐색 범위를 줄인다.
+- Leaf Block에는 인덱스 키와 ROWID 등이 저장된다.
+- ROWID는 실제 테이블 행에 접근할 때 활용한다.
+- INDEX SCAN이 항상 FULL TABLE SCAN보다 빠른 것은 아니다.
+
+### 3. INDEX의 종류와 생성 방법
+
+Oracle은 데이터의 특성과 검색 목적에 따라 다양한 인덱스를 제공한다.
+
+**주요 INDEX 종류**
+
+| 종류 | 특징 | 대표 활용 |
+|---|---|---|
+| B-Tree | 정렬된 트리 구조 | 일반 검색, 범위 검색 |
+| Unique | 인덱스 키의 중복 제한 | 고유 식별값 |
+| Composite | 여러 컬럼을 하나의 인덱스로 구성 | 복합 검색 조건 |
+| Bitmap | 값별 비트맵 관리 | 대량 분석, 낮은 카디널리티 |
+| Function-Based | 함수·표현식 결과 인덱싱 | UPPER(), 계산식 |
+| Reverse Key | 키의 바이트 순서 반전 | 순차 키 삽입 경합 완화 |
+
+**기본 인덱스**
+
+```sql
+CREATE INDEX IDX_EMP_ENAME
+ON EMP(ENAME);
+```
+
+**UNIQUE 인덱스**
+
+```sql
+CREATE UNIQUE INDEX IDX_EMP_EMPNO
+ON EMP(EMPNO);
+```
+
+※ EMPNO에 이미 PRIMARY KEY 또는 UNIQUE 제약조건이 있다면 기존 인덱스가 생성되어 있을 수 있으므로 중복 생성 여부를 먼저 확인한다.
+
+**복합 인덱스**
+
+```sql
+CREATE INDEX IDX_EMP_DEPT_SAL
+ON EMP(DEPTNO, SAL);
+```
+
+**함수 기반 인덱스**
+
+```sql
+CREATE INDEX IDX_EMP_UPPER
+ON EMP(UPPER(ENAME));
+```
+
+**인덱스 관리**
+
+```sql
+-- 인덱스 목록 조회
+SELECT INDEX_NAME, INDEX_TYPE, UNIQUENESS
+FROM USER_INDEXES
+WHERE TABLE_NAME = 'EMP';
+
+-- 인덱스 삭제
+DROP INDEX IDX_EMP_ENAME;
+```
+
+**주의사항**
+
+- 인덱스가 많을수록 INSERT·UPDATE·DELETE 시 유지 비용이 증가한다.
+- Unique Index와 PRIMARY KEY 제약조건은 동일한 개념이 아니다.
+- 데이터의 고유성은 PK·UNIQUE 제약조건으로 명시하는 것이 일반적이다.
+- 인덱스는 조회 패턴에 맞춰 필요한 만큼 생성한다.
+
+### 4. 복합 인덱스(Composite Index)와 선두 컬럼
+
+복합 인덱스는 두 개 이상의 컬럼을 하나의 인덱스로 구성하는 방식이다.
+
+**복합 인덱스 생성**
+
+```sql
+CREATE INDEX IDX_EMP_DEPT_SAL
+ON EMP(DEPTNO, SAL);
+```
+
+인덱스의 키는 DEPTNO를 먼저 기준으로 정렬하고, 동일한 DEPTNO 안에서 SAL을 기준으로 정렬한다.
+
+**인덱스 구조**
+
+```text
+INDEX (DEPTNO, SAL)
+         │
+         ▼
+    DEPTNO = 10
+         │
+         ├── SAL = 1000
+         ├── SAL = 2000
+         └── SAL = 3000
+
+    DEPTNO = 20
+         │
+         ├── SAL = 1500
+         └── SAL = 2500
+```
+
+**선두 컬럼(Leading Column)**
+
+복합 인덱스에서 앞에 배치된 컬럼을 의미한다.
+
+| 검색 조건 | 일반적인 활용 |
+|---|---|
+| `DEPTNO = 10` | 선두 컬럼을 이용한 검색 가능 |
+| `DEPTNO = 10 AND SAL >= 2000` | 복합 조건 검색에 유리 |
+| `SAL >= 2000` | 일반적인 선두 키 기반 범위 탐색에 불리 |
+
+**복합 조건 검색**
+
+```sql
+SELECT ENAME, DEPTNO, SAL
+FROM EMP
+WHERE DEPTNO = 20
+  AND SAL >= 2000;
+```
+
+**핵심**
+
+- 복합 인덱스는 컬럼 순서가 중요하다.
+- 선두 컬럼을 이용하는 조건은 인덱스 범위 탐색에 유리할 수 있다.
+- 자주 사용하는 검색 조건을 분석하여 컬럼 순서를 결정한다.
+- 선두 컬럼이 없어도 Index Skip Scan 등 다른 접근 방식이 선택될 수 있다.
+
+**주의사항**
+
+복합 인덱스의 컬럼 순서는 단순히 카디널리티가 높은 순서로만 결정하지 않는다. 동등 조건, 범위 조건, 정렬 순서 및 실제 SQL 실행 패턴을 함께 고려한다.
+
+### 5. 함수 기반 인덱스(Function-Based Index)
+
+함수 기반 인덱스는 컬럼에 적용한 함수나 표현식의 결과를 인덱싱하는 방식이다.
+
+**일반 인덱스**
+
+```sql
+CREATE INDEX IDX_EMP_ENAME
+ON EMP(ENAME);
+```
+
+**함수를 적용한 검색**
+
+```sql
+SELECT *
+FROM EMP
+WHERE UPPER(ENAME) = 'SCOTT';
+```
+
+일반 ENAME 인덱스에는 원본 컬럼값이 저장되어 있으므로 UPPER(ENAME) 표현식 검색에 적합하지 않을 수 있다.
+
+**함수 기반 인덱스 생성**
+
+```sql
+CREATE INDEX IDX_EMP_UPPER_ENAME
+ON EMP(UPPER(ENAME));
+```
+
+**활용 예제**
+
+```sql
+SELECT EMPNO, ENAME
+FROM EMP
+WHERE UPPER(ENAME) = 'SCOTT';
+```
+
+**일반 인덱스 활용에 불리할 수 있는 조건**
+
+| 조건 | 이유 |
+|---|---|
+| `UPPER(ENAME) = 'SCOTT'` | 컬럼에 함수 적용 |
+| `SAL * 12 = 36000` | 컬럼에 산술 연산 적용 |
+| `LIKE '%OTT'` | 문자열 앞부분이 고정되지 않음 |
+
+**산술 조건 변경 예제**
+
+```sql
+-- 컬럼에 연산 적용
+SELECT *
+FROM EMP
+WHERE SAL * 12 = 36000;
+
+-- 컬럼 직접 비교
+SELECT *
+FROM EMP
+WHERE SAL = 3000;
+```
+
+**핵심**
+
+- 일반 인덱스는 원본 컬럼값을 기준으로 검색한다.
+- 함수 기반 인덱스는 변환된 표현식의 결과를 검색하는 데 사용한다.
+- 컬럼에 불필요한 함수나 연산을 적용하지 않으면 일반 인덱스 활용에 유리할 수 있다.
+
+**주의사항**
+
+함수나 연산을 적용했다고 반드시 인덱스를 사용하지 못하는 것은 아니다. 함수 기반 인덱스와 실행 계획에 따라 활용할 수 있다.
+
+### 6. 카디널리티와 B-Tree·Bitmap INDEX
+
+카디널리티(Cardinality)는 인덱스 설계에서 중요한 데이터 특성이다.
+
+이 문맥에서 컬럼의 카디널리티는 해당 컬럼에 존재하는 **서로 다른 값의 개수**를 의미한다.
+
+**카디널리티 비교**
+
+| 구분 | High Cardinality | Low Cardinality |
+|---|---|---|
+| 의미 | 서로 다른 값이 많음 | 서로 다른 값이 적음 |
+| 예시 | 회원번호, 이메일 | 성별, 등급, 상태 |
+| 주요 고려 | B-Tree | Bitmap |
+| 활용 환경 | 일반적인 OLTP | 분석용 DW·OLAP |
+
+**B-Tree와 Bitmap 비교**
+
+| 구분 | B-Tree | Bitmap |
+|---|---|---|
+| 자료구조 | 정렬된 트리 | 키값별 비트맵 |
+| 주요 검색 | 동등·범위 검색 | 여러 조건의 조합 검색 |
+| 카디널리티 | 높은 값에 유용 | 낮은 값에 유용 |
+| DML | 일반적인 OLTP에 적합 | 빈번한 변경에 불리 |
+| 대표 환경 | 쇼핑몰, 회원 관리 | 통계, 데이터 웨어하우스 |
+
+**Bitmap 인덱스 생성**
+
+```sql
+-- 분석용 환경을 가정한 예제
+CREATE BITMAP INDEX IDX_EMP_JOB_BITMAP
+ON EMP(JOB);
+```
+
+**Bitmap 처리 개념**
+
+```text
+조건 A: 성별 = 남
+1 0 1 0 1 0
+
+조건 B: 지역 = 서울
+1 1 0 0 1 0
+
+AND 연산 결과
+1 0 0 0 1 0
+```
+
+AND 연산을 통해 두 조건을 모두 만족하는 행을 찾을 수 있다.
+
+**Bitmap의 장점**
+
+- 값의 종류가 적은 컬럼을 효율적으로 표현할 수 있다.
+- 여러 Bitmap의 AND·OR 연산으로 복합 조건을 처리할 수 있다.
+- 대량의 통계 및 분석 쿼리에 활용할 수 있다.
+
+**Bitmap의 단점**
+
+- 데이터 변경 시 인덱스 유지 비용과 잠금 경합이 발생할 수 있다.
+- 빈번한 INSERT·UPDATE·DELETE가 수행되는 OLTP 환경에 부적합한 경우가 많다.
+- 여러 트랜잭션이 동시에 변경할 때 대기나 교착 상태 위험이 증가할 수 있다.
+
+**주의사항**
+
+- 카디널리티가 낮다고 무조건 Bitmap 인덱스를 선택하지 않는다.
+- 카디널리티뿐 아니라 데이터 변경 빈도와 동시 접속 환경을 고려한다.
+- B-Tree도 카디널리티가 낮은 컬럼에서 유용하게 사용될 수 있다.
+- Bitmap은 주로 변경이 적고 분석 조회가 많은 환경에서 고려한다.
+
+### 7. INDEX와 ORDER BY 정렬 최적화
+
+ORDER BY는 결과를 정렬하는 기능이며, 인덱스의 정렬된 키 순서를 활용하면 별도 정렬 비용을 줄일 수 있다.
+
+**ORDER BY 기본 문법**
+
+```sql
+-- 오름차순
+SELECT ENAME, SAL
+FROM EMP
+ORDER BY SAL ASC;
+
+-- 내림차순
+SELECT ENAME, SAL
+FROM EMP
+ORDER BY SAL DESC;
+```
+
+**정렬 옵션**
+
+| 옵션 | 역할 |
+|---|---|
+| ASC | 오름차순, 기본값 |
+| DESC | 내림차순 |
+| NULLS FIRST | NULL을 먼저 정렬 |
+| NULLS LAST | NULL을 마지막에 정렬 |
+
+**NULL 정렬 예제**
+
+```sql
+SELECT ENAME, COMM
+FROM EMP
+ORDER BY COMM ASC NULLS LAST;
+```
+
+**복합 정렬**
+
+```sql
+SELECT ENAME, DEPTNO, SAL
+FROM EMP
+ORDER BY DEPTNO ASC, SAL DESC;
+```
+
+**정렬과 복합 인덱스**
+
+```sql
+CREATE INDEX IDX_EMP_DEPT_SAL_DESC
+ON EMP(DEPTNO ASC, SAL DESC);
+```
+
+이 인덱스는 다음 정렬 조건에 맞춘 설계의 예시이다.
+
+```sql
+SELECT ENAME, DEPTNO, SAL
+FROM EMP
+ORDER BY DEPTNO ASC, SAL DESC;
+```
+
+**INDEX를 이용한 정렬 최적화**
+
+```text
+인덱스 미활용
+    │
+    ▼
+데이터 검색
+    │
+    ▼
+SORT ORDER BY
+    │
+    ▼
+결과 반환
+```
+
+```text
+인덱스 순서 활용
+    │
+    ▼
+INDEX SCAN
+    │
+    ▼
+별도 정렬 생략 가능
+    │
+    ▼
+결과 반환
+```
+
+**핵심**
+
+- 인덱스는 검색뿐 아니라 정렬에도 활용할 수 있다.
+- 정렬 조건과 인덱스의 키 순서가 맞으면 SORT 작업을 줄일 수 있다.
+- 복합 정렬에서는 컬럼 순서와 ASC·DESC 방향을 함께 고려한다.
+- Oracle은 상황에 따라 인덱스를 역방향으로 탐색할 수도 있다.
+
+**주의사항**
+
+- 인덱스가 존재한다고 항상 SORT가 생략되는 것은 아니다.
+- WHERE 조건과 ORDER BY 조건이 함께 있는 경우 실행 계획을 확인해야 한다.
+- 많은 데이터를 조회할 때는 테이블 전체 스캔과 정렬이 더 효율적일 수 있다.
+
+### 8. EXPLAIN PLAN과 옵티마이저
+
+옵티마이저(Optimizer)는 SQL을 실행할 때 가능한 데이터 접근 방법들의 비용을 비교하고 실행 계획을 선택하는 구성 요소이다.
+
+**실행 계획(Execution Plan)**
+
+SQL이 어떤 순서와 방식으로 테이블 및 인덱스에 접근하는지 나타낸다.
+
+**EXPLAIN PLAN 사용**
+
+```sql
+EXPLAIN PLAN FOR
+SELECT EMPNO, ENAME, SAL
+FROM EMP
+WHERE DEPTNO = 20
+  AND SAL >= 2000;
+```
+
+**실행 계획 조회**
+
+```sql
+SELECT *
+FROM TABLE(DBMS_XPLAN.DISPLAY);
+```
+
+**주요 실행 계획 용어**
+
+| 실행 계획 | 의미 |
+|---|---|
+| TABLE ACCESS FULL | 테이블 전체 탐색 |
+| INDEX UNIQUE SCAN | 고유 키를 이용한 인덱스 탐색 |
+| INDEX RANGE SCAN | 인덱스의 특정 키 범위 탐색 |
+| INDEX FULL SCAN | 인덱스 전체를 키 순서로 탐색 |
+| INDEX FAST FULL SCAN | 인덱스 블록을 효율적으로 전체 탐색 |
+| TABLE ACCESS BY INDEX ROWID | 인덱스에서 찾은 ROWID로 테이블 접근 |
+| SORT ORDER BY | 결과 정렬 수행 |
+| BITMAP AND | 여러 비트맵의 AND 연산 |
+| BITMAP CONVERSION TO ROWIDS | 비트맵 결과를 ROWID로 변환 |
+
+**실행 계획 분석 기준**
+
+| 확인 항목 | 점검 내용 |
+|---|---|
+| 접근 방식 | Full Scan 또는 Index Scan |
+| 검색 범위 | 조건에 맞는 데이터 비율 |
+| 인덱스 선택 | 적합한 인덱스 사용 여부 |
+| 정렬 작업 | 불필요한 SORT 발생 여부 |
+| 예상 비용 | 옵티마이저가 계산한 Cost |
+| 통계 정보 | 행 수와 데이터 분포의 정확성 |
+
+**Bitmap 실행 계획 예시**
+
+```text
+TABLE ACCESS BY INDEX ROWID
+           │
+           ▼
+BITMAP CONVERSION TO ROWIDS
+           │
+           ▼
+       BITMAP AND
+        │       │
+        ▼       ▼
+  BITMAP INDEX  BITMAP INDEX
+```
+
+여러 Bitmap을 결합하여 조건에 맞는 행을 찾는 구조이다.
+
+**핵심**
+
+- 옵티마이저는 인덱스 존재 여부뿐 아니라 비용을 고려한다.
+- TABLE ACCESS FULL이 나타난다고 반드시 비효율적인 SQL은 아니다.
+- INDEX RANGE SCAN은 특정 범위의 키를 조회할 때 활용된다.
+- EXPLAIN PLAN은 예상 실행 계획을 보여준다.
+
+**주의사항**
+
+- 예상 실행 계획과 실제 실행 계획은 다를 수 있다.
+- 실제 성능 판단에는 실행 시간, 논리적 읽기, 실제 처리 행 수 등의 정보도 필요하다.
+- 인덱스를 강제로 사용하도록 변경하기 전에 현재 실행 계획이 선택된 이유를 분석해야 한다.
+
+### 9. 실무 INDEX 설계 기준
+
+인덱스는 컬럼의 특성과 SQL 조회 패턴, 데이터 변경 빈도를 함께 고려하여 설계한다.
+
+**INDEX 선택 기준**
+
+| 요구사항 | 우선 고려할 방법 |
+|---|---|
+| 회원번호·이메일 조회 | B-Tree 및 고유 제약조건 |
+| 부서별 급여 범위 조회 | Composite Index |
+| 대소문자 무시 검색 | Function-Based Index |
+| 낮은 카디널리티의 분석 조건 | Bitmap Index 검토 |
+| 정렬이 많은 목록 조회 | ORDER BY와 복합 인덱스 결합 검토 |
+| 조회 대상이 대부분의 행 | Full Table Scan과 비용 비교 |
+
+**실무 설계 순서**
+
+```text
+자주 실행되는 SQL 확인
+          │
+          ▼
+WHERE 및 JOIN 조건 분석
+          │
+          ▼
+카디널리티와 데이터 분포 확인
+          │
+          ▼
+INSERT·UPDATE·DELETE 빈도 확인
+          │
+          ▼
+INDEX 종류 및 컬럼 순서 결정
+          │
+          ▼
+ORDER BY 정렬 조건 검토
+          │
+          ▼
+EXPLAIN PLAN 확인
+          │
+          ▼
+실제 성능 검증
+```
+
+**설계 시 주의사항**
+
+- 인덱스를 모든 컬럼에 생성하지 않는다.
+- 조회 성능뿐 아니라 DML 성능과 저장 공간을 함께 고려한다.
+- 복합 인덱스는 선두 컬럼과 정렬 방향을 검토한다.
+- OLTP 환경에서 Bitmap 인덱스 사용은 신중해야 한다.
+- 데이터 분포와 조회 패턴이 변경되면 인덱스 설계도 재검토한다.
+- 인덱스의 효과는 실제 SQL 실행 통계로 검증한다.
+
+### ✅ Day9 핵심 정리
+
+- INDEX는 데이터 검색과 정렬을 최적화하기 위한 자료구조이다.
+- B-Tree는 Root·Branch·Leaf 구조로 검색 범위를 줄인다.
+- ROWID는 실제 테이블 행에 접근하기 위한 위치 정보이다.
+- Full Table Scan과 Index Scan은 비용과 조회 범위에 따라 선택된다.
+- Composite Index는 여러 컬럼을 결합하며 선두 컬럼의 순서가 중요하다.
+- Function-Based Index는 함수나 표현식의 결과를 인덱싱한다.
+- 카디널리티는 컬럼에 존재하는 서로 다른 값의 개수를 의미한다.
+- B-Tree는 일반적인 OLTP 검색에 적합하고 Bitmap은 주로 분석 환경에서 활용한다.
+- Bitmap은 AND·OR 비트 연산을 이용한 복합 조건 검색에 유리하다.
+- Bitmap은 빈번한 DML과 동시 접근에서 잠금 경합을 일으킬 수 있다.
+- INDEX는 ORDER BY의 정렬 비용을 줄이는 데 활용할 수 있다.
+- 복합 인덱스는 컬럼 순서와 정렬 방향을 고려하여 설계한다.
+- 옵티마이저는 SQL의 실행 비용을 계산하여 실행 계획을 선택한다.
+- EXPLAIN PLAN은 SQL의 예상 실행 계획을 확인하는 기능이다.
+- 인덱스가 있다고 반드시 사용되거나 조회 속도가 빨라지는 것은 아니다.
+- 실무에서는 검색 조건, 카디널리티, 데이터 변경 빈도, 실행 계획을 함께 고려한다.
+
+</details>
 
 
 
