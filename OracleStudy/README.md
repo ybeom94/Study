@@ -17,6 +17,7 @@ Oracle Database와 관계형 데이터베이스의 기초를 학습하고, 데�
 | **Day 07** | DDL·DML 심화 및 데이터베이스 객체·권한 관리 | Subquery 복습, DDL·DML, MERGE, Transaction, VIEW, SEQUENCE, SYNONYM, GRANT·REVOKE, ROLE |
 | **Day 08** | VIEW·SEQUENCE·SYNONYM 심화 및 INDEX | VIEW, Materialized View, NEXTVAL·CURRVAL, SYNONYM, Privilege·ROLE, B-Tree Index, Composite·Bitmap·Function-Based Index, EXPLAIN PLAN |
 | **Day 09** | Oracle INDEX 심화 및 SQL 성능 최적화 | B-Tree, ROWID, Composite Index, Function-Based Index, Bitmap Index, Cardinality, ORDER BY, EXPLAIN PLAN, Optimizer |
+| **Day 10** | Java JDBC 및 Oracle 데이터베이스 연동 | JDBC Driver, Connection, PreparedStatement, ResultSet, CRUD, SQL Injection, Transaction, Batch, DAO·VO·DBUtil, Spring JDBC |
 
 
 ---
@@ -5284,6 +5285,838 @@ EXPLAIN PLAN 확인
 - 실무에서는 검색 조건, 카디널리티, 데이터 변경 빈도, 실행 계획을 함께 고려한다.
 
 </details>
+
+
+---
+
+## Day10. Java JDBC 및 Oracle 데이터베이스 연동
+
+<details>
+<summary>📖 핵심 내용 보기</summary>
+
+### 🎯 학습 목표
+
+JDBC의 동작 구조와 주요 객체를 이해하고, Java에서 Oracle 데이터베이스의 CRUD 작업을 구현한다. 또한 PreparedStatement를 이용한 안전한 SQL 처리, 트랜잭션과 Batch 관리, DAO·VO 계층 분리 방법을 학습한다.
+
+### 1. JDBC의 개념과 동작 구조
+
+JDBC(Java Database Connectivity)는 Java 프로그램에서 데이터베이스에 연결하고 SQL을 실행하기 위한 표준 API이다.
+
+**JDBC 기본 구조**
+
+```text
+Java Application
+       │
+       ▼
+    JDBC API
+       │
+       ▼
+   JDBC Driver
+       │
+       ▼
+ Oracle Database
+```
+
+**주요 구성 요소**
+
+| 구성 요소 | 역할 |
+|---|---|
+| Java Application | 데이터베이스 작업 요청 |
+| JDBC API | 표준 데이터베이스 접근 인터페이스 |
+| JDBC Driver | JDBC 호출을 DBMS에 맞게 처리 |
+| Oracle Database | 데이터 저장 및 SQL 실행 |
+
+**JDBC의 특징**
+
+- Java에서 SQL을 실행할 수 있다.
+- 표준 API를 이용하여 다양한 DBMS와 연동할 수 있다.
+- 조회 결과를 Java 객체로 변환할 수 있다.
+- 데이터 변경과 트랜잭션을 제어할 수 있다.
+
+**Oracle JDBC 개발 환경**
+
+| 항목 | 내용 |
+|---|---|
+| JDK | Java 17 이상 |
+| DBMS | Oracle Database |
+| JDBC Driver | Oracle JDBC(ojdbc) |
+| Host | localhost |
+| Port | 1521 |
+| Service Name | XEPDB1 등 설치 환경에 따라 다름 |
+
+**Oracle JDBC URL**
+
+```text
+jdbc:oracle:thin:@//localhost:1521/XEPDB1
+```
+
+**주의사항**
+
+- Oracle JDBC Driver를 프로젝트 의존성에 추가해야 한다.
+- JDBC Driver 버전은 사용하는 JDK와 Oracle 환경에 맞게 선택한다.
+- 접속 주소·포트·Service Name이 실제 데이터베이스 설정과 일치해야 한다.
+- DB 계정의 비밀번호를 소스 코드나 Git 저장소에 공개하지 않는다.
+
+### 2. JDBC 핵심 객체와 처리 과정
+
+JDBC는 Connection, PreparedStatement, ResultSet 등을 이용해 SQL을 실행한다.
+
+**핵심 객체**
+
+| 객체 | 주요 역할 |
+|---|---|
+| DriverManager | JDBC Driver를 통해 DB 연결 생성 |
+| Connection | DB 연결 및 트랜잭션 관리 |
+| Statement | 일반 SQL 실행 |
+| PreparedStatement | 매개변수 기반 SQL 실행 |
+| ResultSet | SELECT 결과 탐색 |
+| SQLException | JDBC 오류 처리 |
+
+**JDBC 처리 5단계**
+
+```text
+1. JDBC Driver 준비
+           │
+           ▼
+2. Connection 생성
+           │
+           ▼
+3. PreparedStatement 생성
+           │
+           ▼
+4. SQL 실행 및 결과 처리
+           │
+           ▼
+5. 자원 해제
+```
+
+**주요 메서드**
+
+| 메서드 | 역할 |
+|---|---|
+| DriverManager.getConnection() | 데이터베이스 연결 |
+| conn.prepareStatement() | SQL 실행 객체 생성 |
+| ps.setInt() | 정수 매개변수 바인딩 |
+| ps.setString() | 문자열 매개변수 바인딩 |
+| ps.executeQuery() | SELECT 실행 |
+| ps.executeUpdate() | 데이터 변경 SQL 실행 |
+| rs.next() | 다음 조회 행 이동 |
+| close() | JDBC 자원 해제 |
+
+**SQL 실행 메서드 비교**
+
+| 메서드 | 주요 용도 | 반환값 |
+|---|---|---|
+| executeQuery() | SELECT | ResultSet |
+| executeUpdate() | INSERT·UPDATE·DELETE | int |
+| execute() | 다양한 SQL 실행 | boolean |
+
+**핵심**
+
+- executeQuery()는 조회 결과를 반환한다.
+- executeUpdate()는 영향을 받은 행의 개수를 반환한다.
+- execute()의 boolean은 SQL 성공 여부가 아니라 첫 번째 결과가 ResultSet인지 여부를 나타낸다.
+
+**try-with-resources**
+
+```java
+try (Connection conn = DBUtil.getConnection();
+     PreparedStatement ps =
+             conn.prepareStatement(sql)) {
+
+    // SQL 실행
+
+} catch (SQLException e) {
+    e.printStackTrace();
+}
+```
+
+- try-with-resources는 JDBC 자원을 자동으로 닫는다.
+- 여러 자원을 선언하면 선언의 역순으로 정리한다.
+- Connection을 닫으면 해당 연결에 종속된 자원을 더 이상 사용할 수 없다.
+
+### 3. Connection과 DBUtil
+
+Connection은 Java 프로그램과 데이터베이스 사이의 실제 연결을 나타낸다.
+
+**Connection 주요 메서드**
+
+| 메서드 | 역할 |
+|---|---|
+| prepareStatement() | SQL 실행 객체 생성 |
+| setAutoCommit() | 자동 커밋 설정 |
+| commit() | 트랜잭션 확정 |
+| rollback() | 트랜잭션 취소 |
+| close() | 연결 반환 또는 종료 |
+
+**DBUtil**
+
+DBUtil은 여러 DAO에서 반복되는 데이터베이스 연결 코드를 공통으로 관리하는 유틸리티 클래스이다.
+
+**DBUtil.java**
+
+```java
+import java.sql.*;
+
+public final class DBUtil {
+
+    private static final String URL =
+            System.getenv("DB_URL");
+
+    private static final String USER =
+            System.getenv("DB_USER");
+
+    private static final String PASSWORD =
+            System.getenv("DB_PASSWORD");
+
+    private DBUtil() {
+    }
+
+    public static Connection getConnection()
+            throws SQLException {
+
+        if (URL == null || USER == null ||
+            PASSWORD == null || PASSWORD.isBlank()) {
+
+            throw new SQLException(
+                "DB 접속 환경변수가 설정되지 않았습니다."
+            );
+        }
+
+        return DriverManager.getConnection(
+            URL, USER, PASSWORD
+        );
+    }
+}
+```
+
+※ DB_URL, DB_USER, DB_PASSWORD 환경변수가 설정되어 있어야 한다.
+
+**호출 구조**
+
+```text
+Main / Service
+       │
+       ▼
+      DAO
+       │
+       ▼
+DBUtil.getConnection()
+       │
+       ▼
+   Connection
+       │
+       ▼
+ Oracle Database
+```
+
+**핵심**
+
+- DBUtil은 데이터베이스 연결 기능을 공통으로 제공한다.
+- DAO는 DBUtil에서 Connection을 받아 SQL을 실행한다.
+- 호출할 때마다 새로운 Connection을 얻는 구조로 작성할 수 있다.
+- 실제 서버에서는 Connection Pool을 통해 연결을 재사용하는 것이 일반적이다.
+
+**주의사항**
+
+- DBUtil을 싱글톤으로 만드는 것과 Connection 하나를 전역 공유하는 것은 다르다.
+- Connection을 전역 static 변수 하나로 공유하면 동시성 및 트랜잭션 문제가 발생할 수 있다.
+- 데이터베이스 작업이 끝나면 Connection을 적절히 반환하거나 닫아야 한다.
+
+### 4. PreparedStatement와 SQL Injection
+
+PreparedStatement는 SQL 문장과 입력값을 분리하여 실행하는 JDBC 객체이다.
+
+**Statement와 PreparedStatement 비교**
+
+| 구분 | Statement | PreparedStatement |
+|---|---|---|
+| SQL 실행 | 문자열 형태의 SQL 실행 | 매개변수 기반 SQL 실행 |
+| 입력값 바인딩 | 지원하지 않음 | 지원 |
+| SQL Injection | 문자열 연결 시 위험 | 값 바인딩으로 위험 감소 |
+| 재사용 | 가능 | 매개변수 변경 후 반복 실행 가능 |
+
+**PreparedStatement 기본 구조**
+
+```java
+String sql =
+        "SELECT * FROM EMP WHERE DEPTNO = ?";
+
+PreparedStatement ps =
+        conn.prepareStatement(sql);
+
+ps.setInt(1, 20);
+
+ResultSet rs = ps.executeQuery();
+```
+
+※ 위 코드는 Connection이 생성된 상태의 메서드 내부 예제이다.
+
+**매개변수 바인딩**
+
+| 메서드 | 데이터 타입 |
+|---|---|
+| setInt() | int |
+| setLong() | long |
+| setString() | String |
+| setDouble() | double |
+| setBigDecimal() | BigDecimal |
+| setDate() | java.sql.Date |
+| setNull() | SQL NULL |
+
+**SQL Injection**
+
+사용자 입력을 SQL 문장에 직접 연결하면 입력값이 SQL 문법으로 해석될 수 있다.
+
+**위험한 방식**
+
+```java
+String sql =
+    "SELECT * FROM MEMBER WHERE ID = '" + id + "'";
+```
+
+**안전한 방식**
+
+```java
+String sql =
+    "SELECT * FROM MEMBER WHERE ID = ?";
+
+try (PreparedStatement ps =
+        conn.prepareStatement(sql)) {
+
+    ps.setString(1, id);
+
+    try (ResultSet rs = ps.executeQuery()) {
+        while (rs.next()) {
+            // 조회 결과 처리
+        }
+    }
+}
+```
+
+※ 두 예제는 id와 conn이 준비된 메서드 내부 코드이다.
+
+**핵심**
+
+- `?`는 SQL 매개변수의 위치를 나타낸다.
+- 매개변수 번호는 1부터 시작한다.
+- 사용자 입력값을 SQL 문장과 분리하여 전달한다.
+- 동일한 SQL을 서로 다른 매개변수로 반복 실행할 수 있다.
+
+**주의사항**
+
+- PreparedStatement는 바인딩된 값이 SQL 문법으로 해석되는 것을 방지한다.
+- 테이블명·컬럼명·정렬 방향 등 SQL 구조는 `?`로 바인딩할 수 없다.
+- 동적으로 SQL 구조를 구성할 때는 허용 목록 검증 등이 추가로 필요하다.
+- PreparedStatement가 모든 SQL Injection 위험을 자동으로 제거하는 것은 아니다.
+
+### 5. ResultSet과 데이터 조회
+
+ResultSet은 SELECT 쿼리의 결과를 행 단위로 탐색하는 객체이다.
+
+**ResultSet 처리 구조**
+
+```text
+Oracle Database
+       │
+       ▼
+ SELECT 실행
+       │
+       ▼
+    ResultSet
+       │
+       ▼
+    rs.next()
+       │
+       ▼
+ 컬럼별 데이터 추출
+       │
+       ▼
+   Java 변수 / VO
+```
+
+**ResultSet 주요 메서드**
+
+| 메서드 | 역할 |
+|---|---|
+| next() | 다음 행 이동 |
+| getInt() | 정수 조회 |
+| getLong() | long 조회 |
+| getString() | 문자열 조회 |
+| getBigDecimal() | 숫자 조회 |
+| getDate() | SQL DATE 조회 |
+| wasNull() | 마지막 조회 컬럼이 SQL NULL인지 확인 |
+
+**SELECT 조회 예제**
+
+```java
+String sql =
+        "SELECT EMPNO, ENAME FROM EMP";
+
+try (Connection conn = DBUtil.getConnection();
+     PreparedStatement ps =
+             conn.prepareStatement(sql);
+     ResultSet rs = ps.executeQuery()) {
+
+    while (rs.next()) {
+
+        int empno = rs.getInt("EMPNO");
+        String ename = rs.getString("ENAME");
+
+        System.out.println(
+            empno + " : " + ename
+        );
+    }
+}
+```
+
+※ SQLException 처리와 import는 생략했다.
+
+**핵심**
+
+- ResultSet의 최초 커서는 첫 번째 행 이전에 위치한다.
+- next()는 다음 행으로 이동한다.
+- next()가 false이면 더 이상 조회할 행이 없다.
+- 컬럼 인덱스 대신 컬럼명을 사용하면 SELECT 컬럼 순서 변경에 대응하기 편리하다.
+
+**NULL 처리**
+
+```java
+int value = rs.getInt("COMM");
+
+if (rs.wasNull()) {
+    System.out.println("NULL");
+}
+```
+
+**주의사항**
+
+- getInt()는 SQL NULL을 Java의 0으로 반환한다.
+- 실제 값이 0인지 NULL인지 구분하려면 wasNull()을 사용한다.
+- getString(), getBigDecimal() 등 참조 타입 반환 메서드는 SQL NULL을 Java null로 표현할 수 있다.
+- wasNull()은 마지막으로 읽은 컬럼값에 대한 검사이므로 해당 getter 바로 다음에 호출한다.
+
+**날짜 데이터 처리**
+
+```java
+import java.sql.Date;
+import java.time.LocalDate;
+
+// Java 날짜를 SQL DATE로 전달
+LocalDate today = LocalDate.now();
+ps.setDate(1, Date.valueOf(today));
+
+// SQL DATE를 Java 날짜로 변환
+Date sqlDate = rs.getDate("HIREDATE");
+
+LocalDate hireDate =
+        sqlDate == null ? null : sqlDate.toLocalDate();
+```
+
+※ 위 코드는 ps와 rs가 준비된 상황의 예제이다.
+
+Oracle DATE에는 시각도 저장될 수 있지만 java.sql.Date는 날짜 중심 API이므로 시각까지 보존해야 한다면 Timestamp 등 적절한 타입을 고려한다.
+
+### 6. JDBC CRUD 구현
+
+CRUD는 데이터의 생성(Create), 조회(Read), 수정(Update), 삭제(Delete)를 의미한다.
+
+**CRUD와 SQL 매핑**
+
+| CRUD | SQL | JDBC 메서드 |
+|---|---|---|
+| Create | INSERT | executeUpdate() |
+| Read | SELECT | executeQuery() |
+| Update | UPDATE | executeUpdate() |
+| Delete | DELETE | executeUpdate() |
+
+**실습용 테이블**
+
+```sql
+CREATE TABLE EMP_JDBC (
+    EMPNO NUMBER PRIMARY KEY,
+    ENAME VARCHAR2(50) NOT NULL,
+    SAL NUMBER(10, 2),
+    HIREDATE DATE DEFAULT SYSDATE
+);
+```
+
+**INSERT — 데이터 추가**
+
+```java
+String sql =
+    "INSERT INTO EMP_JDBC (EMPNO, ENAME, SAL) " +
+    "VALUES (?, ?, ?)";
+
+try (Connection conn = DBUtil.getConnection();
+     PreparedStatement ps =
+             conn.prepareStatement(sql)) {
+
+    ps.setInt(1, 1001);
+    ps.setString(2, "홍길동");
+    ps.setInt(3, 3000);
+
+    int result = ps.executeUpdate();
+
+    System.out.println("추가된 행: " + result);
+}
+```
+
+**UPDATE — 데이터 수정**
+
+```java
+String sql =
+    "UPDATE EMP_JDBC SET SAL = ? WHERE EMPNO = ?";
+
+try (Connection conn = DBUtil.getConnection();
+     PreparedStatement ps =
+             conn.prepareStatement(sql)) {
+
+    ps.setInt(1, 3500);
+    ps.setInt(2, 1001);
+
+    int result = ps.executeUpdate();
+
+    System.out.println("수정된 행: " + result);
+}
+```
+
+**DELETE — 데이터 삭제**
+
+```java
+String sql =
+    "DELETE FROM EMP_JDBC WHERE EMPNO = ?";
+
+try (Connection conn = DBUtil.getConnection();
+     PreparedStatement ps =
+             conn.prepareStatement(sql)) {
+
+    ps.setInt(1, 1001);
+
+    int result = ps.executeUpdate();
+
+    System.out.println("삭제된 행: " + result);
+}
+```
+
+※ 각 예제는 독립적인 메서드 내부 코드이며 import와 SQLException 처리는 생략했다.
+
+**핵심**
+
+- INSERT는 새로운 데이터를 저장한다.
+- SELECT는 데이터를 조회한다.
+- UPDATE는 기존 데이터를 변경한다.
+- DELETE는 데이터를 삭제한다.
+- executeUpdate()의 반환값으로 영향을 받은 행 수를 확인할 수 있다.
+
+**주의사항**
+
+- UPDATE와 DELETE에서 WHERE 조건을 생략하면 전체 행에 영향을 줄 수 있다.
+- INSERT 시 PK 중복이나 제약조건 위반을 고려해야 한다.
+- SQL 실행 성공과 실제로 변경된 행이 존재하는지는 구분해야 한다.
+
+### 7. 트랜잭션과 Batch 처리
+
+**트랜잭션(Transaction)**
+
+트랜잭션은 여러 SQL 작업을 하나의 논리적 작업 단위로 처리하는 기능이다.
+
+**JDBC 트랜잭션 메서드**
+
+| 메서드 | 역할 |
+|---|---|
+| setAutoCommit(false) | 자동 커밋 비활성화 |
+| commit() | 변경 내용 확정 |
+| rollback() | 변경 내용 취소 |
+
+**트랜잭션 처리 구조**
+
+```text
+자동 커밋 비활성화
+        │
+        ▼
+    SQL 작업 A
+        │
+        ▼
+    SQL 작업 B
+        │
+        ▼
+    모두 성공?
+     │      │
+    Yes     No
+     │      │
+     ▼      ▼
+   COMMIT  ROLLBACK
+```
+
+**트랜잭션 예제**
+
+```java
+try (Connection conn = DBUtil.getConnection()) {
+
+    conn.setAutoCommit(false);
+
+    try {
+        // 여러 INSERT, UPDATE 작업 수행
+
+        conn.commit();
+
+    } catch (SQLException e) {
+
+        conn.rollback();
+        throw e;
+    }
+}
+```
+
+**핵심**
+
+- JDBC Connection은 기본적으로 Auto Commit이 활성화된 상태로 생성된다.
+- 여러 SQL을 하나의 트랜잭션으로 처리하려면 Auto Commit을 비활성화한다.
+- 모든 작업이 성공하면 commit()한다.
+- 중간에 SQL 실행 오류가 발생하면 rollback()한다.
+
+**Batch 처리**
+
+Batch는 여러 SQL 작업을 모아서 실행하는 기능이다.
+
+**주요 메서드**
+
+| 메서드 | 역할 |
+|---|---|
+| addBatch() | 실행할 작업을 Batch에 추가 |
+| executeBatch() | 등록한 작업들을 일괄 실행 |
+| clearBatch() | 대기 중인 Batch 작업 제거 |
+
+**Batch 예제**
+
+```java
+String sql =
+    "INSERT INTO EMP_JDBC (EMPNO, ENAME) VALUES (?, ?)";
+
+try (Connection conn = DBUtil.getConnection();
+     PreparedStatement ps =
+             conn.prepareStatement(sql)) {
+
+    conn.setAutoCommit(false);
+
+    try {
+        for (int i = 1; i <= 100; i++) {
+
+            ps.setInt(1, 2000 + i);
+            ps.setString(2, "사원" + i);
+
+            ps.addBatch();
+        }
+
+        int[] results = ps.executeBatch();
+
+        conn.commit();
+
+        System.out.println(
+            "Batch 작업 수: " + results.length
+        );
+
+    } catch (SQLException e) {
+        conn.rollback();
+        throw e;
+    }
+}
+```
+
+**Batch 처리 구조**
+
+```text
+SQL 작업 1
+SQL 작업 2
+SQL 작업 3
+    │
+    ▼
+  addBatch()
+    │
+    ▼
+ executeBatch()
+    │
+    ▼
+ Oracle Database
+    │
+    ▼
+ commit() / rollback()
+```
+
+**주의사항**
+
+- Batch는 여러 작업을 묶어 실행하여 DB 왕복 비용을 줄이는 데 도움이 된다.
+- 대량 처리에서는 Batch 크기와 메모리 사용량을 고려해야 한다.
+- Batch 내부의 일부 SQL이 실패할 수 있으므로 예외 처리와 트랜잭션 관리가 중요하다.
+- executeBatch()의 결과 배열은 각 작업의 처리 결과를 나타내며, 값이 항상 실제 변경 행 수인 것은 아니다.
+- 여러 SQL이 모두 성공해야 하는 작업에서는 하나의 Connection과 트랜잭션을 사용한다.
+
+### 8. VO·DAO 계층 설계와 Spring JDBC
+
+**계층 분리**
+
+데이터베이스 작업을 구현할 때 화면 처리, 데이터 저장, SQL 실행 역할을 분리하면 유지보수가 편리해진다.
+
+**주요 구성 요소**
+
+| 구분 | 역할 |
+|---|---|
+| Main / UI | 사용자 입력 및 결과 출력 |
+| VO | 조회한 데이터 저장 및 전달 |
+| DAO | SQL 실행 및 결과 변환 |
+| DBUtil | 데이터베이스 연결 공통 처리 |
+| Oracle DB | 데이터 저장 및 관리 |
+
+**데이터 처리 구조**
+
+```text
+      Main / UI
+          │
+          ▼
+         DAO
+          │
+          ├── DBUtil
+          │      │
+          │      ▼
+          │  Connection
+          │
+          ▼
+      Oracle DB
+          │
+          ▼
+       ResultSet
+          │
+          ▼
+          VO
+          │
+          ▼
+       Main / UI
+```
+
+**VO 예제**
+
+```java
+import java.math.BigDecimal;
+
+public record EmpVO(
+    int empno,
+    String ename,
+    BigDecimal sal
+) {
+}
+```
+
+※ Java record를 이용한 간단한 데이터 전달 객체 예제이다.
+
+**DAO 조회 예제**
+
+```java
+import java.sql.*;
+import java.util.*;
+
+public class EmpDAO {
+
+    public List<EmpVO> findAll()
+            throws SQLException {
+
+        String sql =
+            "SELECT EMPNO, ENAME, SAL FROM EMP_JDBC";
+
+        List<EmpVO> result = new ArrayList<>();
+
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps =
+                     conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+
+                EmpVO emp = new EmpVO(
+                    rs.getInt("EMPNO"),
+                    rs.getString("ENAME"),
+                    rs.getBigDecimal("SAL")
+                );
+
+                result.add(emp);
+            }
+        }
+
+        return result;
+    }
+}
+```
+
+**핵심**
+
+- Main은 사용자 요청과 결과 출력을 담당한다.
+- VO는 데이터를 저장하고 전달한다.
+- DAO는 SQL 실행 및 ResultSet 변환을 담당한다.
+- DBUtil은 공통 데이터베이스 연결 로직을 제공한다.
+- ResultSet을 VO로 변환하여 List로 반환할 수 있다.
+
+**순수 JDBC와 Spring JDBC 비교**
+
+| 구분 | 순수 JDBC | Spring JDBC |
+|---|---|---|
+| Connection 관리 | 개발자가 직접 처리 | JdbcTemplate 등이 관리 지원 |
+| SQL 실행 | PreparedStatement 직접 사용 | JdbcTemplate 등으로 간소화 |
+| 결과 매핑 | ResultSet 직접 처리 | RowMapper 등 활용 |
+| 예외 처리 | SQLException 처리 | Spring 데이터 접근 예외 체계 |
+| 코드량 | 상대적으로 많음 | 반복 코드 감소 |
+
+**대표적인 Spring 데이터 접근 기술**
+
+| 기술 | 역할 |
+|---|---|
+| Spring JDBC | JDBC 작업 및 자원 관리 간소화 |
+| MyBatis | SQL 매핑 기반 데이터 접근 |
+| JPA | 객체와 관계형 데이터의 매핑을 위한 표준 기술 |
+
+**실무 주의사항**
+
+- 순수 JDBC는 데이터베이스 접근의 기본 동작을 이해하는 데 중요하다.
+- Spring JDBC도 내부적으로 JDBC를 활용한다.
+- DAO에서는 SQL 실행과 데이터 매핑에 집중한다.
+- 실제 서버에서는 Connection Pool을 이용한 연결 재사용을 고려한다.
+
+**JDBC 주요 오류**
+
+| 오류 | 원인 및 확인 사항 |
+|---|---|
+| ORA-01017 | 사용자 계정 또는 비밀번호 확인 |
+| ORA-12541 | Listener 실행 여부 및 포트 확인 |
+| ClassNotFoundException | JDBC Driver 의존성 확인 |
+| No suitable driver | JDBC URL과 Driver 등록 상태 확인 |
+| SQLException | SQL 문법, 제약조건, 연결 상태 등 확인 |
+
+### ✅ Day10 핵심 정리
+
+- JDBC는 Java와 데이터베이스를 연결하는 표준 API이다.
+- JDBC Driver는 Java의 JDBC 호출을 DBMS에 맞게 처리한다.
+- DriverManager는 Connection을 생성하는 데 사용한다.
+- Connection은 데이터베이스 연결과 트랜잭션을 관리한다.
+- PreparedStatement는 SQL과 매개변수 값을 분리하여 실행한다.
+- ResultSet은 SELECT 조회 결과를 행 단위로 탐색한다.
+- executeQuery()는 SELECT 조회 결과를 반환한다.
+- executeUpdate()는 INSERT·UPDATE·DELETE 등의 변경 행 수를 반환한다.
+- PreparedStatement의 매개변수 바인딩은 SQL Injection 위험을 줄인다.
+- ResultSet의 next()는 다음 행으로 이동하며, 더 이상 데이터가 없으면 false를 반환한다.
+- SQL NULL과 Java의 기본형 기본값은 구분해야 한다.
+- getInt()의 NULL 여부는 wasNull()로 확인할 수 있다.
+- CRUD는 Create, Read, Update, Delete를 의미한다.
+- try-with-resources는 JDBC 자원을 자동으로 정리한다.
+- setAutoCommit(false)는 여러 SQL을 하나의 트랜잭션으로 처리할 때 사용한다.
+- commit()은 변경 확정, rollback()은 미확정 변경 취소에 사용한다.
+- Batch는 여러 SQL 작업을 모아 실행하여 처리 효율을 높일 수 있다.
+- VO는 데이터를 전달하고, DAO는 SQL 실행과 결과 매핑을 담당한다.
+- DBUtil은 공통 데이터베이스 연결 기능을 제공한다.
+- Spring JDBC는 순수 JDBC의 반복적인 자원 관리와 결과 처리 코드를 줄여준다.
+
+</details>
+
+
+
 
 
 
