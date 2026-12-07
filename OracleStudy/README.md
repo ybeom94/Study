@@ -18,6 +18,7 @@ Oracle Database와 관계형 데이터베이스의 기초를 학습하고, 데�
 | **Day 08** | VIEW·SEQUENCE·SYNONYM 심화 및 INDEX | VIEW, Materialized View, NEXTVAL·CURRVAL, SYNONYM, Privilege·ROLE, B-Tree Index, Composite·Bitmap·Function-Based Index, EXPLAIN PLAN |
 | **Day 09** | Oracle INDEX 심화 및 SQL 성능 최적화 | B-Tree, ROWID, Composite Index, Function-Based Index, Bitmap Index, Cardinality, ORDER BY, EXPLAIN PLAN, Optimizer |
 | **Day 10** | Java JDBC 및 Oracle 데이터베이스 연동 | JDBC Driver, Connection, PreparedStatement, ResultSet, CRUD, SQL Injection, Transaction, Batch, DAO·VO·DBUtil, Spring JDBC |
+| **Day 11** | Oracle PL/SQL 기초 및 데이터베이스 프로그래밍 | PL/SQL Block, 변수·%TYPE·%ROWTYPE, 조건문·반복문, Exception, Function, Procedure, IN·OUT·IN OUT, Trigger, :OLD·:NEW, CallableStatement |
 
 
 ---
@@ -6112,6 +6113,788 @@ public class EmpDAO {
 - VO는 데이터를 전달하고, DAO는 SQL 실행과 결과 매핑을 담당한다.
 - DBUtil은 공통 데이터베이스 연결 기능을 제공한다.
 - Spring JDBC는 순수 JDBC의 반복적인 자원 관리와 결과 처리 코드를 줄여준다.
+
+</details>
+
+
+---
+
+## Day11. Oracle PL/SQL 기초 및 데이터베이스 프로그래밍
+
+<details>
+<summary>📖 핵심 내용 보기</summary>
+
+### 🎯 학습 목표
+
+PL/SQL의 기본 구조와 동작 원리를 이해하고, 변수·조건문·반복문·예외 처리를 활용한다. 또한 FUNCTION, PROCEDURE, TRIGGER의 차이를 파악하고 Java JDBC와 연동하는 방법을 학습한다.
+
+### 1. PL/SQL의 개념과 동작 원리
+
+PL/SQL(Procedural Language/SQL)은 Oracle에서 SQL을 확장하여 제공하는 절차적 프로그래밍 언어이다.
+
+일반 SQL에 변수, 조건문, 반복문, 예외 처리 등의 기능을 추가하여 데이터베이스 내부에서 복잡한 업무 로직을 실행할 수 있다.
+
+**SQL과 PL/SQL 비교**
+
+| 구분 | SQL | PL/SQL |
+|---|---|---|
+| 목적 | 데이터 조회 및 변경 | 절차적인 업무 로직 처리 |
+| 실행 단위 | SQL 문장 | PL/SQL 블록 |
+| 변수 선언 | 일반 SQL에서는 제한적 | 가능 |
+| 조건문·반복문 | CASE 등 제한적인 표현 | IF, CASE, LOOP 등 |
+| 예외 처리 | 호출 측에서 처리 | EXCEPTION 절 지원 |
+| 주요 활용 | SELECT, INSERT, UPDATE | FUNCTION, PROCEDURE, TRIGGER |
+
+**PL/SQL 처리 구조**
+
+```text
+Java / SQL Developer
+         │
+         ▼
+   Oracle Database
+         │
+         ▼
+    PL/SQL Engine
+         │
+         ├── 변수 및 조건문
+         ├── 반복문 및 예외 처리
+         │
+         ▼
+      SQL Engine
+         │
+         ▼
+   SELECT / INSERT
+   UPDATE / DELETE
+```
+
+**PL/SQL의 주요 특징**
+
+- 여러 SQL과 제어문을 하나의 프로그램으로 구성할 수 있다.
+- 데이터베이스 내부에서 연속적인 작업을 처리할 수 있다.
+- FUNCTION, PROCEDURE, TRIGGER 등을 생성할 수 있다.
+- 애플리케이션과 데이터베이스 사이의 반복적인 통신을 줄이는 데 도움이 될 수 있다.
+
+**주의사항**
+
+- PL/SQL은 Oracle 중심의 언어이다.
+- 모든 업무 로직을 데이터베이스에 작성하는 것이 항상 효율적인 것은 아니다.
+- Java와 Oracle 사이에서 어떤 로직을 처리할지 역할을 구분해야 한다.
+
+### 2. PL/SQL 블록 구조와 변수
+
+PL/SQL은 기본적으로 DECLARE, BEGIN, EXCEPTION, END로 구성된다.
+
+**기본 블록 구조**
+
+```sql
+DECLARE
+    -- 변수, 상수 선언 (선택)
+
+BEGIN
+    -- SQL 및 실행문 (필수)
+
+EXCEPTION
+    -- 예외 처리 (선택)
+
+END;
+/
+```
+
+**블록 구성 요소**
+
+| 구문 | 역할 | 필수 여부 |
+|---|---|---|
+| DECLARE | 변수·상수 등 선언 | 선택 |
+| BEGIN | 실제 SQL 및 프로그램 실행 | 필수 |
+| EXCEPTION | 오류 발생 시 처리 | 선택 |
+| END | 블록 종료 | 필수 |
+
+**기본 PL/SQL 예제**
+
+```sql
+SET SERVEROUTPUT ON;
+
+DECLARE
+    v_name VARCHAR2(30) := '홍길동';
+    v_age NUMBER := 25;
+
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('이름: ' || v_name);
+    DBMS_OUTPUT.PUT_LINE('나이: ' || v_age);
+
+END;
+/
+```
+
+**주요 문법**
+
+| 문법 | 역할 |
+|---|---|
+| `:=` | 변수에 값 대입 |
+| `||` | 문자열 연결 |
+| `DBMS_OUTPUT.PUT_LINE()` | 메시지 출력 |
+| `;` | 문장 종료 |
+| `/` | SQL*Plus 등의 도구에서 블록 실행 |
+
+**변수 선언 시 데이터 타입 참조**
+
+| 구문 | 역할 |
+|---|---|
+| `%TYPE` | 컬럼 또는 변수의 데이터 타입 참조 |
+| `%ROWTYPE` | 테이블 또는 커서의 전체 행 구조 참조 |
+
+**%TYPE 예제**
+
+```sql
+DECLARE
+    v_name EMP.ENAME%TYPE;
+
+BEGIN
+    SELECT ENAME
+    INTO v_name
+    FROM EMP
+    WHERE EMPNO = 7369;
+
+    DBMS_OUTPUT.PUT_LINE(v_name);
+END;
+/
+```
+
+**%ROWTYPE 예제**
+
+```sql
+DECLARE
+    v_emp EMP%ROWTYPE;
+
+BEGIN
+    SELECT *
+    INTO v_emp
+    FROM EMP
+    WHERE EMPNO = 7369;
+
+    DBMS_OUTPUT.PUT_LINE(v_emp.ENAME);
+    DBMS_OUTPUT.PUT_LINE(v_emp.SAL);
+END;
+/
+```
+
+※ EMP는 실습용 샘플 테이블을 가정한다.
+
+**핵심**
+
+- `%TYPE`: 특정 컬럼의 타입을 참조한다.
+- `%ROWTYPE`: 전체 행 구조를 참조한다.
+- 테이블 구조가 변경될 때 타입 선언의 유지보수 부담을 줄일 수 있다.
+- SELECT INTO는 조회 결과를 PL/SQL 변수에 저장한다.
+
+**주의사항**
+
+- SELECT INTO는 정확히 한 행을 조회하는 경우에 사용한다.
+- 결과가 없으면 NO_DATA_FOUND 예외가 발생한다.
+- 여러 행이 반환되면 TOO_MANY_ROWS 예외가 발생한다.
+- SET SERVEROUTPUT ON은 SQL*Plus 계열 명령이며 SQL Developer에서는 DBMS Output 활성화 등 실행 환경에 맞는 설정이 필요하다.
+
+### 3. 조건문과 반복문
+
+PL/SQL은 일반 프로그래밍 언어와 같이 조건과 반복을 이용하여 실행 흐름을 제어한다.
+
+**주요 제어문**
+
+| 구문 | 역할 |
+|---|---|
+| IF | 조건에 따라 분기 |
+| ELSIF | 추가 조건 검사 |
+| CASE | 여러 조건에 따른 결과 선택 |
+| LOOP | 반복 작업 |
+| WHILE LOOP | 조건이 참인 동안 반복 |
+| FOR LOOP | 지정된 범위만큼 반복 |
+
+**IF 조건문**
+
+```sql
+DECLARE
+    v_score NUMBER := 85;
+
+BEGIN
+    IF v_score >= 90 THEN
+        DBMS_OUTPUT.PUT_LINE('A');
+
+    ELSIF v_score >= 80 THEN
+        DBMS_OUTPUT.PUT_LINE('B');
+
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('C');
+
+    END IF;
+END;
+/
+```
+
+**FOR 반복문**
+
+```sql
+BEGIN
+    FOR i IN 1..5 LOOP
+        DBMS_OUTPUT.PUT_LINE(i);
+    END LOOP;
+END;
+/
+```
+
+**WHILE 반복문**
+
+```sql
+DECLARE
+    v_count NUMBER := 1;
+
+BEGIN
+    WHILE v_count <= 5 LOOP
+        DBMS_OUTPUT.PUT_LINE(v_count);
+        v_count := v_count + 1;
+    END LOOP;
+END;
+/
+```
+
+**반복문 비교**
+
+| 구문 | 특징 |
+|---|---|
+| LOOP | EXIT 등을 이용해 종료 |
+| WHILE LOOP | 조건을 먼저 검사 |
+| FOR LOOP | 지정된 범위 반복에 적합 |
+
+**핵심**
+
+- IF는 조건에 따라 실행 흐름을 분기한다.
+- FOR는 정해진 범위를 반복할 때 편리하다.
+- WHILE은 조건을 만족하는 동안 반복한다.
+- SQL과 반복문을 결합하여 여러 데이터에 대한 처리를 구성할 수 있다.
+
+**주의사항**
+
+여러 행을 처리할 때는 무조건 반복문으로 한 행씩 SQL을 실행하기보다, 가능한 경우 하나의 집합 기반 SQL로 처리하는 방법을 먼저 고려한다.
+
+### 4. 예외 처리와 트랜잭션 제어
+
+PL/SQL의 EXCEPTION 절은 실행 중 발생한 예외를 처리하는 영역이다.
+
+**주요 예외**
+
+| 예외 | 발생 상황 |
+|---|---|
+| NO_DATA_FOUND | SELECT INTO 결과가 없음 |
+| TOO_MANY_ROWS | SELECT INTO 결과가 여러 행 |
+| ZERO_DIVIDE | 0으로 나누기 |
+| DUP_VAL_ON_INDEX | UNIQUE·PK 중복 등 |
+| WHEN OTHERS | 앞에서 처리하지 않은 기타 예외 |
+
+**EXCEPTION 예제**
+
+```sql
+DECLARE
+    v_name EMP.ENAME%TYPE;
+
+BEGIN
+    SELECT ENAME
+    INTO v_name
+    FROM EMP
+    WHERE EMPNO = -1;
+
+    DBMS_OUTPUT.PUT_LINE(v_name);
+
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        DBMS_OUTPUT.PUT_LINE('조회 결과가 없습니다.');
+
+    WHEN TOO_MANY_ROWS THEN
+        DBMS_OUTPUT.PUT_LINE('여러 행이 조회되었습니다.');
+
+    WHEN OTHERS THEN
+        DBMS_OUTPUT.PUT_LINE(SQLERRM);
+        RAISE;
+END;
+/
+```
+
+**예외 처리 관련 기능**
+
+| 구문 | 역할 |
+|---|---|
+| SQLCODE | 오류 코드 조회 |
+| SQLERRM | 오류 메시지 조회 |
+| RAISE | 예외 다시 발생 |
+| RAISE_APPLICATION_ERROR | 사용자 정의 오류 전달 |
+
+**사용자 정의 오류 예제**
+
+```sql
+BEGIN
+    RAISE_APPLICATION_ERROR(
+        -20001,
+        '허용되지 않은 요청입니다.'
+    );
+END;
+/
+```
+
+**트랜잭션 제어**
+
+| 명령어 | 역할 |
+|---|---|
+| COMMIT | 변경 사항 확정 |
+| ROLLBACK | 미확정 변경 취소 |
+| SAVEPOINT | 트랜잭션 중간 지점 지정 |
+
+**SQL%ROWCOUNT**
+
+가장 최근에 실행한 암시적 커서의 SQL 작업에서 영향을 받은 행 수를 확인할 때 사용한다.
+
+```sql
+BEGIN
+    UPDATE EMP
+    SET SAL = SAL + 100
+    WHERE DEPTNO = 20;
+
+    DBMS_OUTPUT.PUT_LINE(
+        '수정된 행: ' || SQL%ROWCOUNT
+    );
+
+    ROLLBACK;
+END;
+/
+```
+
+**주의사항**
+
+- WHEN OTHERS로 모든 예외를 처리한 뒤 무조건 정상 종료하면 오류가 숨겨질 수 있다.
+- 필요한 경우 RAISE로 예외를 다시 전달한다.
+- SQL%ROWCOUNT는 관련 SQL 바로 다음에 확인하는 것이 안전하다.
+- 프로시저를 Java에서 호출하는 경우 COMMIT과 ROLLBACK의 책임을 어디에서 관리할지 결정해야 한다.
+- 호출자가 여러 작업을 하나의 트랜잭션으로 관리해야 한다면 내부에서 임의로 COMMIT하지 않는 설계가 유리하다.
+
+### 5. FUNCTION — 값을 계산하고 반환하는 객체
+
+FUNCTION은 입력값을 받아 계산이나 데이터 가공을 수행하고 결과값을 반환하는 PL/SQL 프로그램 객체이다.
+
+**FUNCTION의 특징**
+
+- RETURN으로 반환 타입을 선언한다.
+- 실행 과정에서 RETURN 문으로 결과를 반환한다.
+- 매개변수를 전달할 수 있다.
+- 조건을 만족하면 SQL 문장 내부에서도 호출할 수 있다.
+
+**기본 문법**
+
+```sql
+CREATE OR REPLACE FUNCTION 함수명(
+    매개변수 IN 데이터타입
+)
+RETURN 반환타입
+IS
+BEGIN
+    RETURN 결과값;
+END;
+/
+```
+
+**부가세 계산 FUNCTION**
+
+```sql
+CREATE OR REPLACE FUNCTION FN_TAX(
+    p_price IN NUMBER
+)
+RETURN NUMBER
+IS
+    v_tax NUMBER;
+
+BEGIN
+    v_tax := p_price * 0.1;
+
+    RETURN v_tax;
+END;
+/
+```
+
+**FUNCTION 호출**
+
+```sql
+SELECT FN_TAX(10000) AS TAX
+FROM DUAL;
+```
+
+**결과**
+
+```text
+TAX
+----
+1000
+```
+
+**FUNCTION 활용 예시**
+
+| 기능 | 활용 |
+|---|---|
+| 가격 계산 | 부가세·할인액 계산 |
+| 데이터 변환 | 문자열·숫자 가공 |
+| 등급 계산 | 점수에 따른 등급 반환 |
+| 공통 계산 | 여러 SQL에서 동일한 계산 재사용 |
+
+**핵심**
+
+- FUNCTION은 결과값 반환이 필수이다.
+- SQL에서 호출되는 함수에는 Oracle의 SQL 호출 및 부작용 관련 제한이 적용될 수 있다.
+- 단순 계산은 SQL 표현식으로 직접 처리하는 편이 더 효율적일 수도 있다.
+
+### 6. PROCEDURE — 여러 작업을 일괄 처리하는 객체
+
+PROCEDURE는 여러 SQL과 프로그램 로직을 하나로 묶어 실행하는 PL/SQL 프로그램 객체이다.
+
+**FUNCTION과 PROCEDURE 비교**
+
+| 구분 | FUNCTION | PROCEDURE |
+|---|---|---|
+| 주요 목적 | 계산 및 결과 반환 | 업무 로직 처리 |
+| RETURN 반환값 | 필수 | 필수 아님 |
+| 매개변수 | 사용 가능 | 사용 가능 |
+| 호출 | PL/SQL 및 조건에 따라 SQL | PL/SQL, EXEC, JDBC 등 |
+| 주요 활용 | 계산·변환 | 등록·수정·일괄 처리 |
+
+**PROCEDURE 매개변수 종류**
+
+| 구분 | 역할 |
+|---|---|
+| IN | 외부에서 값을 전달 |
+| OUT | 내부에서 계산한 값을 외부로 전달 |
+| IN OUT | 값을 전달받아 변경 후 외부에 전달 |
+
+**실습용 테이블**
+
+```sql
+CREATE TABLE PLSQL_MEMBER (
+    MEMBER_ID NUMBER PRIMARY KEY,
+    NAME VARCHAR2(50) NOT NULL,
+    REGDATE DATE
+);
+```
+
+**회원 등록 PROCEDURE**
+
+```sql
+CREATE OR REPLACE PROCEDURE PROC_MEMBER_INSERT(
+    p_id IN NUMBER,
+    p_name IN VARCHAR2,
+    p_count OUT NUMBER
+)
+IS
+BEGIN
+    INSERT INTO PLSQL_MEMBER (
+        MEMBER_ID,
+        NAME
+    )
+    VALUES (
+        p_id,
+        p_name
+    );
+
+    p_count := SQL%ROWCOUNT;
+END;
+/
+```
+
+**PROCEDURE 호출**
+
+```sql
+DECLARE
+    v_count NUMBER;
+
+BEGIN
+    PROC_MEMBER_INSERT(
+        1001,
+        '홍길동',
+        v_count
+    );
+
+    DBMS_OUTPUT.PUT_LINE(
+        '등록된 행: ' || v_count
+    );
+
+    COMMIT;
+END;
+/
+```
+
+**핵심**
+
+- PROCEDURE는 여러 SQL을 하나의 프로그램으로 관리할 수 있다.
+- IN은 입력, OUT은 출력, IN OUT은 입력과 출력에 사용한다.
+- EXEC 또는 PL/SQL 블록 등에서 프로시저를 호출할 수 있다.
+- Java에서는 CallableStatement를 이용하여 호출할 수 있다.
+
+**주의사항**
+
+- PROCEDURE에 반드시 COMMIT을 포함해야 하는 것은 아니다.
+- 일반적인 업무에서는 호출하는 애플리케이션이 트랜잭션을 관리하도록 설계할 수 있다.
+- 프로시저 내부의 오류를 무조건 무시하면 데이터 정합성 문제가 발생할 수 있다.
+
+### 7. TRIGGER — 데이터 변경 시 자동 실행
+
+TRIGGER는 테이블 등에 특정 이벤트가 발생했을 때 자동으로 실행되는 데이터베이스 객체이다.
+
+**TRIGGER의 특징**
+
+- 개발자가 직접 호출하지 않아도 지정된 이벤트에 의해 실행된다.
+- INSERT, UPDATE, DELETE 등의 작업과 연결할 수 있다.
+- 데이터 검증, 기본값 설정, 변경 이력 기록 등에 활용한다.
+
+**TRIGGER 실행 시점**
+
+| 구분 | 역할 |
+|---|---|
+| BEFORE | DML 처리 이전에 실행 |
+| AFTER | DML 처리 이후에 실행 |
+| INSTEAD OF | 지정한 작업 대신 실행, 주로 VIEW에서 활용 |
+
+**TRIGGER 실행 범위**
+
+| 구분 | 실행 방식 |
+|---|---|
+| 문장 단위 | SQL 문장당 한 번 실행 |
+| 행 단위 | 영향을 받는 행마다 실행 |
+| FOR EACH ROW | 행 단위 트리거 지정 |
+
+**회원 등록일 자동 설정 TRIGGER**
+
+```sql
+CREATE OR REPLACE TRIGGER TRG_MEMBER_INSERT
+BEFORE INSERT ON PLSQL_MEMBER
+FOR EACH ROW
+BEGIN
+    IF :NEW.REGDATE IS NULL THEN
+        :NEW.REGDATE := SYSDATE;
+    END IF;
+END;
+/
+```
+
+**INSERT 실행**
+
+```sql
+INSERT INTO PLSQL_MEMBER (
+    MEMBER_ID,
+    NAME
+)
+VALUES (
+    1002,
+    '김철수'
+);
+```
+
+**조회**
+
+```sql
+SELECT *
+FROM PLSQL_MEMBER
+WHERE MEMBER_ID = 1002;
+```
+
+REGDATE를 입력하지 않아도 INSERT 시점에 트리거가 날짜를 설정한다.
+
+**:OLD와 :NEW**
+
+| DML | :OLD | :NEW |
+|---|---|---|
+| INSERT | 기존 행 없음 | 신규 행 |
+| UPDATE | 변경 이전 값 | 변경 이후 값 |
+| DELETE | 삭제 이전 값 | 신규 행 없음 |
+
+**UPDATE 시 데이터 흐름**
+
+```text
+기존 데이터
+    │
+    ▼
+:OLD.SAL = 1000
+    │
+    ▼
+UPDATE 실행
+    │
+    ▼
+:NEW.SAL = 1500
+    │
+    ▼
+변경 이력 기록 등
+```
+
+**TRIGGER 주요 활용**
+
+| 목적 | 예시 |
+|---|---|
+| 자동 입력 | 가입일·등록일 설정 |
+| 데이터 검증 | 허용되지 않은 값 차단 |
+| 이력 관리 | 변경 전후 데이터 기록 |
+| 공통 처리 | 특정 DML 이벤트에 대한 부가 작업 |
+
+**주의사항**
+
+- 일반적인 DML 트리거는 해당 DML과 같은 트랜잭션에서 실행된다.
+- 일반적인 트리거 내부에서는 COMMIT·ROLLBACK을 직접 수행할 수 없다.
+- TRIGGER의 오류가 원본 SQL 실행에도 영향을 줄 수 있다.
+- 트리거를 과도하게 사용하면 실제 데이터 변경 흐름을 파악하기 어려워질 수 있다.
+- 자동으로 실행되므로 데이터 변경 원인을 추적할 수 있도록 설계해야 한다.
+
+### 8. FUNCTION·PROCEDURE·TRIGGER의 활용 및 Java 연동
+
+세 객체는 모두 PL/SQL을 기반으로 하지만 실행 방식과 목적이 다르다.
+
+**핵심 비교**
+
+| 구분 | FUNCTION | PROCEDURE | TRIGGER |
+|---|---|---|---|
+| 주요 목적 | 계산·변환 | 업무 처리 | 이벤트 자동 처리 |
+| 실행 방식 | 직접 호출 | 직접 호출 | 이벤트에 의해 실행 |
+| 결과 반환 | RETURN 필수 | OUT 매개변수 활용 가능 | 직접적인 반환값 없음 |
+| SQL 내부 호출 | 조건부 가능 | 일반 SELECT에서 직접 호출 불가 | 직접 호출 불가 |
+| 대표 예시 | 부가세 계산 | 회원 등록 | 등록일 자동 입력 |
+
+**실무 활용 기준**
+
+| 요구사항 | 적합한 기능 |
+|---|---|
+| 가격의 10% 부가세 계산 | FUNCTION |
+| 회원 정보 등록 및 결과 반환 | PROCEDURE |
+| 회원 등록 시 날짜 자동 기록 | TRIGGER |
+| 변경 이력 자동 저장 | TRIGGER |
+| 복잡한 데이터 변경 작업 일괄 처리 | PROCEDURE |
+
+**통합 처리 구조**
+
+```text
+Java Application
+       │
+       ▼
+PROCEDURE 호출
+       │
+       ├── FUNCTION 호출
+       │       │
+       │       ▼
+       │     값 계산
+       │
+       ▼
+INSERT / UPDATE 실행
+       │
+       ▼
+TRIGGER 자동 실행
+       │
+       ▼
+Oracle Database
+```
+
+**Java JDBC와 PROCEDURE 연동**
+
+JDBC에서는 CallableStatement를 이용하여 저장 프로시저를 호출할 수 있다.
+
+**Java 예제**
+
+```java
+import java.sql.*;
+
+public class Main {
+
+    public static void main(String[] args)
+            throws SQLException {
+
+        String sql =
+                "{call PROC_MEMBER_INSERT(?, ?, ?)}";
+
+        try (Connection conn = DBUtil.getConnection();
+             CallableStatement cs =
+                     conn.prepareCall(sql)) {
+
+            cs.setInt(1, 1003);
+            cs.setString(2, "이영희");
+
+            cs.registerOutParameter(
+                3, Types.NUMERIC
+            );
+
+            cs.execute();
+
+            int count = cs.getInt(3);
+
+            System.out.println(
+                "등록된 행: " + count
+            );
+        }
+    }
+}
+```
+
+※ 위 코드는 앞에서 정의한 PROC_MEMBER_INSERT와 별도 DBUtil 클래스를 사용한다. 기본 Auto Commit 설정에서는 SQL 실행 후 변경 내용이 자동으로 확정될 수 있다.
+
+**CallableStatement 주요 메서드**
+
+| 메서드 | 역할 |
+|---|---|
+| prepareCall() | 프로시저·함수 호출문 준비 |
+| setInt(), setString() | IN 매개변수 값 지정 |
+| registerOutParameter() | OUT 매개변수 타입 등록 |
+| execute() | 호출 실행 |
+| getInt(), getString() | OUT 결과 조회 |
+
+**Spring Boot 연동 구조**
+
+```text
+Controller
+    │
+    ▼
+  Service
+    │
+    ▼
+ DAO / Repository
+    │
+    ▼
+CallableStatement
+    │
+    ▼
+Oracle PROCEDURE
+    │
+    ├── FUNCTION
+    │
+    └── INSERT / UPDATE
+              │
+              ▼
+           TRIGGER
+```
+
+**핵심**
+
+- Java는 사용자 요청과 서비스 흐름을 처리할 수 있다.
+- PL/SQL은 Oracle 내부의 데이터 처리 로직을 담당한다.
+- CallableStatement는 Java와 저장 프로시저를 연결한다.
+- Spring Boot에서는 서비스의 트랜잭션 정책과 PL/SQL 내부의 COMMIT 사용 여부를 함께 고려해야 한다.
+
+### ✅ Day11 핵심 정리
+
+- PL/SQL은 SQL에 변수·조건문·반복문·예외 처리를 추가한 Oracle 절차적 언어이다.
+- PL/SQL은 데이터베이스 내부에서 여러 SQL과 업무 로직을 실행할 수 있다.
+- PL/SQL 블록은 DECLARE, BEGIN, EXCEPTION, END로 구성된다.
+- DECLARE와 EXCEPTION은 선택적이며 BEGIN과 END는 필수이다.
+- `:=`는 변수에 값을 대입하며 DBMS_OUTPUT.PUT_LINE()은 메시지를 출력한다.
+- `%TYPE`은 컬럼 타입을, `%ROWTYPE`은 전체 행 구조를 참조한다.
+- SELECT INTO는 조회한 한 행의 값을 변수에 저장한다.
+- IF·CASE는 조건 분기, LOOP·WHILE·FOR는 반복 처리에 사용한다.
+- EXCEPTION은 오류를 처리하며 RAISE는 예외를 다시 전달한다.
+- SQL%ROWCOUNT는 가장 최근 관련 SQL의 영향받은 행 수를 확인한다.
+- FUNCTION은 값을 계산하고 RETURN으로 결과를 반환한다.
+- PROCEDURE는 여러 SQL과 업무 로직을 하나로 묶어 처리한다.
+- PROCEDURE의 IN·OUT·IN OUT은 매개변수의 입력·출력 방향을 나타낸다.
+- TRIGGER는 INSERT·UPDATE·DELETE 등의 이벤트에 따라 자동 실행된다.
+- FOR EACH ROW는 영향을 받는 행마다 실행되는 트리거를 정의한다.
+- :OLD는 변경 전 값, :NEW는 변경 후 값을 참조할 때 사용한다.
+- FUNCTION은 계산, PROCEDURE는 업무 처리, TRIGGER는 자동 처리에 주로 활용한다.
+- JDBC의 CallableStatement는 Java에서 저장 프로시저를 호출하는 데 사용한다.
+- PL/SQL과 Java를 연동할 때는 트랜잭션 책임과 예외 전달 방식을 명확하게 설계해야 한다.
 
 </details>
 
