@@ -4,13 +4,12 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 
-public final class DBUtil
+public class DBUtil
 {
     private static final String URL = 
-        "jdbc:oracle:thin:@//localhost:1521/XEPDB1";
+        "jdbc:oracle:thin:@localhost:1521:XE";
     
     private static final String USER = "hr";
-
     private static final String PASSWORD = "happy";
 
     // 객체 생성 방지

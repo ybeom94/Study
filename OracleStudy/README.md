@@ -19,6 +19,7 @@ Oracle Database와 관계형 데이터베이스의 기초를 학습하고, 데�
 | **Day 09** | Oracle INDEX 심화 및 SQL 성능 최적화 | B-Tree, ROWID, Composite Index, Function-Based Index, Bitmap Index, Cardinality, ORDER BY, EXPLAIN PLAN, Optimizer |
 | **Day 10** | Java JDBC 및 Oracle 데이터베이스 연동 | JDBC Driver, Connection, PreparedStatement, ResultSet, CRUD, SQL Injection, Transaction, Batch, DAO·VO·DBUtil, Spring JDBC |
 | **Day 11** | Oracle PL/SQL 기초 및 데이터베이스 프로그래밍 | PL/SQL Block, 변수·%TYPE·%ROWTYPE, 조건문·반복문, Exception, Function, Procedure, IN·OUT·IN OUT, Trigger, :OLD·:NEW, CallableStatement |
+| **Day 12** | 데이터베이스 설계 및 ER 모델링 | DB 생명주기, 개념적·논리적·물리적 설계, Entity·Attribute·Relationship, Cardinality, Participation, Strong·Weak Entity, ERD, Mapping, PK·FK, 정규화 |
 
 
 ---
@@ -6898,6 +6899,666 @@ Oracle PROCEDURE
 
 </details>
 
+
+---
+
+## Day12. 데이터베이스 설계 및 ER 모델링
+
+<details>
+<summary>📖 핵심 내용 보기</summary>
+
+### 🎯 학습 목표
+
+데이터베이스 설계의 전체 과정을 이해하고, 요구사항을 ER 다이어그램으로 표현한다. 또한 개체와 관계를 실제 테이블로 변환하는 사상(Mapping) 규칙을 익혀 PK·FK를 활용한 관계형 데이터베이스 구조를 설계한다.
+
+### 1. 데이터베이스 설계와 생명주기
+
+데이터베이스 설계(Database Design)는 사용자의 요구사항을 분석하여 데이터를 효율적으로 저장하고 관리할 수 있는 구조를 만드는 과정이다.
+
+**데이터베이스 생명주기(Database Life Cycle)**
+
+| 단계 | 주요 작업 |
+|---|---|
+| 요구사항 수집 및 분석 | 필요한 데이터와 업무 규칙 파악 |
+| 설계 | 개념적·논리적·물리적 구조 정의 |
+| 구현 | 테이블·제약조건·인덱스 등 생성 |
+| 운영 | 데이터베이스를 이용한 서비스 제공 |
+| 감시 및 개선 | 성능·구조·문제점 분석 및 개선 |
+
+**전체 처리 흐름**
+
+```text
+요구사항 분석
+     │
+     ▼
+개념적 설계 (ERD)
+     │
+     ▼
+논리적 설계 (Table, PK, FK)
+     │
+     ▼
+물리적 설계 (Oracle 자료형, Index)
+     │
+     ▼
+데이터베이스 구현
+     │
+     ▼
+운영 및 개선
+```
+
+**핵심**
+
+- 요구사항 분석은 어떤 데이터가 필요한지 정의하는 단계이다.
+- 설계는 데이터를 어떤 구조로 저장할지 결정한다.
+- 구현은 설계된 구조를 실제 DBMS에 생성하는 단계이다.
+- 운영 중에도 요구사항이나 성능에 따라 설계를 개선할 수 있다.
+
+### 2. 데이터 모델링의 3단계
+
+데이터 모델링(Data Modeling)은 현실 세계의 업무와 데이터를 분석하여 데이터베이스 구조로 표현하는 과정이다.
+
+**3단계 모델링 비교**
+
+| 구분 | 개념적 모델링 | 논리적 모델링 | 물리적 모델링 |
+|---|---|---|---|
+| 목적 | 업무 구조 파악 | 관계형 테이블 구조 설계 | 실제 DBMS 구현 설계 |
+| 중심 요소 | Entity, Relationship | Table, Column, PK, FK | Data Type, Index, Constraint |
+| DBMS 의존성 | 없음 | 일반적으로 없음 | 있음 |
+| 결과물 | 개념적 ERD | 논리적 ERD·관계 스키마 | 물리적 모델·SQL |
+
+**① 개념적 모델링(Conceptual Modeling)**
+
+요구사항에서 중요한 개체와 관계를 추출하는 단계이다.
+
+```text
+회원 ─── 주문 ─── 상품
+```
+
+- 회원, 주문, 상품 등의 개체를 정의한다.
+- 개체가 가지는 속성을 파악한다.
+- 개체 사이의 관계를 정의한다.
+
+**② 논리적 모델링(Logical Modeling)**
+
+개념적 모델을 관계형 데이터 모델에 맞게 변환하는 단계이다.
+
+```text
+MEMBER
+ ├── MEMBER_ID (PK)
+ └── NAME
+
+ORDERS
+ ├── ORDER_ID (PK)
+ ├── MEMBER_ID (FK)
+ └── ORDER_DATE
+```
+
+- 테이블과 컬럼을 정의한다.
+- PK와 FK를 지정한다.
+- 관계를 테이블 구조로 변환한다.
+- 중복과 이상 현상을 줄이기 위해 정규화를 검토한다.
+
+**③ 물리적 모델링(Physical Modeling)**
+
+실제 Oracle 환경에서 사용할 데이터 타입, 제약조건, 인덱스 등을 정의한다.
+
+```sql
+CREATE TABLE MEMBER (
+    MEMBER_ID NUMBER(10) PRIMARY KEY,
+    NAME VARCHAR2(50) NOT NULL
+);
+```
+
+**핵심**
+
+- 개념적 설계: 무엇을 저장할 것인가?
+- 논리적 설계: 어떤 테이블과 관계로 구성할 것인가?
+- 물리적 설계: Oracle에서 어떻게 구현하고 관리할 것인가?
+
+### 3. ER 모델의 핵심 구성 요소
+
+ER 모델(Entity-Relationship Model)은 현실 세계의 데이터를 개체와 관계를 중심으로 표현하는 데이터 모델이다.
+
+**ER 모델의 3가지 요소**
+
+| 요소 | 의미 | 예시 |
+|---|---|---|
+| Entity(개체) | 관리해야 하는 대상 | 회원, 상품, 주문 |
+| Attribute(속성) | 개체가 가진 정보 | 회원번호, 이름 |
+| Relationship(관계) | 개체 사이의 연관성 | 회원이 상품을 주문 |
+
+**ER 다이어그램 기본 표기**
+
+| 요소 | Chen 표기법 |
+|---|---|
+| Entity | 직사각형 |
+| Attribute | 타원 |
+| Relationship | 마름모 |
+| Key Attribute | 밑줄 표시 |
+| Weak Entity | 이중 직사각형 |
+| Identifying Relationship | 이중 마름모 |
+
+**예시**
+
+```text
+[회원] ── <주문한다> ── [상품]
+  │                       │
+  ├── 회원번호(PK)         ├── 상품번호(PK)
+  └── 이름                 └── 상품명
+```
+
+**Entity Type과 Entity Instance**
+
+| 구분 | 의미 |
+|---|---|
+| Entity Type | 같은 속성을 가진 개체의 정의 |
+| Entity Instance | 해당 개체 타입의 실제 데이터 한 건 |
+| Entity Set | 같은 개체 타입의 인스턴스 집합 |
+
+**속성의 주요 유형**
+
+| 유형 | 특징 | 예시 |
+|---|---|---|
+| 단순 속성 | 더 이상 분해하지 않는 속성 | 나이 |
+| 복합 속성 | 여러 하위 속성으로 분해 가능 | 주소 → 시·구·상세주소 |
+| 단일값 속성 | 하나의 값만 가짐 | 생년월일 |
+| 다중값 속성 | 여러 값을 가질 수 있음 | 자격증 목록 |
+| 유도 속성 | 다른 값으로 계산 가능 | 생년월일 → 나이 |
+| 키 속성 | 개체를 식별하는 속성 | 회원번호 |
+
+**핵심**
+
+- Entity는 테이블의 후보가 된다.
+- Attribute는 컬럼의 후보가 된다.
+- Relationship는 FK 또는 별도 관계 테이블로 표현될 수 있다.
+- 개체와 관계의 구분은 실제 업무 요구사항을 기준으로 판단한다.
+
+### 4. 관계의 종류와 대응수(Cardinality)
+
+대응수(Cardinality)는 개체 사이에 연결될 수 있는 인스턴스의 수를 나타낸다.
+
+**주요 관계**
+
+| 관계 | 의미 | 예시 |
+|---|---|---|
+| 1:1 | 한 개체가 다른 개체 하나와 관계 | 회원과 회원상세정보 |
+| 1:N | 한 개체가 여러 개체와 관계 | 회원과 주문 |
+| N:M | 양쪽 개체가 서로 여러 개체와 관계 | 학생과 과목 |
+
+**1:1 관계**
+
+```text
+MEMBER (1) ───── (1) MEMBER_DETAIL
+```
+
+회원 한 명에 상세정보가 최대 하나 연결되는 구조이다.
+
+**1:N 관계**
+
+```text
+MEMBER (1) ───── (N) ORDERS
+```
+
+회원 한 명은 여러 주문을 할 수 있지만, 각 주문은 한 명의 회원에게 속하는 구조이다.
+
+**N:M 관계**
+
+```text
+STUDENT (N) ───── (M) COURSE
+```
+
+한 학생이 여러 과목을 수강하고, 한 과목에도 여러 학생이 참여할 수 있다.
+
+**참여 제약조건(Participation)**
+
+| 구분 | 의미 |
+|---|---|
+| 전체 참여(Total) | 해당 개체가 반드시 관계에 참여 |
+| 부분 참여(Partial) | 관계에 참여하지 않아도 됨 |
+
+**최소·최대 참여 수**
+
+| 표기 | 의미 |
+|---|---|
+| (0, 1) | 참여하지 않거나 최대 1개 |
+| (1, 1) | 반드시 정확히 1개 |
+| (0, N) | 0개 이상의 여러 개 |
+| (1, N) | 최소 1개 이상의 여러 개 |
+
+**핵심**
+
+- 1:N 관계는 가장 일반적인 데이터베이스 관계이다.
+- N:M 관계는 관계형 테이블로 변환할 때 중간 테이블이 필요하다.
+- 대응수와 참여 제약조건은 서로 다른 개념이다.
+- 관계 설계 시 최대 개수뿐 아니라 반드시 참여해야 하는지도 확인해야 한다.
+
+### 5. 강한 개체·약한 개체와 특수 관계
+
+**강한 개체(Strong Entity)**
+
+다른 개체의 도움 없이 독립적으로 식별할 수 있는 개체이다.
+
+**약한 개체(Weak Entity)**
+
+소유 개체의 식별자와 자신의 부분키를 결합해야 식별할 수 있는 개체이다.
+
+**예시 — 직원과 부양가족**
+
+```text
+EMPLOYEE
+ ├── EMP_ID (PK)
+ └── NAME
+       │
+       │ 1:N
+       ▼
+DEPENDENT
+ ├── EMP_ID (PK, FK)
+ ├── DEPENDENT_NAME (PK)
+ └── RELATIONSHIP
+```
+
+**핵심**
+
+- EMPLOYEE는 독립적인 PK를 가진 강한 개체이다.
+- DEPENDENT는 직원번호와 부양가족 이름의 조합으로 식별하는 약한 개체로 설계할 수 있다.
+- 약한 개체의 부분키만으로는 전체 데이터를 고유하게 식별할 수 없다.
+
+**순환적 관계(Recursive Relationship)**
+
+하나의 개체 타입이 자기 자신과 관계를 맺는 구조이다.
+
+```text
+EMPLOYEE
+   │
+   └── 상사 / 부하직원 관계
+```
+
+예를 들어 한 직원이 다른 직원의 관리자 역할을 할 수 있다.
+
+**ISA 관계(Is-A Relationship)**
+
+상위 개체와 하위 개체 사이의 일반화·특수화 관계이다.
+
+```text
+            STUDENT
+               │
+              ISA
+       ┌───────┼───────┐
+       ▼       ▼       ▼
+     휴학생   재학생   졸업생
+```
+
+- 상위 개체의 공통 속성을 하위 개체가 이어받는다.
+- 하위 개체는 추가적인 고유 속성을 가질 수 있다.
+- 객체지향 언어의 상속과 유사하지만, 관계형 DB로 구현하는 방식은 별도로 설계한다.
+
+### 6. ERD 표기법 — Chen과 IE
+
+ERD는 여러 표기법을 사용할 수 있으며, 강의자료에서는 Chen 표기법과 IE 표기법을 비교한다.
+
+**표기법 비교**
+
+| 구분 | Chen 표기법 | IE 표기법 |
+|---|---|---|
+| 주요 목적 | 개념적 관계 설명 | 테이블 중심의 관계 표현 |
+| 개체 | 직사각형 | 컬럼 목록을 가진 사각형 |
+| 속성 | 개체와 연결된 타원 | 사각형 내부의 컬럼 |
+| 관계 | 마름모 | 연결선 |
+| 관계 수 | 1, N 등 기호 | Crow's Foot(까마귀발) |
+| 활용 | 학습·개념 모델링 | 논리·물리 ERD 작성 |
+
+**IE 표기법의 주요 기호**
+
+| 기호 | 의미 |
+|---|---|
+| `O` | 선택 참여, 최소 0 |
+| `I` | 필수 참여, 최소 1 |
+| 까마귀발 | 여러 개 |
+| 실선 | 식별 관계 |
+| 점선 | 비식별 관계 |
+
+**식별 관계(Identifying Relationship)**
+
+부모 테이블의 PK가 자식 테이블의 PK 구성 요소에도 포함되는 관계이다.
+
+**비식별 관계(Non-Identifying Relationship)**
+
+부모 테이블의 PK를 자식 테이블이 FK로 참조하지만, 그 FK가 자식 PK의 일부는 아닌 관계이다.
+
+**비교**
+
+```text
+[식별 관계]
+
+EMPLOYEE
+  EMP_ID (PK)
+      │
+      ▼
+DEPENDENT
+  EMP_ID (PK, FK)
+  NAME   (PK)
+
+
+[비식별 관계]
+
+DEPARTMENT
+  DEPT_ID (PK)
+      │
+      ▼
+EMPLOYEE
+  EMP_ID  (PK)
+  DEPT_ID (FK)
+```
+
+**주의사항**
+
+- 실선·점선의 의미는 사용하는 ERD 도구와 표기법을 확인해야 한다.
+- 식별 관계 여부와 필수 참여 여부는 서로 다른 개념이다.
+- FK가 NOT NULL인지 여부는 업무 규칙에 따라 별도로 결정한다.
+
+### 7. ER 모델을 관계형 테이블로 변환하는 사상(Mapping)
+
+사상(Mapping)은 ER 다이어그램의 개체·속성·관계를 실제 관계형 테이블 구조로 변환하는 과정이다.
+
+**주요 사상 규칙**
+
+| 단계 | ER 모델 요소 | 관계형 테이블 변환 |
+|---|---|---|
+| 1 | 강한 개체 | 독립적인 테이블 생성 |
+| 2 | 약한 개체 | 소유 개체의 키와 부분키로 복합 PK 구성 |
+| 3 | 1:1 관계 | 한쪽 테이블에 FK 추가하거나 통합 검토 |
+| 4 | 1:N 관계 | N쪽 테이블에 1쪽의 PK를 FK로 저장 |
+| 5 | N:M 관계 | 양쪽 PK를 참조하는 중간 테이블 생성 |
+| 6 | 3항 이상의 관계 | 참여 개체들의 키를 참조하는 관계 테이블 생성 |
+| 7 | 다중값 속성 | 별도의 속성 테이블로 분리 |
+
+**1:N 관계의 사상**
+
+```text
+[ER 모델]
+
+회원 (1) ───── (N) 주문
+
+        ▼ Mapping
+
+[테이블 구조]
+
+MEMBER
+ └── MEMBER_ID (PK)
+
+ORDERS
+ ├── ORDER_ID (PK)
+ └── MEMBER_ID (FK)
+```
+
+**N:M 관계의 사상**
+
+```text
+[ER 모델]
+
+학생 (N) ───── (M) 과목
+
+        ▼ Mapping
+
+[테이블 구조]
+
+STUDENT             COURSE
+ STUDENT_ID (PK)     COURSE_ID (PK)
+       │                  │
+       └────────┬─────────┘
+                ▼
+            ENROLLMENT
+             STUDENT_ID (FK)
+             COURSE_ID  (FK)
+```
+
+**다중값 속성의 사상**
+
+직원이 여러 자격증을 보유할 수 있다면 별도 테이블로 관리할 수 있다.
+
+```text
+EMPLOYEE
+ ├── EMP_ID (PK)
+ └── NAME
+
+EMPLOYEE_CERTIFICATE
+ ├── EMP_ID (PK, FK)
+ └── CERTIFICATE_NAME (PK)
+```
+
+**핵심**
+
+- 1:N은 N쪽에 FK를 배치한다.
+- N:M은 별도의 관계 테이블을 생성한다.
+- 약한 개체는 소유 개체의 키를 식별에 활용한다.
+- 다중값 속성은 별도 테이블로 분리하여 관리하는 방식이 일반적이다.
+
+**주의사항**
+
+- 1:1 관계의 FK 위치는 참여 제약조건과 NULL 허용 여부 등을 고려한다.
+- 1:1 관계를 FK로 구현할 때는 필요한 경우 UNIQUE 제약조건도 지정해야 한다.
+- 3항 이상의 관계는 참여 개체의 모든 키를 참조하되 PK 구성은 업무 규칙에 따라 결정한다.
+- 강의자료의 고정 개수 속성 컬럼 방식은 가능한 대안이지만, 개수가 변경될 수 있다면 별도 테이블이 확장에 유리하다.
+
+### 8. 마당대학교 ER 모델링 실습
+
+강의자료에서는 학생·학과·과목·수강 정보를 ERD로 설계하고 관계형 테이블로 변환한다.
+
+**주요 엔티티**
+
+| 엔티티 | 주요 속성 | 역할 |
+|---|---|---|
+| DEPARTMENT | 학과코드, 학과명, 위치 | 학과 정보 |
+| STUDENT | 학번, 이름, 전공, 학과코드 | 학생 정보 |
+| COURSE | 과목코드, 과목명, 학점, 학과코드 | 과목 정보 |
+| ENROLLMENT | 수강번호, 학번, 과목코드, 성적 | 수강 관계 정보 |
+
+**ERD — Mermaid 예제**
+
+```mermaid
+erDiagram
+    DEPARTMENT ||--o{ STUDENT : belongs_to
+    DEPARTMENT ||--o{ COURSE : offers
+    STUDENT ||--o{ ENROLLMENT : enrolls
+    COURSE ||--o{ ENROLLMENT : included_in
+
+    DEPARTMENT {
+        NUMBER DEPT_CODE PK
+        VARCHAR2 DEPT_NAME
+    }
+
+    STUDENT {
+        NUMBER STUDENT_ID PK
+        VARCHAR2 NAME
+        NUMBER DEPT_CODE FK
+    }
+
+    COURSE {
+        NUMBER COURSE_CODE PK
+        VARCHAR2 COURSE_NAME
+        NUMBER DEPT_CODE FK
+    }
+
+    ENROLLMENT {
+        NUMBER ENROLLMENT_ID PK
+        NUMBER STUDENT_ID FK
+        NUMBER COURSE_CODE FK
+        VARCHAR2 GRADE
+    }
+```
+
+**Oracle 테이블 생성 예제**
+
+```sql
+-- 학과
+CREATE TABLE DEPARTMENT (
+    DEPT_CODE NUMBER(10) PRIMARY KEY,
+    DEPT_NAME VARCHAR2(50) NOT NULL,
+    LOCATION VARCHAR2(100)
+);
+
+-- 학생
+CREATE TABLE STUDENT (
+    STUDENT_ID NUMBER(10) PRIMARY KEY,
+    NAME VARCHAR2(50) NOT NULL,
+    MAJOR VARCHAR2(50),
+    DEPT_CODE NUMBER(10) NOT NULL,
+    FOREIGN KEY (DEPT_CODE)
+        REFERENCES DEPARTMENT(DEPT_CODE)
+);
+
+-- 과목
+CREATE TABLE COURSE (
+    COURSE_CODE NUMBER(10) PRIMARY KEY,
+    COURSE_NAME VARCHAR2(100) NOT NULL,
+    CREDITS NUMBER(2),
+    DEPT_CODE NUMBER(10) NOT NULL,
+    FOREIGN KEY (DEPT_CODE)
+        REFERENCES DEPARTMENT(DEPT_CODE)
+);
+
+-- 수강
+CREATE TABLE ENROLLMENT (
+    ENROLLMENT_ID NUMBER(10) PRIMARY KEY,
+    STUDENT_ID NUMBER(10) NOT NULL,
+    COURSE_CODE NUMBER(10) NOT NULL,
+    GRADE VARCHAR2(2),
+    FOREIGN KEY (STUDENT_ID)
+        REFERENCES STUDENT(STUDENT_ID),
+    FOREIGN KEY (COURSE_CODE)
+        REFERENCES COURSE(COURSE_CODE),
+    UNIQUE (STUDENT_ID, COURSE_CODE)
+);
+```
+
+※ 강의자료의 대학 모델을 학습용으로 단순화한 SQL이다. 같은 과목을 학기마다 다시 수강해야 하는 시스템이라면 학기 정보 등을 포함하도록 키 구조를 변경해야 한다.
+
+**관계 분석**
+
+| 관계 | 대응수 | 구현 방식 |
+|---|---|---|
+| 학과 → 학생 | 1:N | STUDENT.DEPT_CODE FK |
+| 학과 → 과목 | 1:N | COURSE.DEPT_CODE FK |
+| 학생 ↔ 과목 | N:M | ENROLLMENT 테이블 |
+| 학생 → 수강 | 1:N | ENROLLMENT.STUDENT_ID FK |
+| 과목 → 수강 | 1:N | ENROLLMENT.COURSE_CODE FK |
+
+**핵심**
+
+- 관계형 테이블에서는 FK를 이용하여 테이블 사이의 관계를 표현한다.
+- 학생과 과목의 N:M 관계는 ENROLLMENT로 해소한다.
+- 개별 수강 성적은 학생과 과목 사이의 수강 관계에 속하는 정보이다.
+- ERD를 먼저 설계하면 SQL 작성 전에 구조적인 문제를 검토할 수 있다.
+
+### 9. 실무 데이터 모델링 패턴과 정규화
+
+강의자료 후반부에서는 맛집 예약, 레시피, 쇼핑몰 시스템을 이용해 관계형 설계 패턴을 설명한다.
+
+**① 맛집 예약 시스템**
+
+```text
+MEMBER (1) ── (N) RESERVATION (N) ── (1) FOOD
+```
+
+| 테이블 | 주요 역할 |
+|---|---|
+| MEMBER | 회원 정보 |
+| FOOD | 맛집 정보 |
+| RESERVATION | 예약 날짜·인원·회원·맛집 연결 |
+
+한 회원은 여러 예약을 할 수 있고, 한 맛집에도 여러 예약이 발생할 수 있다.
+
+**② 레시피 및 재료 관리**
+
+```text
+RECIPE (1) ── (N) RECIPE_INGREDIENT
+                          │
+                          N
+                          │
+                          1
+                     INGREDIENT
+```
+
+| 테이블 | 주요 역할 |
+|---|---|
+| RECIPE | 레시피 정보 |
+| INGREDIENT | 재료 정보 |
+| RECIPE_INGREDIENT | 레시피별 사용 재료·수량 |
+
+레시피와 재료의 N:M 관계를 중간 테이블로 해소한다.
+
+**③ 쇼핑몰 시스템**
+
+```text
+MEMBER
+   │
+   ├── CART ── CART_DETAIL ── PRODUCT
+   │
+   └── ORDERS ── ORDER_DETAIL ── PRODUCT
+          │
+          └── PAYMENT
+```
+
+| 테이블 | 주요 역할 |
+|---|---|
+| MEMBER | 회원 정보 |
+| PRODUCT | 상품 정보 |
+| CART / CART_DETAIL | 장바구니 및 상품 목록 |
+| ORDERS / ORDER_DETAIL | 주문 및 주문 상품 |
+| PAYMENT | 결제 정보 |
+
+**실무 공통 패턴**
+
+- 서로 다른 업무 데이터는 별도의 엔티티로 구분한다.
+- 1:N 관계는 FK로 연결한다.
+- N:M 관계는 중간 테이블을 도입한다.
+- 중간 테이블은 관계 자체의 추가 속성을 가질 수 있다.
+- PK·FK를 이용하여 식별과 참조 무결성을 관리한다.
+
+**정규화(Normalization)**
+
+정규화는 데이터 중복과 삽입·수정·삭제 이상 현상을 줄이기 위해 관계형 테이블 구조를 개선하는 과정이다.
+
+| 정규형 | 핵심 개념 |
+|---|---|
+| 제1정규형(1NF) | 각 컬럼의 값이 원자적이어야 함 |
+| 제2정규형(2NF) | 1NF를 만족하고 부분 함수 종속 제거 |
+| 제3정규형(3NF) | 2NF를 만족하고 이행 함수 종속 제거 |
+
+**설계 시 주의사항**
+
+- 중복된 속성을 여러 테이블에 불필요하게 저장하지 않는다.
+- 식별자와 참조 관계를 명확하게 지정한다.
+- NULL 허용 여부는 실제 업무 규칙에 맞게 결정한다.
+- 정규화는 구조적 문제를 줄이지만 모든 성능 문제를 자동으로 해결하지는 않는다.
+- 실제 성능을 고려한 인덱스와 물리적 설계는 별도로 검토해야 한다.
+
+### ✅ Day12 핵심 정리
+
+- 데이터베이스 설계는 요구사항을 실제 데이터 저장 구조로 변환하는 과정이다.
+- 데이터베이스 생명주기는 요구사항 분석, 설계, 구현, 운영, 감시 및 개선으로 구성된다.
+- 데이터 모델링은 개념적·논리적·물리적 모델링으로 구분한다.
+- 개념적 모델링은 Entity와 Relationship을 파악하여 ERD를 작성한다.
+- 논리적 모델링은 테이블, 컬럼, PK, FK 및 관계를 설계한다.
+- 물리적 모델링은 Oracle 자료형, 제약조건, 인덱스 등을 결정한다.
+- ER 모델의 핵심 구성 요소는 Entity, Attribute, Relationship이다.
+- Cardinality는 개체 사이의 연결 개수를 나타낸다.
+- Participation은 관계에 반드시 참여해야 하는지 나타낸다.
+- 관계의 주요 종류는 1:1, 1:N, N:M이다.
+- 강한 개체는 독립적으로 식별 가능하며 약한 개체는 소유 개체의 키에 의존한다.
+- 순환적 관계는 동일한 개체 타입 사이의 관계이다.
+- ISA는 상위·하위 개체 타입의 관계를 표현한다.
+- Chen 표기법은 개념 표현에, IE 표기법은 테이블 중심 관계 표현에 활용된다.
+- 식별 관계는 부모 키가 자식의 PK 일부가 되는 관계이다.
+- Mapping은 ER 모델을 관계형 테이블 구조로 변환하는 과정이다.
+- 1:N 관계는 일반적으로 N쪽 테이블에 FK를 배치한다.
+- N:M 관계는 양쪽 테이블을 연결하는 중간 테이블을 생성한다.
+- 다중값 속성은 별도 테이블로 분리하여 관리할 수 있다.
+- PK는 행을 고유하게 식별하고 FK는 테이블 사이의 참조 관계를 정의한다.
+- 정규화는 데이터 중복과 이상 현상을 줄이는 과정이다.
+- 데이터베이스 구조는 SQL 작성 이전에 업무 요구사항을 기준으로 설계해야 한다.
+
+</details>
 
 
 
