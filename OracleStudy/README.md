@@ -21,6 +21,7 @@ Oracle Database와 관계형 데이터베이스의 기초를 학습하고, 데�
 | **Day 11** | Oracle PL/SQL 기초 및 데이터베이스 프로그래밍 | PL/SQL Block, 변수·%TYPE·%ROWTYPE, 조건문·반복문, Exception, Function, Procedure, IN·OUT·IN OUT, Trigger, :OLD·:NEW, CallableStatement |
 | **Day 12** | 데이터베이스 설계 및 ER 모델링 | DB 생명주기, 개념적·논리적·물리적 설계, Entity·Attribute·Relationship, Cardinality, Participation, Strong·Weak Entity, ERD, Mapping, PK·FK, 정규화 |
 | **Day 13** | 데이터베이스 정규화 및 설계 실습 | 이상 현상, 함수 종속성, 1NF·2NF·3NF·BCNF·4NF·5NF, 무손실 분해, 역정규화, ERD, 요구사항 분석, N:M 관계 |
+| **Day 14** | 데이터베이스 설계 종합 및 Oracle 트랜잭션 | 요구사항 분석, ERD·PK·FK, 1NF·2NF·3NF, 물리적 설계, Transaction, ACID, COMMIT·ROLLBACK·SAVEPOINT, DDL 암묵적 COMMIT, DELETE·TRUNCATE, @Transactional |
 
 
 ---
@@ -8311,6 +8312,856 @@ CREATE TABLE FAVORITE (
 
 </details>
 
+
+---
+
+## Day14. 데이터베이스 설계 종합 및 Oracle 트랜잭션
+
+<details>
+<summary>📖 핵심 내용 보기</summary>
+
+### 🎯 학습 목표
+
+데이터베이스 설계의 전체 과정과 정규화 원리를 복습하고, Oracle 트랜잭션의 ACID 특성과 COMMIT·ROLLBACK·SAVEPOINT의 동작을 이해한다. 또한 여러 SQL 작업을 하나의 트랜잭션으로 처리하고 Spring Boot와 연동하는 방법을 학습한다.
+
+### 1. 데이터베이스 설계의 전체 과정
+
+데이터베이스 설계는 사용자 요구사항을 분석하여 실제 DBMS에 적합한 데이터 구조를 만드는 과정이다.
+
+**데이터베이스 설계 5단계**
+
+| 단계 | 주요 작업 | 결과물 |
+|---|---|---|
+| 1. 요구사항 분석 | 사용자·기능·데이터 요구 파악 | 요구사항 명세서 |
+| 2. 벤치마킹 | 유사 서비스 분석 및 설계 방향 결정 | 벤치마킹 분석서 |
+| 3. 개념적 설계 | 개체·속성·관계 정의 | ERD |
+| 4. 논리적 설계 | 테이블·키 설계 및 정규화 | 관계형 스키마 |
+| 5. 물리적 설계 | DBMS에 맞는 자료형·제약조건·인덱스 설계 | DDL SQL |
+
+**설계 흐름**
+
+```text
+요구사항 분석
+      │
+      ▼
+   벤치마킹
+      │
+      ▼
+ 개념적 설계 (ERD)
+      │
+      ▼
+ 논리적 설계 (Table, PK, FK, 정규화)
+      │
+      ▼
+ 물리적 설계 (Oracle SQL, Index)
+      │
+      ▼
+ 데이터베이스 구현
+```
+
+**요구사항의 종류**
+
+| 구분 | 의미 | 예시 |
+|---|---|---|
+| 기능 요구사항(FR) | 시스템이 제공할 기능 | 회원가입, 상품 조회, 주문 |
+| 비기능 요구사항(NFR) | 시스템의 품질 기준 | 성능, 보안, 가용성 |
+
+**쇼핑몰 설계 예시**
+
+| 요구사항 | 화면 | 데이터베이스 |
+|---|---|---|
+| 회원가입 | 회원가입 화면 | MEMBER |
+| 상품 조회 | 상품 목록·상세 | PRODUCT |
+| 주문 등록 | 주문 화면 | ORDERS |
+| 주문 상품 관리 | 주문 상세 | ORDER_DETAIL |
+
+**핵심**
+
+- 요구사항은 화면 설계와 데이터베이스 설계의 공통 기준이다.
+- 개념적 설계는 데이터 사이의 관계를 표현한다.
+- 논리적 설계는 ERD를 테이블 구조로 변환한다.
+- 물리적 설계는 실제 Oracle 환경에 맞게 구현 방법을 결정한다.
+
+### 2. ERD·키·제약조건 핵심 복습
+
+ER 모델(Entity-Relationship Model)은 현실의 데이터를 개체와 관계로 표현하는 모델이다.
+
+**ER 모델의 구성 요소**
+
+| 요소 | 의미 |
+|---|---|
+| Entity | 관리할 데이터 대상 |
+| Attribute | 개체의 속성 |
+| Relationship | 개체 간 관계 |
+| Identifier | 데이터를 식별하는 속성 |
+
+**관계의 종류**
+
+| 관계 | 예시 | 구현 방식 |
+|---|---|---|
+| 1:1 | 회원 ↔ 상세정보 | FK 및 UNIQUE 등 |
+| 1:N | 회원 → 주문 | N쪽에 FK |
+| N:M | 주문 ↔ 상품 | 중간 테이블 생성 |
+
+**쇼핑몰 관계 구조**
+
+```text
+MEMBER (1)
+    │
+    │ 1:N
+    ▼
+ORDERS (1)
+    │
+    │ 1:N
+    ▼
+ORDER_DETAIL (N)
+    │
+    │ N:1
+    ▼
+PRODUCT (1)
+```
+
+주문과 상품의 N:M 관계를 ORDER_DETAIL이라는 중간 테이블로 표현한 구조이다.
+
+**키(Key)의 종류**
+
+| 키 | 역할 |
+|---|---|
+| Super Key | 행을 유일하게 식별할 수 있는 속성 집합 |
+| Candidate Key | 최소성을 만족하는 슈퍼키 |
+| Primary Key(PK) | 대표 식별자로 선택한 후보키 |
+| Alternate Key | PK로 선택되지 않은 후보키 |
+| Foreign Key(FK) | 다른 테이블의 키를 참조하는 제약조건 |
+| Composite Key | 여러 컬럼의 조합으로 구성된 키 |
+
+**주요 제약조건**
+
+| 제약조건 | 역할 |
+|---|---|
+| PRIMARY KEY | 고유 식별 및 NULL 금지 |
+| FOREIGN KEY | 참조 무결성 유지 |
+| UNIQUE | 중복 값 제한 |
+| NOT NULL | NULL 입력 금지 |
+| CHECK | 값의 조건 검사 |
+| DEFAULT | 값 생략 시 기본값 적용 |
+
+**핵심**
+
+- PK는 테이블의 각 행을 식별한다.
+- FK는 테이블 사이의 관계를 연결한다.
+- N:M 관계는 중간 테이블로 해소한다.
+- 제약조건은 잘못된 데이터가 저장되지 않도록 제한한다.
+
+### 3. 정규화 1NF·2NF·3NF 종합 복습
+
+정규화(Normalization)는 데이터 중복을 줄이고 삽입·수정·삭제 이상 현상을 방지하기 위해 테이블 구조를 분해하는 과정이다.
+
+**3대 이상 현상**
+
+| 구분 | 문제 |
+|---|---|
+| 삽입 이상 | 필요한 데이터를 독립적으로 추가하기 어려움 |
+| 수정 이상 | 중복 데이터의 일부만 수정되어 불일치 발생 |
+| 삭제 이상 | 하나의 데이터를 삭제하면서 다른 정보까지 손실 |
+
+**정규화 단계**
+
+| 정규형 | 핵심 조건 |
+|---|---|
+| 1NF | 원자값 확보 및 반복 그룹 제거 |
+| 2NF | 1NF + 부분 함수 종속 제거 |
+| 3NF | 2NF + 불필요한 이행적 함수 종속 제거 |
+| BCNF | 모든 비자명 함수 종속의 결정자가 슈퍼키 |
+
+**① 제1정규형(1NF)**
+
+한 컬럼에 여러 개의 독립적인 값을 저장하지 않는다.
+
+```text
+[정규화 전]
+
+주문번호 | 상품목록
+1001    | 노트북, 마우스
+
+          ▼ 1NF
+
+[정규화 후]
+
+주문번호 | 상품명
+1001    | 노트북
+1001    | 마우스
+```
+
+**② 제2정규형(2NF)**
+
+복합 후보키의 일부에만 종속되는 비주요 속성을 분리한다.
+
+```text
+[정규화 전]
+
+ORDER_DETAIL
+ ├── ORDER_ID   (PK)
+ ├── PRODUCT_ID (PK)
+ ├── PRODUCT_NAME
+ └── QUANTITY
+```
+
+**함수 종속성**
+
+```text
+(ORDER_ID, PRODUCT_ID) → QUANTITY
+
+PRODUCT_ID → PRODUCT_NAME
+```
+
+PRODUCT_NAME은 복합키 전체가 아니라 PRODUCT_ID에만 종속된다.
+
+```text
+[2NF 적용]
+
+PRODUCT
+ ├── PRODUCT_ID (PK)
+ └── PRODUCT_NAME
+
+ORDER_DETAIL
+ ├── ORDER_ID   (PK, FK)
+ ├── PRODUCT_ID (PK, FK)
+ └── QUANTITY
+```
+
+**③ 제3정규형(3NF)**
+
+비키 속성 사이의 불필요한 이행적 종속 관계를 분리한다.
+
+```text
+[정규화 전]
+
+MEMBER
+ ├── MEMBER_ID (PK)
+ ├── NAME
+ ├── DEPT_ID
+ └── DEPT_NAME
+```
+
+**함수 종속성**
+
+```text
+MEMBER_ID → DEPT_ID
+DEPT_ID → DEPT_NAME
+```
+
+DEPT_NAME은 MEMBER_ID에 직접 의존하는 정보가 아니라 DEPT_ID에 의해 결정된다.
+
+```text
+[3NF 적용]
+
+MEMBER
+ ├── MEMBER_ID (PK)
+ ├── NAME
+ └── DEPT_ID (FK)
+
+DEPARTMENT
+ ├── DEPT_ID (PK)
+ └── DEPT_NAME
+```
+
+**핵심**
+
+- 1NF: 한 컬럼의 값이 원자적인가?
+- 2NF: 복합 후보키의 일부에만 종속되는 비주요 속성이 있는가?
+- 3NF: 비키 속성 사이에 불필요한 종속 관계가 있는가?
+
+**주의사항**
+
+- 정규화는 단순히 테이블을 많이 나누는 작업이 아니다.
+- 분리한 테이블은 PK·FK 관계를 통해 연결한다.
+- 무손실 조인과 데이터의 일관성을 고려해야 한다.
+- 정규화된 구조에서도 조회 성능을 위한 인덱스 설계는 필요하다.
+
+### 4. 논리적 설계에서 물리적 설계로 변환
+
+논리적 설계 결과를 실제 Oracle의 테이블과 제약조건으로 구현한다.
+
+**쇼핑몰 테이블 구성**
+
+| 테이블 | 역할 |
+|---|---|
+| SHOP_MEMBER | 회원 정보 |
+| SHOP_PRODUCT | 상품 및 재고 정보 |
+| SHOP_ORDERS | 주문 기본 정보 |
+| SHOP_ORDER_DETAIL | 주문별 상품과 수량 |
+
+**Oracle SQL 예제**
+
+```sql
+-- 회원
+CREATE TABLE SHOP_MEMBER (
+    MEMBER_ID NUMBER PRIMARY KEY,
+    NAME VARCHAR2(50) NOT NULL,
+    EMAIL VARCHAR2(100) UNIQUE
+);
+
+-- 상품
+CREATE TABLE SHOP_PRODUCT (
+    PRODUCT_ID NUMBER PRIMARY KEY,
+    PRODUCT_NAME VARCHAR2(100) NOT NULL,
+    PRICE NUMBER(10) NOT NULL,
+    STOCK NUMBER DEFAULT 0 NOT NULL,
+    CONSTRAINT CK_SHOP_STOCK CHECK (STOCK >= 0)
+);
+
+-- 주문
+CREATE TABLE SHOP_ORDERS (
+    ORDER_ID NUMBER PRIMARY KEY,
+    MEMBER_ID NUMBER NOT NULL,
+    ORDER_DATE DATE DEFAULT SYSDATE,
+    CONSTRAINT FK_SHOP_ORDER_MEMBER
+        FOREIGN KEY (MEMBER_ID)
+        REFERENCES SHOP_MEMBER(MEMBER_ID)
+);
+
+-- 주문 상세
+CREATE TABLE SHOP_ORDER_DETAIL (
+    ORDER_ID NUMBER NOT NULL,
+    PRODUCT_ID NUMBER NOT NULL,
+    QUANTITY NUMBER NOT NULL,
+    UNIT_PRICE NUMBER(10) NOT NULL,
+
+    CONSTRAINT PK_SHOP_ORDER_DETAIL
+        PRIMARY KEY (ORDER_ID, PRODUCT_ID),
+
+    CONSTRAINT FK_SHOP_DETAIL_ORDER
+        FOREIGN KEY (ORDER_ID)
+        REFERENCES SHOP_ORDERS(ORDER_ID),
+
+    CONSTRAINT FK_SHOP_DETAIL_PRODUCT
+        FOREIGN KEY (PRODUCT_ID)
+        REFERENCES SHOP_PRODUCT(PRODUCT_ID),
+
+    CONSTRAINT CK_SHOP_QUANTITY
+        CHECK (QUANTITY > 0)
+);
+```
+
+**물리적 설계의 주요 고려사항**
+
+- Oracle 데이터 타입 선택
+- PK·FK·UNIQUE·NOT NULL 지정
+- 데이터의 유효 범위를 CHECK로 제한
+- 조회 조건에 맞는 인덱스 설계
+- 데이터 변경과 트랜잭션 처리 방식 고려
+
+**핵심**
+
+논리적 설계는 데이터의 관계를 정의하고, 물리적 설계는 그 관계를 실제 DBMS의 SQL과 제약조건으로 구현한다.
+
+### 5. 트랜잭션(Transaction)과 ACID
+
+트랜잭션은 데이터베이스에서 여러 SQL 작업을 하나의 논리적인 작업 단위로 처리하는 개념이다.
+
+**트랜잭션이 필요한 이유**
+
+은행 계좌에서 10,000원을 이체한다고 가정한다.
+
+```text
+홍길동 계좌           김철수 계좌
+100,000원             50,000원
+    │                     ▲
+    │ 출금 10,000원        │ 입금 10,000원
+    ▼                     │
+90,000원              60,000원
+```
+
+두 작업이 모두 성공해야 정상적인 이체가 완료된다.
+
+한쪽 작업만 성공하면 데이터가 일치하지 않는 문제가 발생한다.
+
+**트랜잭션 처리 구조**
+
+```text
+트랜잭션 시작
+      │
+      ▼
+  출금 처리
+      │
+      ▼
+  입금 처리
+      │
+      ▼
+  모두 성공?
+   │      │
+  Yes     No
+   │      │
+   ▼      ▼
+ COMMIT  ROLLBACK
+```
+
+**ACID 4가지 특성**
+
+| 특성 | 의미 | 핵심 |
+|---|---|---|
+| Atomicity(원자성) | 모든 작업이 성공하거나 모두 취소 | All or Nothing |
+| Consistency(일관성) | 데이터 무결성 규칙 유지 | 유효한 상태 유지 |
+| Isolation(격리성) | 동시 트랜잭션 간 간섭 제어 | 동시성 제어 |
+| Durability(지속성) | 확정된 결과가 유지됨 | 변경 내용 보존 |
+
+**ACID 적용 예시**
+
+- 원자성: 출금과 입금을 하나의 작업 단위로 처리
+- 일관성: 계좌 잔액과 데이터 제약조건 유지
+- 격리성: 동시 요청으로 인한 잘못된 데이터 변경 방지
+- 지속성: COMMIT된 데이터는 장애 후에도 복구 가능하도록 보장
+
+**주의사항**
+
+- 원자성은 여러 SQL의 성공·실패를 하나로 묶는다.
+- 일관성에는 DB 제약조건뿐 아니라 업무 규칙도 중요하다.
+- 격리성은 모든 동시 작업을 무조건 순차적으로 실행한다는 의미가 아니다.
+- 지속성은 단순한 화면 표시가 아니라 확정된 데이터의 보존을 의미한다.
+
+### 6. COMMIT·ROLLBACK·SAVEPOINT
+
+Oracle에서 트랜잭션을 제어할 때 사용하는 대표적인 명령어는 COMMIT, ROLLBACK, SAVEPOINT이다.
+
+**주요 명령어**
+
+| 명령어 | 역할 |
+|---|---|
+| COMMIT | 현재 트랜잭션의 변경 확정 |
+| ROLLBACK | 현재 트랜잭션의 미확정 변경 취소 |
+| SAVEPOINT | 트랜잭션 내부의 중간 지점 설정 |
+| ROLLBACK TO | 지정한 SAVEPOINT까지 되돌리기 |
+
+**COMMIT 예제**
+
+```sql
+UPDATE SHOP_PRODUCT
+SET STOCK = STOCK - 1
+WHERE PRODUCT_ID = 101
+  AND STOCK >= 1;
+
+COMMIT;
+```
+
+변경 사항을 확정한다.
+
+**ROLLBACK 예제**
+
+```sql
+UPDATE SHOP_PRODUCT
+SET STOCK = STOCK - 1
+WHERE PRODUCT_ID = 101
+  AND STOCK >= 1;
+
+ROLLBACK;
+```
+
+아직 확정되지 않은 변경 사항을 취소한다.
+
+※ 예제는 상품번호 101이 존재한다고 가정한다.
+
+**SAVEPOINT 예제**
+
+```sql
+-- 상품 A의 재고 수정
+UPDATE SHOP_PRODUCT
+SET STOCK = STOCK - 1
+WHERE PRODUCT_ID = 101
+  AND STOCK >= 1;
+
+SAVEPOINT SP1;
+
+-- 상품 B의 재고 수정
+UPDATE SHOP_PRODUCT
+SET STOCK = STOCK - 1
+WHERE PRODUCT_ID = 102
+  AND STOCK >= 1;
+
+SAVEPOINT SP2;
+
+-- 상품 C의 재고 수정
+UPDATE SHOP_PRODUCT
+SET STOCK = STOCK - 1
+WHERE PRODUCT_ID = 103
+  AND STOCK >= 1;
+
+-- 상품 C 변경만 취소
+ROLLBACK TO SP2;
+
+-- 상품 A, B 변경 확정
+COMMIT;
+```
+
+**SAVEPOINT 처리 흐름**
+
+```text
+UPDATE A
+    │
+    ▼
+SAVEPOINT SP1
+    │
+    ▼
+UPDATE B
+    │
+    ▼
+SAVEPOINT SP2
+    │
+    ▼
+UPDATE C
+    │
+    ▼
+ROLLBACK TO SP2
+    │
+    ▼
+A, B 변경 유지 / C 변경 취소
+    │
+    ▼
+COMMIT
+```
+
+**핵심**
+
+- SAVEPOINT는 중간 복구 지점을 지정한다.
+- ROLLBACK TO는 지정한 지점 이후의 변경을 취소한다.
+- SAVEPOINT 자체는 변경 내용을 확정하지 않는다.
+- COMMIT하면 트랜잭션의 변경 사항이 확정된다.
+
+**주의사항**
+
+- COMMIT 후에는 일반적인 ROLLBACK으로 변경을 되돌릴 수 없다.
+- SAVEPOINT는 전체 트랜잭션이 아니라 일부 작업을 취소할 때 사용한다.
+- SQL 실행 결과가 0행 변경이었다면 성공적으로 실행됐더라도 실제 변경은 없을 수 있다.
+- 트랜잭션 범위는 데이터베이스 연결과 실행 환경의 자동 커밋 설정에 영향을 받는다.
+
+### 7. DML·DDL의 트랜잭션 차이
+
+Oracle에서는 DML과 DDL의 트랜잭션 처리 방식이 다르다.
+
+**DML과 DDL 비교**
+
+| 구분 | DML | DDL |
+|---|---|---|
+| 대표 명령어 | INSERT, UPDATE, DELETE, MERGE | CREATE, ALTER, DROP, TRUNCATE |
+| 목적 | 데이터 변경 | 데이터베이스 객체 정의·변경 |
+| COMMIT | 일반적으로 직접 또는 자동 커밋 설정에 따라 확정 | 일반적으로 암묵적 COMMIT 발생 |
+| ROLLBACK | COMMIT 전 변경 취소 가능 | 일반적인 ROLLBACK으로 취소 불가 |
+
+**Oracle DDL의 암묵적 COMMIT**
+
+```sql
+-- 1. 데이터 변경
+UPDATE SHOP_PRODUCT
+SET STOCK = STOCK + 10
+WHERE PRODUCT_ID = 101;
+
+-- 2. DDL 실행
+CREATE TABLE TEMP_TEST (
+    ID NUMBER
+);
+
+-- 3. 앞선 UPDATE를 취소하려고 시도
+ROLLBACK;
+```
+
+Oracle에서는 일반적으로 DDL 실행 전에 암묵적 COMMIT이 발생한다.
+
+따라서 CREATE TABLE 이전의 UPDATE가 이미 확정되어 ROLLBACK으로 취소되지 않는다.
+
+**처리 흐름**
+
+```text
+UPDATE 실행
+     │
+     ▼
+미확정 변경 존재
+     │
+     ▼
+DDL 실행 요청
+     │
+     ▼
+암묵적 COMMIT
+     │
+     ▼
+CREATE TABLE 실행
+     │
+     ▼
+일반적인 ROLLBACK으로
+이전 UPDATE 취소 불가
+```
+
+**DELETE와 TRUNCATE 비교**
+
+| 구분 | DELETE | TRUNCATE |
+|---|---|---|
+| 명령어 분류 | DML | DDL |
+| WHERE 조건 | 가능 | 불가능 |
+| 일부 행 삭제 | 가능 | 불가능 |
+| 전체 행 제거 | 가능 | 가능 |
+| 일반적인 ROLLBACK | COMMIT 전 가능 | 불가능 |
+| 주요 목적 | 선택적인 데이터 삭제 | 테이블 전체 데이터 제거 |
+
+**SQL 예제**
+
+```sql
+-- 조건에 맞는 행 삭제
+DELETE FROM SHOP_PRODUCT
+WHERE PRODUCT_ID = 101;
+
+ROLLBACK;
+```
+
+```sql
+-- 테이블 전체 데이터 제거
+TRUNCATE TABLE TEMP_TEST;
+```
+
+**주의사항**
+
+- TRUNCATE는 전체 행을 제거하고 테이블 구조는 유지한다.
+- TRUNCATE는 일반적인 ROLLBACK으로 복구할 수 없다.
+- Oracle DDL은 성공적으로 실행될 때뿐 아니라 실행 전의 암묵적 COMMIT에도 주의해야 한다.
+- 개발 중 DML과 DDL을 같은 작업 흐름에 혼합할 때는 특히 조심해야 한다.
+
+### 8. 실무 주문 처리 트랜잭션
+
+쇼핑몰에서는 재고 차감, 주문 등록, 주문 상세 등록을 하나의 트랜잭션으로 처리해야 한다.
+
+**주문 처리 흐름**
+
+```text
+사용자 주문 요청
+        │
+        ▼
+    재고 확인 및 차감
+        │
+        ▼
+      주문 등록
+        │
+        ▼
+    주문 상세 등록
+        │
+        ▼
+     모두 성공?
+      │      │
+     Yes     No
+      │      │
+      ▼      ▼
+    COMMIT  ROLLBACK
+```
+
+**처리 대상 테이블**
+
+| 테이블 | 작업 |
+|---|---|
+| SHOP_PRODUCT | 상품 재고 차감 |
+| SHOP_ORDERS | 주문 정보 등록 |
+| SHOP_ORDER_DETAIL | 주문 상품 정보 등록 |
+
+**PL/SQL 트랜잭션 예제**
+
+```sql
+DECLARE
+    v_order_id NUMBER := 5001;
+
+BEGIN
+    -- 1. 재고 차감
+    UPDATE SHOP_PRODUCT
+    SET STOCK = STOCK - 2
+    WHERE PRODUCT_ID = 101
+      AND STOCK >= 2;
+
+    -- 2. 재고 부족 또는 상품 없음 검사
+    IF SQL%ROWCOUNT <> 1 THEN
+        RAISE_APPLICATION_ERROR(
+            -20001,
+            '상품이 없거나 재고가 부족합니다.'
+        );
+    END IF;
+
+    -- 3. 주문 등록
+    INSERT INTO SHOP_ORDERS (
+        ORDER_ID,
+        MEMBER_ID
+    )
+    VALUES (
+        v_order_id,
+        1
+    );
+
+    -- 4. 주문 상세 등록
+    INSERT INTO SHOP_ORDER_DETAIL (
+        ORDER_ID,
+        PRODUCT_ID,
+        QUANTITY,
+        UNIT_PRICE
+    )
+    VALUES (
+        v_order_id,
+        101,
+        2,
+        10000
+    );
+
+    -- 5. 전체 작업 확정
+    COMMIT;
+
+EXCEPTION
+    WHEN OTHERS THEN
+        ROLLBACK;
+        RAISE;
+END;
+/
+```
+
+※ 앞서 생성한 테이블과 회원번호 1, 상품번호 101이 존재한다고 가정한다. 주문번호 5001도 사용되지 않은 값이어야 한다.
+
+**동작 원리**
+
+- 재고 차감에 실패하면 오류가 발생한다.
+- 주문 등록 또는 주문 상세 등록에서 오류가 나도 예외 처리로 이동한다.
+- 어느 작업이든 실패하면 ROLLBACK으로 전체 변경을 취소한다.
+- 모든 작업이 성공해야 COMMIT한다.
+
+**주의사항**
+
+- 실제 서비스에서는 주문번호를 SEQUENCE 등으로 생성하는 것이 일반적이다.
+- 재고 확인과 차감을 별도로 수행할 때는 동시성 문제를 고려해야 한다.
+- 조건을 포함한 UPDATE와 변경 행 수 검사는 재고 부족을 처리하는 한 가지 방법이다.
+- 서비스 계층에서 트랜잭션을 관리하는 경우 PL/SQL 내부의 COMMIT·ROLLBACK 책임을 조정해야 한다.
+
+### 9. Spring Boot와 @Transactional
+
+Spring Boot에서는 `@Transactional`을 사용하여 여러 데이터베이스 작업을 하나의 트랜잭션으로 묶을 수 있다.
+
+**Oracle과 Spring의 처리 방식 비교**
+
+| 구분 | Oracle SQL·PL/SQL | Spring Boot |
+|---|---|---|
+| 트랜잭션 제어 | COMMIT·ROLLBACK | @Transactional |
+| 작업 실행 | SQL·PL/SQL | Service·DAO·Repository |
+| 실패 처리 | 예외 및 ROLLBACK | 트랜잭션 관리자와 예외 정책 |
+| 주요 목적 | 데이터 변경의 원자성 보장 | 업무 단위의 데이터 변경 관리 |
+
+**Spring Boot 예제**
+
+```java
+@Service
+public class OrderService {
+
+    private final ProductDAO productDAO;
+    private final OrderDAO orderDAO;
+
+    public OrderService(
+            ProductDAO productDAO,
+            OrderDAO orderDAO) {
+
+        this.productDAO = productDAO;
+        this.orderDAO = orderDAO;
+    }
+
+    @Transactional
+    public void order(
+            int memberId,
+            int productId,
+            int quantity) {
+
+        int updated =
+                productDAO.decreaseStock(
+                    productId, quantity
+                );
+
+        if (updated != 1) {
+            throw new IllegalStateException(
+                "재고 부족"
+            );
+        }
+
+        int orderId =
+                orderDAO.insertOrder(memberId);
+
+        orderDAO.insertOrderDetail(
+            orderId, productId, quantity
+        );
+    }
+}
+```
+
+※ ProductDAO·OrderDAO의 구현과 Spring 설정은 생략한 구조 설명용 예제이다.
+
+**Spring 트랜잭션 처리 흐름**
+
+```text
+Controller
+    │
+    ▼
+OrderService.order()
+    │
+    ▼
+Spring Transaction Proxy
+    │
+    ▼
+트랜잭션 시작
+    │
+    ├── 재고 차감
+    ├── 주문 등록
+    └── 주문 상세 등록
+    │
+    ▼
+ 정상 종료 / 예외 발생
+    │           │
+    ▼           ▼
+  COMMIT     ROLLBACK
+```
+
+**Spring의 주요 특징**
+
+- @Transactional은 메서드 실행을 트랜잭션 단위로 관리한다.
+- Spring의 트랜잭션 관리자는 연결과 트랜잭션 경계를 관리한다.
+- 기본적으로 RuntimeException과 Error가 발생하면 롤백한다.
+- Checked Exception은 기본 설정에서 자동 롤백 대상이 아니다.
+
+**Checked Exception까지 롤백하려는 경우**
+
+```java
+@Transactional(rollbackFor = Exception.class)
+public void processOrder() throws Exception {
+    // 여러 DB 작업 수행
+}
+```
+
+**주의사항**
+
+- @Transactional은 주로 Service 계층의 업무 단위에 적용한다.
+- 일반적인 Spring 프록시 방식에서는 같은 객체 내부의 메서드 직접 호출에 트랜잭션이 적용되지 않을 수 있다.
+- 예외를 내부에서 처리하고 정상 반환하면 트랜잭션이 COMMIT될 수 있다.
+- 여러 DAO 작업이 같은 트랜잭션에 참여하도록 데이터 소스와 트랜잭션 설정을 확인해야 한다.
+- Oracle의 DDL 암묵적 COMMIT은 @Transactional로 일반적인 DML처럼 되돌릴 수 없다.
+
+### ✅ Day14 핵심 정리
+
+- 데이터베이스 설계는 요구사항 분석, 벤치마킹, 개념적 설계, 논리적 설계, 물리적 설계 순서로 진행할 수 있다.
+- 개념적 설계는 ERD, 논리적 설계는 테이블·PK·FK, 물리적 설계는 실제 DBMS 구현을 다룬다.
+- PK는 고유 식별, FK는 테이블 간 참조 무결성을 관리한다.
+- N:M 관계는 중간 테이블로 분리한다.
+- 정규화는 데이터 중복과 이상 현상을 줄이기 위한 설계 과정이다.
+- 1NF는 원자값 확보, 2NF는 부분 종속 제거, 3NF는 불필요한 이행적 종속 제거가 핵심이다.
+- 트랜잭션은 여러 SQL을 하나의 논리적인 작업 단위로 처리한다.
+- ACID는 원자성, 일관성, 격리성, 지속성을 의미한다.
+- COMMIT은 변경 사항을 확정한다.
+- ROLLBACK은 확정되지 않은 변경 사항을 취소한다.
+- SAVEPOINT는 트랜잭션 내부의 중간 복구 지점을 지정한다.
+- ROLLBACK TO는 특정 SAVEPOINT 이후의 변경을 취소한다.
+- Oracle의 DML은 일반적으로 COMMIT·ROLLBACK을 통해 변경을 제어한다.
+- Oracle의 DDL은 일반적으로 암묵적인 COMMIT을 발생시킨다.
+- DELETE는 조건별 삭제와 COMMIT 전 ROLLBACK이 가능하다.
+- TRUNCATE는 테이블 전체 데이터를 제거하며 일반적인 ROLLBACK으로 복구할 수 없다.
+- 주문 처리는 재고 차감·주문 등록·주문 상세 등록을 하나의 트랜잭션으로 묶어야 한다.
+- Spring Boot의 @Transactional은 여러 데이터베이스 작업을 하나의 트랜잭션으로 관리한다.
+- @Transactional은 기본적으로 RuntimeException과 Error에 대해 롤백한다.
+- Checked Exception은 필요한 경우 rollbackFor 설정을 이용해 롤백 대상으로 지정할 수 있다.
+- 트랜잭션은 데이터베이스의 정확성과 일관성을 지키는 핵심 기능이다.
+
+</details>
 
 
 
