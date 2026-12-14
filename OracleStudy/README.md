@@ -23,6 +23,7 @@ Oracle Database와 관계형 데이터베이스의 기초를 학습하고, 데�
 | **Day 13** | 데이터베이스 정규화 및 설계 실습 | 이상 현상, 함수 종속성, 1NF·2NF·3NF·BCNF·4NF·5NF, 무손실 분해, 역정규화, ERD, 요구사항 분석, N:M 관계 |
 | **Day 14** | 데이터베이스 설계 종합 및 Oracle 트랜잭션 | 요구사항 분석, ERD·PK·FK, 1NF·2NF·3NF, 물리적 설계, Transaction, ACID, COMMIT·ROLLBACK·SAVEPOINT, DDL 암묵적 COMMIT, DELETE·TRUNCATE, @Transactional |
 | **Day 15** | Oracle 종합 정리 및 데이터베이스 운영·관리 | DBMS·아키텍처, SQL·객체, ERD·정규화, PK·FK·INDEX, JDBC·DAO, ACID·동시성, Isolation Level, 사용자·ROLE, Data Pump, RMAN, ARCHIVELOG |
+| **Day 16** | Java 람다·Stream API와 Oracle 연동 프로젝트 설계 | Lambda, Functional Interface, Predicate·Consumer·Supplier·Function, Method Reference, Stream, filter·map·sorted·collect·groupingBy, JDBC·DAO·VO, Swing MVC, ERD, Transaction, 프로젝트 요구사항 |
 
 
 ---
@@ -10075,6 +10076,1098 @@ Service 트랜잭션 처리
 
 </details>
 
+
+---
+
+## Day16. Java 람다·Stream API와 Oracle 연동 프로젝트 설계
+
+<details>
+<summary>📖 핵심 내용 보기</summary>
+
+### 🎯 학습 목표
+
+Java 람다식과 함수형 인터페이스의 동작 원리를 이해하고, Stream API를 이용하여 컬렉션 데이터를 필터링·정렬·변환·집계한다. 또한 Oracle JDBC로 조회한 데이터를 Java에서 가공하고, Swing·JDBC·Oracle 기반의 맛집 예약 및 회원 관리 프로젝트를 설계한다.
+
+### 1. 람다식(Lambda Expression)의 개념
+
+람다식은 함수형 인터페이스의 구현을 간결하게 표현하는 Java 문법이다.
+
+주로 메서드를 다른 메서드에 전달하거나, 특정 조건과 작업을 간단하게 정의할 때 사용한다.
+
+**기존 방식과 람다식 비교**
+
+```java
+@FunctionalInterface
+interface Calculator {
+    int add(int a, int b);
+}
+```
+
+**익명 클래스 방식**
+
+```java
+Calculator calc = new Calculator() {
+    @Override
+    public int add(int a, int b) {
+        return a + b;
+    }
+};
+```
+
+**람다식 방식**
+
+```java
+Calculator calc = (a, b) -> a + b;
+
+System.out.println(calc.add(10, 20)); // 30
+```
+
+**람다식 기본 문법**
+
+```text
+(매개변수) -> 실행문 또는 표현식
+```
+
+| 구성 요소 | 역할 |
+|---|---|
+| 매개변수 | 전달받을 값 |
+| `->` | 매개변수와 실행부 구분 |
+| 실행부 | 수행할 작업 또는 반환할 결과 |
+
+**주요 작성 형태**
+
+```java
+// 매개변수 없음
+() -> System.out.println("Hello");
+
+// 매개변수 1개
+name -> System.out.println(name);
+
+// 매개변수 2개
+(a, b) -> a + b;
+
+// 여러 실행문
+(a, b) -> {
+    int result = a + b;
+    return result;
+};
+```
+
+**람다식 문법 규칙**
+
+- 매개변수가 하나면 타입을 생략한 경우 괄호도 생략할 수 있다.
+- 매개변수가 없으면 `()`를 반드시 작성한다.
+- 실행문이 하나면 중괄호를 생략할 수 있다.
+- 값을 반환하는 단일 표현식에서는 `return`을 생략할 수 있다.
+- 중괄호를 사용하는 경우 필요한 반환문을 직접 작성해야 한다.
+
+**핵심**
+
+람다식은 독립적인 함수를 선언하는 것이 아니라, 함수형 인터페이스의 추상 메서드를 구현하는 간결한 표현 방식이다.
+
+### 2. 함수형 인터페이스(Functional Interface)
+
+함수형 인터페이스는 추상 메서드를 정확히 하나 가지는 인터페이스이다.
+
+람다식은 해당 추상 메서드의 구현을 제공한다.
+
+**사용자 정의 함수형 인터페이스**
+
+```java
+@FunctionalInterface
+interface Calculator {
+    int calculate(int a, int b);
+}
+```
+
+```java
+Calculator add = (a, b) -> a + b;
+Calculator multiply = (a, b) -> a * b;
+
+System.out.println(add.calculate(3, 5));      // 8
+System.out.println(multiply.calculate(3, 5)); // 15
+```
+
+**@FunctionalInterface**
+
+| 특징 | 설명 |
+|---|---|
+| 용도 | 함수형 인터페이스임을 명시 |
+| 추상 메서드 | 정확히 하나여야 함 |
+| 컴파일 검사 | 함수형 인터페이스 규칙 확인 |
+| default·static 메서드 | 추가로 선언 가능 |
+
+**핵심**
+
+- 함수형 인터페이스는 람다식의 타입을 제공한다.
+- 하나의 추상 메서드가 람다식의 실행 대상이 된다.
+- `@FunctionalInterface`는 필수는 아니지만 작성하는 것이 좋다.
+
+### 3. Java의 주요 함수형 인터페이스 4가지
+
+Java는 `java.util.function` 패키지에서 자주 사용하는 함수형 인터페이스를 제공한다.
+
+| 인터페이스 | 추상 메서드 | 역할 | 반환값 |
+|---|---|---|---|
+| Predicate<T> | test(T) | 조건 검사 | boolean |
+| Consumer<T> | accept(T) | 데이터 소비·작업 수행 | void |
+| Supplier<T> | get() | 데이터 공급 | T |
+| Function<T, R> | apply(T) | 데이터 변환 | R |
+
+**① Predicate — 조건 검사**
+
+```java
+Predicate<Integer> isAdult = age -> age >= 20;
+
+System.out.println(isAdult.test(25)); // true
+```
+
+**② Consumer — 데이터 소비**
+
+```java
+Consumer<String> printer =
+        name -> System.out.println(name);
+
+printer.accept("홍길동");
+```
+
+**③ Supplier — 데이터 공급**
+
+```java
+Supplier<String> supplier = () -> "Java";
+
+System.out.println(supplier.get()); // Java
+```
+
+**④ Function — 데이터 변환**
+
+```java
+Function<Integer, String> converter =
+        score -> "점수: " + score;
+
+System.out.println(converter.apply(90));
+```
+
+**사용 목적 비교**
+
+```text
+Predicate : 데이터 → 조건 검사 → true / false
+Consumer  : 데이터 → 작업 수행 → 반환값 없음
+Supplier  : 입력 없음 → 데이터 생성
+Function  : 데이터 T → 변환 → 데이터 R
+```
+
+**핵심**
+
+- Predicate는 필터링 조건에 적합하다.
+- Consumer는 출력이나 데이터 소비 작업에 적합하다.
+- Supplier는 값을 생성하거나 제공할 때 사용한다.
+- Function은 입력값을 다른 값으로 변환할 때 사용한다.
+
+### 4. 메서드 참조(Method Reference)
+
+메서드 참조는 이미 존재하는 메서드를 람다식 대신 사용하는 문법이다.
+
+**기본 문법**
+
+```text
+클래스명::메서드명
+객체명::메서드명
+클래스명::new
+```
+
+**람다식과 메서드 참조 비교**
+
+```java
+List<String> names =
+        Arrays.asList("홍길동", "이순신", "김유신");
+
+// 람다식
+names.forEach(name -> System.out.println(name));
+
+// 메서드 참조
+names.forEach(System.out::println);
+```
+
+**주요 메서드 참조 형태**
+
+| 구분 | 예시 | 의미 |
+|---|---|---|
+| 특정 객체의 메서드 | `System.out::println` | 해당 객체의 메서드 호출 |
+| 정적 메서드 | `Integer::parseInt` | 클래스의 static 메서드 호출 |
+| 인스턴스 메서드 | `String::length` | 전달받은 객체의 메서드 호출 |
+| 생성자 | `String::new` | 생성자 호출 |
+
+**인스턴스 메서드 참조**
+
+```java
+List<String> names =
+        Arrays.asList("Java", "Oracle", "Spring");
+
+names.stream()
+     .map(String::length)
+     .forEach(System.out::println);
+```
+
+**핵심**
+
+- 메서드 참조는 `::` 연산자를 사용한다.
+- 기존 메서드가 필요한 동작과 일치하면 람다식을 간결하게 대체할 수 있다.
+- 매개변수와 반환 타입이 대상 함수형 인터페이스에 맞아야 한다.
+
+### 5. Stream API와 데이터 파이프라인
+
+Stream API는 컬렉션 등의 데이터를 선언적인 방식으로 처리하는 기능이다.
+
+반복문과 조건문을 직접 작성하는 대신 데이터가 어떤 과정을 거쳐야 하는지 표현할 수 있다.
+
+**Collection과 Stream 비교**
+
+| 구분 | Collection | Stream |
+|---|---|---|
+| 목적 | 데이터 저장 및 관리 | 데이터 처리 |
+| 데이터 보관 | 실제 데이터 보관 | 원본 데이터를 직접 저장하지 않음 |
+| 처리 방식 | 반복문 등을 사용 | 연산을 연결한 파이프라인 |
+| 재사용 | 컬렉션 재사용 가능 | 소비한 Stream은 재사용 불가 |
+
+**Stream 처리 구조**
+
+```text
+원본 Collection
+       │
+       ▼
+   stream()
+       │
+       ▼
+중간 연산(Intermediate)
+ ├── filter()
+ ├── map()
+ ├── distinct()
+ └── sorted()
+       │
+       ▼
+최종 연산(Terminal)
+ ├── forEach()
+ ├── collect()
+ ├── count()
+ └── average()
+       │
+       ▼
+     결과
+```
+
+**중간 연산과 최종 연산**
+
+| 구분 | 특징 |
+|---|---|
+| 중간 연산 | 다른 Stream을 반환하며 연산을 연결할 수 있음 |
+| 최종 연산 | 파이프라인을 실행하여 결과를 생성하거나 소비 |
+
+**지연 실행(Lazy Evaluation)**
+
+```java
+List<Integer> numbers =
+        Arrays.asList(10, 20, 30, 40, 50);
+
+numbers.stream()
+       .filter(n -> n >= 30)
+       .map(n -> n * 2)
+       .forEach(System.out::println);
+```
+
+**출력**
+
+```text
+60
+80
+100
+```
+
+- filter()와 map()은 중간 연산이다.
+- forEach()는 최종 연산이다.
+- 중간 연산만 정의했다고 실제 데이터 처리가 모두 수행되는 것은 아니다.
+- 최종 연산이 호출되면 파이프라인이 실행된다.
+
+**핵심**
+
+Stream은 데이터를 저장하는 기능이 아니라, 데이터를 단계적으로 처리하기 위한 파이프라인이다.
+
+### 6. Stream의 주요 중간·최종 연산
+
+**중간 연산**
+
+| 메서드 | 역할 |
+|---|---|
+| filter() | 조건에 맞는 데이터만 선택 |
+| map() | 데이터를 다른 값으로 변환 |
+| distinct() | 중복 요소 제거 |
+| sorted() | 데이터 정렬 |
+
+**최종 연산**
+
+| 메서드 | 역할 |
+|---|---|
+| forEach() | 요소별 작업 수행 |
+| collect() | 결과를 컬렉션 등으로 수집 |
+| count() | 요소 개수 계산 |
+| reduce() | 요소를 결합하여 하나의 결과 생성 |
+| average() | 숫자 Stream의 평균 계산 |
+
+**필터링·변환·정렬 예제**
+
+```java
+List<Integer> numbers =
+        Arrays.asList(10, 20, 20, 30, 40);
+
+List<Integer> result = numbers.stream()
+        .filter(n -> n >= 20)
+        .distinct()
+        .map(n -> n * 10)
+        .sorted(Comparator.reverseOrder())
+        .collect(Collectors.toList());
+
+System.out.println(result);
+```
+
+**결과**
+
+```text
+[400, 300, 200]
+```
+
+**처리 과정**
+
+```text
+[10, 20, 20, 30, 40]
+          │
+          ▼ filter(n >= 20)
+[20, 20, 30, 40]
+          │
+          ▼ distinct()
+[20, 30, 40]
+          │
+          ▼ map(n * 10)
+[200, 300, 400]
+          │
+          ▼ sorted(내림차순)
+[400, 300, 200]
+```
+
+**주의사항**
+
+- Stream의 중간 연산은 원본 컬렉션을 직접 변경하지 않는다.
+- `sorted()`는 기본적으로 자연 순서로 정렬한다.
+- 객체를 정렬할 때는 Comparator를 전달할 수 있다.
+- Stream은 최종 연산을 수행한 뒤 다시 사용할 수 없다.
+
+### 7. Stream을 이용한 객체 검색·정렬·집계
+
+이번 강의에서는 회원 데이터를 이용하여 조건 검색, 점수 정렬, 평균 계산, 부서별 그룹화를 실습한다.
+
+**MemberVO 구조**
+
+```text
+MemberVO
+ ├── no       : 회원번호
+ ├── name     : 이름
+ ├── age      : 나이
+ ├── score    : 점수
+ └── dept     : 과정명
+```
+
+다음 예제는 MemberVO에 `getName()`, `getAge()`, `getScore()`, `getDept()`가 정의되어 있고, `members`에 회원 목록이 저장되어 있다고 가정한다.
+
+**① 성인 회원 이름 출력**
+
+```java
+members.stream()
+       .filter(m -> m.getAge() >= 20)
+       .map(MemberVO::getName)
+       .forEach(System.out::println);
+```
+
+**② 80점 이상 회원의 점수별 내림차순 정렬**
+
+```java
+List<MemberVO> passed = members.stream()
+        .filter(m -> m.getScore() >= 80)
+        .sorted(
+            Comparator.comparingDouble(
+                MemberVO::getScore
+            ).reversed()
+        )
+        .collect(Collectors.toList());
+```
+
+**③ 회원 평균 점수 계산**
+
+```java
+double average = members.stream()
+        .mapToDouble(MemberVO::getScore)
+        .average()
+        .orElse(0.0);
+
+System.out.println(average);
+```
+
+**④ 과정별 회원 그룹화**
+
+```java
+Map<String, List<MemberVO>> grouped =
+        members.stream()
+               .collect(Collectors.groupingBy(
+                   MemberVO::getDept
+               ));
+```
+
+**⑤ 과정별 평균 점수 계산**
+
+```java
+Map<String, Double> averages =
+        members.stream()
+               .collect(Collectors.groupingBy(
+                   MemberVO::getDept,
+                   Collectors.averagingDouble(
+                       MemberVO::getScore
+                   )
+               ));
+```
+
+**주요 연산 비교**
+
+| 메서드 | 활용 |
+|---|---|
+| filter() | 합격자 추출 |
+| map() | 회원 객체에서 이름 추출 |
+| comparingDouble() | 점수 기준 정렬 |
+| mapToDouble() | 평균·합계 등 숫자 계산 준비 |
+| average() | 평균값 계산 |
+| groupingBy() | 과정별 데이터 그룹화 |
+| averagingDouble() | 그룹별 평균값 계산 |
+
+**주의사항**
+
+- average()는 값이 없는 경우를 고려해 OptionalDouble을 반환한다.
+- `orElse(0.0)`은 결과가 없을 때 사용할 기본값을 지정한다.
+- groupingBy()는 그룹 기준값이 null일 때 별도 처리가 필요할 수 있다.
+- Stream 코드는 짧아지는 것보다 읽기 쉽고 의도가 명확한지가 중요하다.
+
+### 8. Oracle SQL과 Java Stream의 역할 분리
+
+Oracle JDBC로 조회한 데이터를 Java Stream으로 다시 가공할 수 있다.
+
+**전체 데이터 처리 흐름**
+
+```text
+Oracle Database
+       │
+       ▼
+SQL SELECT 실행
+       │
+       ▼
+JDBC ResultSet
+       │
+       ▼
+DAO에서 MemberVO 생성
+       │
+       ▼
+List<MemberVO>
+       │
+       ▼
+Stream 파이프라인
+ ├── filter()
+ ├── map()
+ ├── sorted()
+ └── groupingBy()
+       │
+       ▼
+Swing 화면 출력
+```
+
+**Oracle SQL과 Java Stream 비교**
+
+| 작업 | Oracle SQL | Java Stream |
+|---|---|---|
+| 조건 검색 | WHERE | filter() |
+| 정렬 | ORDER BY | sorted() |
+| 집계 | AVG(), COUNT() | average(), count() |
+| 그룹화 | GROUP BY | groupingBy() |
+| 데이터 변환 | SQL 표현식·함수 | map() |
+
+**Oracle SQL**
+
+```sql
+SELECT NO, NAME, AGE, SCORE, DEPT
+FROM APP_MEMBER
+WHERE AGE >= 20
+ORDER BY SCORE DESC;
+```
+
+**Java Stream**
+
+```java
+members.stream()
+       .filter(m -> m.getAge() >= 20)
+       .sorted(
+           Comparator.comparingDouble(
+               MemberVO::getScore
+           ).reversed()
+       )
+       .forEach(m ->
+           System.out.println(m.getName())
+       );
+```
+
+**실무 설계 기준**
+
+- 데이터베이스에서 효율적으로 처리할 수 있는 검색·집계는 SQL을 우선 고려한다.
+- Java Stream은 이미 조회한 데이터를 추가 가공할 때 유용하다.
+- 화면 전용 정렬·통계·변환은 Stream으로 처리할 수 있다.
+- 대량 데이터를 모두 가져온 뒤 Stream으로 필터링하면 메모리와 네트워크 비용이 증가한다.
+
+**핵심**
+
+SQL은 데이터베이스에서 처리할 작업을 담당하고, Stream은 Java 애플리케이션에서 필요한 데이터 가공을 담당한다.
+
+### 9. Oracle JDBC 회원 관리 실습
+
+강의자료에서는 APP_MEMBER 테이블의 회원 데이터를 조회하고, Java의 VO·DAO·Stream 구조로 처리하는 실습을 진행한다.
+
+**실습 테이블**
+
+```sql
+CREATE TABLE APP_MEMBER (
+    NO NUMBER PRIMARY KEY,
+    NAME VARCHAR2(50) NOT NULL,
+    AGE NUMBER(3) NOT NULL,
+    SCORE NUMBER(5, 2) NOT NULL,
+    DEPT VARCHAR2(30) NOT NULL,
+
+    CONSTRAINT CK_APP_MEMBER_AGE
+        CHECK (AGE >= 0),
+
+    CONSTRAINT CK_APP_MEMBER_SCORE
+        CHECK (SCORE BETWEEN 0 AND 100)
+);
+```
+
+**데이터 입력 예제**
+
+```sql
+INSERT INTO APP_MEMBER
+    (NO, NAME, AGE, SCORE, DEPT)
+VALUES
+    (1, '홍길동', 20, 90, '자바');
+
+INSERT INTO APP_MEMBER
+    (NO, NAME, AGE, SCORE, DEPT)
+VALUES
+    (2, '이순신', 25, 80, '오라클');
+
+COMMIT;
+```
+
+**VO와 DAO의 역할**
+
+| 구성 요소 | 역할 |
+|---|---|
+| MemberVO | 회원 데이터 저장 및 전달 |
+| MemberDAO | Oracle 조회 및 데이터 변환 |
+| DBUtil | JDBC Connection 생성 |
+| Stream | 조회 결과의 추가 가공 |
+
+**MemberDAO 조회 예제**
+
+```java
+public List<MemberVO> findAll() throws SQLException {
+
+    String sql = """
+        SELECT NO, NAME, AGE, SCORE, DEPT
+        FROM APP_MEMBER
+        """;
+
+    List<MemberVO> members = new ArrayList<>();
+
+    try (Connection conn = DBUtil.getConnection();
+         PreparedStatement ps =
+                 conn.prepareStatement(sql);
+         ResultSet rs = ps.executeQuery()) {
+
+        while (rs.next()) {
+
+            members.add(new MemberVO(
+                rs.getInt("NO"),
+                rs.getString("NAME"),
+                rs.getInt("AGE"),
+                rs.getDouble("SCORE"),
+                rs.getString("DEPT")
+            ));
+        }
+    }
+
+    return members;
+}
+```
+
+※ import, MemberVO 생성자·Getter, DBUtil 구현은 생략했다. 앞에서 학습한 JDBC 구조를 사용한다.
+
+**조회 결과 활용**
+
+```java
+MemberDAO dao = new MemberDAO();
+
+List<MemberVO> members = dao.findAll();
+
+// 80점 이상 회원 이름 출력
+members.stream()
+       .filter(m -> m.getScore() >= 80)
+       .map(MemberVO::getName)
+       .forEach(System.out::println);
+```
+
+**핵심**
+
+- Oracle의 조회 결과는 ResultSet으로 전달된다.
+- DAO에서 ResultSet을 MemberVO로 변환한다.
+- 회원 목록을 List로 반환한다.
+- Stream은 해당 List를 이용하여 필요한 결과를 만든다.
+
+### 10. 프로젝트 개요와 Java Swing 아키텍처
+
+강의자료 후반부에서는 Java Swing·JDBC·Oracle을 이용한 **맛집 예약 및 회원 관리 시스템**을 설계한다.
+
+기존 웹 프레임워크 중심 구조 대신 순수 Java 데스크톱 애플리케이션으로 구현하는 것이 프로젝트 방향이다.
+
+**프로젝트 기술 구성**
+
+| 구분 | 기술 | 역할 |
+|---|---|---|
+| 언어 | Java 21 | 프로그램 구현 |
+| UI | Swing | 데스크톱 화면 |
+| 데이터베이스 | Oracle | 데이터 저장 |
+| DB 연동 | JDBC | SQL 실행 및 결과 처리 |
+| 설계 패턴 | MVC·계층 분리 | 역할별 코드 관리 |
+| 트랜잭션 | Connection | COMMIT·ROLLBACK 제어 |
+
+**3계층 구조**
+
+```text
+Presentation Layer
+    │
+    ▼
+Java Swing
+(JFrame, JPanel, JTable)
+    │
+    ▼
+Business Logic Layer
+    │
+    ▼
+Service
+(업무 규칙, 권한 검사, 트랜잭션)
+    │
+    ▼
+Data Access Layer
+    │
+    ▼
+DAO / JDBC
+    │
+    ▼
+Oracle Database
+```
+
+**구성 요소의 역할**
+
+| 구성 요소 | 책임 |
+|---|---|
+| JFrame | 메인 창과 화면 구성 |
+| JPanel | 기능별 화면 |
+| Service | 업무 규칙과 처리 순서 |
+| DAO | SQL 실행 |
+| VO / DTO | 데이터 전달 |
+| DBUtil | Connection 생성 |
+| Oracle | 영구 데이터 저장 |
+
+**핵심**
+
+- UI에 SQL을 직접 작성하지 않는다.
+- DAO는 데이터베이스 접근에 집중한다.
+- Service는 여러 DAO의 실행 순서와 트랜잭션을 관리한다.
+- 객체의 역할을 분리하면 수정과 테스트가 쉬워진다.
+
+### 11. 사용자 권한과 주요 기능 설계
+
+프로젝트의 사용자는 비회원, 일반회원, 관리자로 구분한다.
+
+**사용자 권한 비교**
+
+| 기능 | 비회원 | 일반회원 | 관리자 |
+|---|---|---|---|
+| 맛집 목록·검색 | 가능 | 가능 | 가능 |
+| 회원가입·로그인 | 가능 | 가능 | 가능 |
+| 예약 신청·취소 | 불가능 | 본인 예약 | 전체 관리 |
+| 게시판 질문 | 불가능 | 본인 질문 작성·수정 | 일반적으로 제한 |
+| 게시판 답변 | 불가능 | 불가능 | 가능 |
+| 회원·맛집 관리 | 불가능 | 불가능 | 가능 |
+
+**프로젝트 주요 모듈**
+
+| 구분 | 모듈 | 주요 기능 |
+|---|---|---|
+| 1 | 맛집 목록 | 전체 조회·상세 조회·페이지 처리 |
+| 2 | 회원가입 | 입력 검증·중복 확인·회원 등록 |
+| 3 | 로그인 | 인증·권한에 따른 화면 이동 |
+| 4 | 맛집 검색 | 이름·지역·종류별 검색 |
+| 5 | 답변형 게시판 | 질문 등록·조회·답변 |
+| 6 | 예약 시스템 | 예약 등록·변경·취소 |
+| 7 | 마이페이지 | 회원 정보·나의 예약 관리 |
+| 8 | 관리자 페이지 | 전체 데이터·회원·맛집 관리 |
+
+**Swing UI 구조**
+
+```text
+MainFrame
+ ├── LoginPanel / JoinPanel
+ ├── RestaurantPanel
+ │    ├── RestaurantSearchPanel
+ │    └── RestaurantDetailPanel
+ ├── ReservationPanel
+ ├── BoardPanel
+ │    ├── BoardDetailPanel
+ │    ├── BoardInsertPanel
+ │    └── BoardReplyPanel
+ └── MyPagePanel / AdminPanel
+```
+
+**핵심**
+
+- MainFrame은 화면 전환을 관리한다.
+- 각 기능은 별도의 JPanel로 구성한다.
+- 사용자 ROLE에 따라 접근 가능한 기능을 구분한다.
+- 버튼의 표시 여부뿐 아니라 Service에서도 권한을 검사해야 한다.
+
+### 12. 프로젝트 ERD와 테이블 관계
+
+프로젝트에서는 회원·맛집·메뉴·예약·질문·답변 데이터를 각각 독립적인 테이블로 관리한다.
+
+**주요 테이블**
+
+| 테이블 | 역할 | 주요 키 |
+|---|---|---|
+| MEMBER | 회원 정보 및 권한 | MEMBER_NO(PK) |
+| RESTAURANT | 맛집 정보 | RESTAURANT_NO(PK) |
+| RESTAURANT_MENU | 맛집별 메뉴 | RESTAURANT_NO(FK) |
+| RESERVATION | 예약 정보 | RES_NO(PK), MEMBER_NO(FK), RESTAURANT_NO(FK) |
+| BOARD | 회원 질문 | BOARD_NO(PK), MEMBER_NO(FK) |
+| BOARD_REPLY | 관리자 답변 | REPLY_NO(PK), BOARD_NO(FK), ADMIN_NO(FK) |
+
+**ERD**
+
+```mermaid
+erDiagram
+    MEMBER ||--o{ RESERVATION : makes
+    RESTAURANT ||--o{ RESERVATION : receives
+
+    RESTAURANT ||--o{ RESTAURANT_MENU : has
+
+    MEMBER ||--o{ BOARD : writes
+    BOARD ||--o| BOARD_REPLY : has
+    MEMBER ||--o{ BOARD_REPLY : answers
+
+    MEMBER {
+        NUMBER MEMBER_NO PK
+        VARCHAR2 ROLE
+        VARCHAR2 STATUS
+    }
+
+    RESTAURANT {
+        NUMBER RESTAURANT_NO PK
+    }
+
+    RESTAURANT_MENU {
+        NUMBER MENU_NO PK
+        NUMBER RESTAURANT_NO FK
+    }
+
+    RESERVATION {
+        NUMBER RES_NO PK
+        NUMBER MEMBER_NO FK
+        NUMBER RESTAURANT_NO FK
+    }
+
+    BOARD {
+        NUMBER BOARD_NO PK
+        NUMBER MEMBER_NO FK
+        VARCHAR2 STATUS
+    }
+
+    BOARD_REPLY {
+        NUMBER REPLY_NO PK
+        NUMBER BOARD_NO FK
+        NUMBER ADMIN_NO FK
+    }
+```
+
+**주요 관계**
+
+- 회원 1명은 여러 예약을 생성할 수 있다.
+- 하나의 맛집에는 여러 예약이 발생할 수 있다.
+- 하나의 맛집은 여러 메뉴를 가진다.
+- 회원 1명은 여러 질문을 등록할 수 있다.
+- 질문 하나에는 관리자 답변을 최대 하나 등록하도록 설계한다.
+- 관리자는 여러 질문에 답변할 수 있다.
+
+**질문과 답변의 1:1 관계**
+
+BOARD_REPLY의 BOARD_NO에 UNIQUE 제약조건을 적용하면 하나의 질문에 답변이 중복 등록되는 것을 방지할 수 있다.
+
+```sql
+CREATE TABLE BOARD_REPLY (
+    REPLY_NO NUMBER PRIMARY KEY,
+    BOARD_NO NUMBER NOT NULL UNIQUE,
+    ADMIN_NO NUMBER NOT NULL,
+    CONTENT CLOB NOT NULL,
+    REGDATE DATE DEFAULT SYSDATE NOT NULL,
+
+    CONSTRAINT FK_REPLY_BOARD
+        FOREIGN KEY (BOARD_NO)
+        REFERENCES BOARD(BOARD_NO),
+
+    CONSTRAINT FK_REPLY_ADMIN
+        FOREIGN KEY (ADMIN_NO)
+        REFERENCES MEMBER(MEMBER_NO)
+);
+```
+
+※ BOARD와 MEMBER가 미리 생성되어 있어야 한다.
+
+**상태값 설계**
+
+| 테이블 | 컬럼 | 값 | 의미 |
+|---|---|---|---|
+| MEMBER | STATUS | ACTIVE | 정상 회원 |
+| MEMBER | STATUS | WITHDRAWN | 탈퇴 회원 |
+| MEMBER | ROLE | USER | 일반회원 |
+| MEMBER | ROLE | ADMIN | 관리자 |
+| BOARD | STATUS | WAIT | 답변 대기 |
+| BOARD | STATUS | ANSWERED | 답변 완료 |
+
+**핵심**
+
+- PK는 각 데이터의 고유 식별에 사용한다.
+- FK는 테이블 간 참조 무결성을 보장한다.
+- UNIQUE는 중복 등록을 제한한다.
+- ROLE은 사용자 권한을 구분한다.
+- STATUS는 데이터의 현재 업무 상태를 나타낸다.
+
+**주의사항**
+
+ADMIN_NO가 MEMBER를 참조하더라도 해당 회원의 ROLE이 ADMIN인지 자동으로 검사되는 것은 아니다. 관리자 권한은 Service 계층 등에서 별도로 검증해야 한다.
+
+### 13. 답변 등록 트랜잭션과 데이터 정합성
+
+프로젝트에서 특히 중요한 업무는 **질문에 대한 답변 등록**이다.
+
+답변 데이터를 INSERT한 후 질문 상태를 ANSWERED로 UPDATE해야 한다.
+
+**트랜잭션을 사용하지 않는 경우**
+
+```text
+1. BOARD_REPLY INSERT
+          │
+          ▼
+2. 답변 등록 성공
+          │
+          ▼
+3. 프로그램 오류 발생
+          │
+          ▼
+4. BOARD 상태 변경 실패
+          │
+          ▼
+답변은 존재하지만
+질문은 WAIT 상태로 남음
+```
+
+**트랜잭션 적용**
+
+```text
+답변 등록 요청
+      │
+      ▼
+setAutoCommit(false)
+      │
+      ▼
+BOARD_REPLY INSERT
+      │
+      ▼
+BOARD STATUS UPDATE
+      │
+      ▼
+   모두 성공?
+    │      │
+   YES     NO
+    │      │
+    ▼      ▼
+ COMMIT  ROLLBACK
+```
+
+**JDBC 트랜잭션 예제**
+
+```java
+public void registerReply(
+        int boardNo,
+        int adminNo,
+        String content
+) throws SQLException {
+
+    String insertSql = """
+        INSERT INTO BOARD_REPLY
+            (REPLY_NO, BOARD_NO, ADMIN_NO, CONTENT)
+        VALUES
+            (BOARD_REPLY_SEQ.NEXTVAL, ?, ?, ?)
+        """;
+
+    String updateSql = """
+        UPDATE BOARD
+        SET STATUS = 'ANSWERED'
+        WHERE BOARD_NO = ?
+          AND STATUS = 'WAIT'
+        """;
+
+    try (Connection conn = DBUtil.getConnection()) {
+
+        conn.setAutoCommit(false);
+
+        try (PreparedStatement insert =
+                     conn.prepareStatement(insertSql);
+             PreparedStatement update =
+                     conn.prepareStatement(updateSql)) {
+
+            // 1. 답변 등록
+            insert.setInt(1, boardNo);
+            insert.setInt(2, adminNo);
+            insert.setString(3, content);
+            insert.executeUpdate();
+
+            // 2. 질문 상태 변경
+            update.setInt(1, boardNo);
+
+            int updated = update.executeUpdate();
+
+            if (updated != 1) {
+                throw new SQLException(
+                    "질문 상태 변경 실패"
+                );
+            }
+
+            // 3. 두 작업 모두 확정
+            conn.commit();
+
+        } catch (SQLException e) {
+            conn.rollback();
+            throw e;
+        }
+    }
+}
+```
+
+※ BOARD_REPLY_SEQ, BOARD, BOARD_REPLY, DBUtil이 정의되어 있다고 가정한다. 관리자 권한 검사는 이 메서드 호출 전에 별도로 수행한다.
+
+**중요한 설계 원칙**
+
+- 하나의 업무를 구성하는 여러 SQL은 같은 Connection을 사용한다.
+- Auto Commit을 비활성화한다.
+- 두 작업 모두 성공하면 COMMIT한다.
+- 중간에 오류가 발생하면 ROLLBACK한다.
+- UPDATE 결과 행 수를 확인하여 예상한 상태 변경이 수행되었는지 검증한다.
+
+**핵심**
+
+트랜잭션은 단순히 여러 SQL을 묶는 기능이 아니라, 데이터베이스가 **불완전한 업무 상태**로 남지 않도록 보장하는 핵심 수단이다.
+
+### 14. 시퀀스 다이어그램과 개발 단계
+
+시퀀스 다이어그램(Sequence Diagram)은 사용자 요청이 시스템의 각 계층을 통과하는 순서를 표현한다.
+
+**예약 처리 시퀀스**
+
+```mermaid
+sequenceDiagram
+    actor User as 사용자
+    participant UI as Swing UI
+    participant Service
+    participant DAO
+    participant DB as Oracle DB
+
+    User->>UI: 예약 신청
+    UI->>Service: 예약 요청
+    Service->>Service: 로그인 및 입력값 검증
+    Service->>DAO: 예약 등록 요청
+    DAO->>DB: INSERT RESERVATION
+    DB-->>DAO: 처리 결과
+    DAO-->>Service: 등록 결과
+    Service-->>UI: 예약 결과
+    UI-->>User: 완료 또는 오류 표시
+```
+
+**프로젝트 개발 단계**
+
+| 단계 | 개발 내용 | 핵심 기술 |
+|---|---|---|
+| Phase 1 | DB 설계·테이블 생성·JDBC 연결 | Oracle DDL, JDBC |
+| Phase 2 | 회원가입·로그인·맛집 조회 | Swing, DAO, SQL |
+| Phase 3 | 예약·게시판·답변 및 트랜잭션 | CRUD, COMMIT, ROLLBACK |
+| Phase 4 | 관리자·예외 처리·통합 테스트 | 권한, 검증, 테스트 |
+
+**프로젝트 평가 항목**
+
+| 항목 | 비중 |
+|---|---|
+| 핵심 기능 완성도 | 25% |
+| 데이터베이스 설계 및 정규화 | 20% |
+| Java 구현 및 계층 분리 | 20% |
+| 예외 처리·트랜잭션 | 10% |
+| 요구사항 분석 | 10% |
+| Swing 화면 구현 | 10% |
+| 문서화 | 5% |
+
+**구현 시 확인할 사항**
+
+- 회원가입과 로그인은 사용자 상태와 권한을 검증한다.
+- 예약은 입력값과 중복 예약 가능 여부를 검사한다.
+- 게시판 질문은 일반회원만 작성하도록 제한한다.
+- 답변은 관리자만 등록할 수 있도록 제한한다.
+- 답변 등록과 질문 상태 변경은 하나의 트랜잭션으로 처리한다.
+- DB 오류가 발생해도 화면에 불완전한 데이터를 표시하지 않도록 예외를 처리한다.
+
+### ✅ Day16 핵심 정리
+
+- 람다식은 함수형 인터페이스의 구현을 간결하게 표현하는 문법이다.
+- 함수형 인터페이스는 추상 메서드를 정확히 하나 가진다.
+- @FunctionalInterface는 함수형 인터페이스 규칙을 컴파일 시 검사한다.
+- Predicate는 조건 검사, Consumer는 작업 수행, Supplier는 데이터 공급, Function은 데이터 변환에 사용한다.
+- 메서드 참조는 `::` 연산자를 사용하며 기존 메서드를 간결하게 전달한다.
+- Stream API는 컬렉션 데이터를 선언적으로 처리하는 기능이다.
+- Stream은 원본 데이터에 대한 처리 파이프라인이며 데이터를 직접 저장하지 않는다.
+- filter()는 조건 검색, map()은 변환, sorted()는 정렬, distinct()는 중복 제거에 사용한다.
+- forEach(), collect(), count(), average() 등은 최종 연산이다.
+- Stream의 중간 연산은 지연 실행되며 최종 연산에서 파이프라인이 실행된다.
+- groupingBy()는 데이터를 특정 기준으로 그룹화한다.
+- Comparator.comparingDouble()을 이용해 숫자 속성 기준으로 객체를 정렬할 수 있다.
+- Oracle SQL은 DB 내부의 검색·집계를 담당하고, Java Stream은 조회된 데이터의 추가 가공에 활용할 수 있다.
+- JDBC는 Oracle 데이터를 ResultSet으로 조회하고 DAO는 이를 VO로 변환한다.
+- 대량 데이터 처리에서는 SQL과 Stream의 역할을 적절히 분리해야 한다.
+- Swing은 UI, Service는 업무 로직, DAO는 SQL 실행을 담당한다.
+- 프로젝트 사용자는 비회원·일반회원·관리자로 구분한다.
+- 맛집 예약 시스템은 회원·맛집·메뉴·예약·게시판·답변 테이블을 중심으로 설계한다.
+- PK·FK·UNIQUE 등의 제약조건으로 식별과 참조 무결성을 유지한다.
+- ROLE은 사용자 권한, STATUS는 회원이나 질문의 업무 상태를 나타낸다.
+- 질문과 답변의 1:1 관계는 BOARD_REPLY.BOARD_NO의 UNIQUE 제약조건 등으로 구현할 수 있다.
+- 답변 INSERT와 질문 상태 UPDATE는 하나의 트랜잭션으로 처리해야 한다.
+- 하나의 JDBC 트랜잭션에 속한 DAO 작업들은 동일한 Connection을 사용해야 한다.
+- 프로젝트는 DB 설계 → JDBC 연결 → 기능 구현 → 트랜잭션·예외 검증 → 통합 테스트 순서로 진행한다.
+
+</details>
 
 
 
