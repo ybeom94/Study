@@ -22,6 +22,7 @@ Oracle Database와 관계형 데이터베이스의 기초를 학습하고, 데�
 | **Day 12** | 데이터베이스 설계 및 ER 모델링 | DB 생명주기, 개념적·논리적·물리적 설계, Entity·Attribute·Relationship, Cardinality, Participation, Strong·Weak Entity, ERD, Mapping, PK·FK, 정규화 |
 | **Day 13** | 데이터베이스 정규화 및 설계 실습 | 이상 현상, 함수 종속성, 1NF·2NF·3NF·BCNF·4NF·5NF, 무손실 분해, 역정규화, ERD, 요구사항 분석, N:M 관계 |
 | **Day 14** | 데이터베이스 설계 종합 및 Oracle 트랜잭션 | 요구사항 분석, ERD·PK·FK, 1NF·2NF·3NF, 물리적 설계, Transaction, ACID, COMMIT·ROLLBACK·SAVEPOINT, DDL 암묵적 COMMIT, DELETE·TRUNCATE, @Transactional |
+| **Day 15** | Oracle 종합 정리 및 데이터베이스 운영·관리 | DBMS·아키텍처, SQL·객체, ERD·정규화, PK·FK·INDEX, JDBC·DAO, ACID·동시성, Isolation Level, 사용자·ROLE, Data Pump, RMAN, ARCHIVELOG |
 
 
 ---
@@ -9163,6 +9164,916 @@ public void processOrder() throws Exception {
 
 </details>
 
+
+---
+
+## Day15. Oracle 종합 정리 및 데이터베이스 운영·관리
+
+<details>
+<summary>📖 핵심 내용 보기</summary>
+
+### 🎯 학습 목표
+
+Oracle 데이터베이스의 설계·SQL·JDBC·트랜잭션을 종합적으로 복습하고, Oracle 내부 아키텍처와 동시성 제어, 사용자 권한, 백업·복구의 기본 원리를 이해한다.
+
+### 1. 데이터베이스 시스템과 Oracle 아키텍처
+
+**DBMS(Database Management System)**는 데이터 저장·조회·변경뿐 아니라 동시성, 무결성, 보안, 장애 복구를 관리하는 소프트웨어이다.
+
+**파일 시스템과 DBMS 비교**
+
+| 구분 | 파일 시스템 | DBMS |
+|---|---|---|
+| 데이터 중복 | 발생하기 쉬움 | 중복 최소화 가능 |
+| 무결성 | 프로그램에서 직접 관리 | 제약조건 제공 |
+| 동시성 | 별도 구현 필요 | 트랜잭션·잠금 관리 |
+| 보안 | 파일 접근 권한 중심 | 사용자·객체 권한 관리 |
+| 복구 | 별도 처리 필요 | 백업·로그·복구 기능 제공 |
+
+**Oracle의 주요 구성 요소**
+
+| 구성 요소 | 역할 |
+|---|---|
+| Instance | 데이터베이스를 관리하는 메모리와 프로세스 |
+| SGA | 여러 프로세스가 공유하는 메모리 |
+| PGA | 개별 서버·백그라운드 프로세스의 작업 메모리 |
+| Tablespace | 데이터 저장 공간을 관리하는 논리적 단위 |
+| Data File | 실제 데이터를 저장하는 물리적 파일 |
+| Control File | 데이터베이스의 구조와 상태 정보 기록 |
+| Redo Log | 데이터 변경에 대한 복구용 기록 |
+
+**Oracle 내부 구조**
+
+```text
+Oracle Database System
+        │
+        ├── Instance
+        │     ├── SGA (공유 메모리)
+        │     │     ├── Database Buffer Cache
+        │     │     ├── Shared Pool
+        │     │     └── 기타 메모리 영역
+        │     │
+        │     ├── PGA (프로세스별 메모리)
+        │     └── Background Processes
+        │
+        └── Database (물리적 저장 영역)
+              ├── Data Files
+              ├── Control Files
+              └── Redo Log Files
+```
+
+**SGA 주요 영역**
+
+- Database Buffer Cache: 데이터 블록을 메모리에 캐싱한다.
+- Shared Pool: SQL 실행에 필요한 공유 정보와 라이브러리 캐시 등을 관리한다.
+- 기타 영역: 설정에 따라 추가 메모리 풀이 사용될 수 있다.
+
+**핵심**
+
+- Instance와 Database는 서로 다른 개념이다.
+- Instance는 메모리와 프로세스를 통해 데이터베이스를 관리한다.
+- Tablespace는 논리적 저장 단위이고 Data File은 물리적 파일이다.
+- Redo Log는 장애 발생 시 데이터 복구에 중요한 역할을 한다.
+
+### 2. SQL 명령어 전체 정리
+
+SQL은 관계형 데이터베이스를 정의·조회·변경·제어하기 위한 언어이다.
+
+**SQL 명령어 분류**
+
+| 구분 | 주요 명령어 | 역할 |
+|---|---|---|
+| DDL | CREATE, ALTER, DROP, TRUNCATE | 데이터베이스 객체 정의 |
+| DML | INSERT, UPDATE, DELETE, MERGE | 데이터 변경 |
+| DQL | SELECT | 데이터 조회 |
+| DCL | GRANT, REVOKE | 권한 관리 |
+| TCL | COMMIT, ROLLBACK, SAVEPOINT | 트랜잭션 제어 |
+
+※ SELECT는 분류 방식에 따라 DML에 포함하거나 DQL로 구분한다.
+
+**SELECT 기본 구조**
+
+```sql
+SELECT 컬럼, 집계함수(컬럼)
+FROM 테이블
+WHERE 조건
+GROUP BY 그룹컬럼
+HAVING 그룹조건
+ORDER BY 정렬컬럼;
+```
+
+**논리적 처리 순서**
+
+```text
+FROM
+  ↓
+WHERE
+  ↓
+GROUP BY
+  ↓
+HAVING
+  ↓
+SELECT
+  ↓
+ORDER BY
+```
+
+**주요 조회 기능**
+
+| 기능 | 역할 |
+|---|---|
+| WHERE | 개별 행 검색 |
+| JOIN | 여러 테이블 연결 |
+| GROUP BY | 그룹별 집계 |
+| HAVING | 집계 결과 필터링 |
+| Subquery | 다른 SELECT 결과 활용 |
+| ORDER BY | 결과 정렬 |
+
+**JOIN과 GROUP BY 종합 예제**
+
+```sql
+SELECT
+    D.DEPTNO,
+    D.DNAME,
+    COUNT(E.EMPNO) AS EMP_COUNT,
+    ROUND(AVG(E.SAL), 2) AS AVG_SAL
+FROM DEPT D
+LEFT JOIN EMP E
+    ON D.DEPTNO = E.DEPTNO
+GROUP BY D.DEPTNO, D.DNAME
+HAVING COUNT(E.EMPNO) >= 1
+ORDER BY AVG_SAL DESC;
+```
+
+**핵심**
+
+- WHERE는 GROUP BY 이전에 개별 행을 필터링한다.
+- HAVING은 집계된 그룹에 조건을 적용한다.
+- LEFT JOIN은 왼쪽 테이블의 행을 유지한다.
+- COUNT(컬럼)는 NULL 값을 제외한다.
+- ORDER BY가 없으면 결과 순서를 보장하지 않는다.
+
+**데이터 변경 시 주의사항**
+
+```sql
+-- 먼저 변경 대상을 조회
+SELECT *
+FROM EMP
+WHERE EMPNO = 7369;
+
+-- 동일한 조건으로 수정
+UPDATE EMP
+SET SAL = SAL + 100
+WHERE EMPNO = 7369;
+```
+
+- UPDATE·DELETE 전 동일한 WHERE 조건으로 SELECT를 실행하여 대상을 확인한다.
+- INSERT에서는 컬럼명을 명시하는 습관이 좋다.
+- SELECT * 대신 필요한 컬럼을 명시하면 데이터 전달량과 구조 변경 영향을 줄일 수 있다.
+
+### 3. 주요 데이터베이스 객체와 DDL
+
+테이블 외에도 Oracle은 조회 재사용, 번호 생성, 검색 최적화를 위한 객체를 제공한다.
+
+**주요 객체**
+
+| 객체 | 역할 | 대표 문법 |
+|---|---|---|
+| TABLE | 실제 데이터 저장 | CREATE TABLE |
+| VIEW | SELECT 정의 저장 | CREATE VIEW |
+| SEQUENCE | 순차적인 숫자 생성 | CREATE SEQUENCE |
+| INDEX | 데이터 검색 최적화 | CREATE INDEX |
+| SYNONYM | 객체의 별칭 | CREATE SYNONYM |
+
+**VIEW**
+
+```sql
+CREATE OR REPLACE VIEW V_HIGH_SAL AS
+SELECT EMPNO, ENAME, SAL
+FROM EMP
+WHERE SAL >= 3000;
+```
+
+- 일반 VIEW는 조회 결과가 아니라 SELECT 정의를 저장한다.
+- 복잡한 조회문의 재사용과 데이터 접근 범위 제한에 활용한다.
+
+**SEQUENCE**
+
+```sql
+CREATE SEQUENCE ORDER_SEQ
+START WITH 1
+INCREMENT BY 1
+NOCYCLE;
+
+SELECT ORDER_SEQ.NEXTVAL
+FROM DUAL;
+```
+
+- NEXTVAL은 다음 번호를 생성한다.
+- CURRVAL은 현재 세션에서 마지막으로 생성한 값을 반환한다.
+- ROLLBACK해도 사용한 번호는 되돌아가지 않는다.
+- SEQUENCE는 번호가 빈틈없이 연속되는 것을 보장하지 않는다.
+
+**INDEX**
+
+```sql
+CREATE INDEX IDX_EMP_DEPT_SAL
+ON EMP(DEPTNO, SAL);
+```
+
+- B-Tree 인덱스는 일반적인 검색과 범위 조회에 활용된다.
+- 복합 인덱스는 컬럼 순서가 중요하다.
+- 인덱스가 많으면 INSERT·UPDATE·DELETE 비용이 증가할 수 있다.
+- 실제 인덱스 사용 여부는 옵티마이저와 실행 계획에 따라 결정된다.
+
+**DELETE·TRUNCATE·DROP 비교**
+
+| 구분 | DELETE | TRUNCATE | DROP |
+|---|---|---|---|
+| 명령어 | DML | DDL | DDL |
+| WHERE | 가능 | 불가능 | 불가능 |
+| 데이터 삭제 | 일부 또는 전체 | 전체 | 전체 |
+| 테이블 구조 | 유지 | 유지 | 삭제 |
+| 일반적인 ROLLBACK | COMMIT 전 가능 | 불가능 | 불가능 |
+
+**주의사항**
+
+Oracle에서 DDL은 일반적으로 암묵적인 COMMIT을 발생시킨다. 따라서 운영 DB의 DROP·TRUNCATE·ALTER 실행 전에는 영향 범위를 확인해야 한다.
+
+### 4. 데이터베이스 설계와 ERD
+
+데이터베이스 설계는 현실의 업무 요구사항을 관계형 데이터 구조로 변환하는 과정이다.
+
+**설계 5단계**
+
+| 단계 | 핵심 내용 | 결과물 |
+|---|---|---|
+| 요구사항 분석 | 사용자 기능·데이터 파악 | 요구사항 명세서 |
+| 벤치마킹 | 기존 서비스 분석 | 기능 비교 및 설계 방향 |
+| 개념적 설계 | Entity·Relationship 정의 | ERD |
+| 논리적 설계 | Table·PK·FK·정규화 | 관계형 스키마 |
+| 물리적 설계 | 자료형·제약조건·INDEX | Oracle DDL |
+
+**ER 모델 구성 요소**
+
+| 요소 | 의미 |
+|---|---|
+| Entity | 관리할 데이터 대상 |
+| Attribute | 개체의 속성 |
+| Relationship | 개체 사이의 관계 |
+| Identifier | 데이터를 구분하는 식별자 |
+| Cardinality | 관계에서 연결 가능한 개수 |
+
+**관계의 종류**
+
+| 관계 | 예시 | 구현 방식 |
+|---|---|---|
+| 1:1 | 회원 ↔ 회원 상세 | FK 및 UNIQUE 등 |
+| 1:N | 회원 → 주문 | N쪽 테이블에 FK |
+| N:M | 주문 ↔ 상품 | 중간 테이블 생성 |
+
+**쇼핑몰 ERD 구조**
+
+```text
+MEMBER (회원)
+  MEMBER_ID (PK)
+        │
+        │ 1:N
+        ▼
+ORDERS (주문)
+  ORDER_ID  (PK)
+  MEMBER_ID (FK)
+        │
+        │ 1:N
+        ▼
+ORDER_DETAIL (주문상세)
+  DETAIL_ID  (PK)
+  ORDER_ID   (FK)
+  PRODUCT_ID (FK)
+  QUANTITY
+  UNIT_PRICE
+        │
+        │ N:1
+        ▼
+PRODUCT (상품)
+  PRODUCT_ID (PK)
+  NAME
+  PRICE
+  STOCK
+```
+
+**핵심**
+
+- 회원 한 명은 여러 주문을 생성할 수 있다.
+- 주문 하나에는 여러 상품이 포함될 수 있다.
+- 주문과 상품의 N:M 관계는 ORDER_DETAIL로 해소한다.
+- 각 테이블은 PK로 식별하고 FK로 관계를 유지한다.
+
+**주요 제약조건**
+
+| 제약조건 | 역할 |
+|---|---|
+| PRIMARY KEY | 행의 고유 식별 |
+| FOREIGN KEY | 참조 무결성 유지 |
+| UNIQUE | 중복값 제한 |
+| NOT NULL | NULL 입력 금지 |
+| CHECK | 비즈니스 조건 검사 |
+| DEFAULT | 입력 생략 시 기본값 제공 |
+
+### 5. 정규화와 데이터 무결성
+
+정규화는 데이터 중복으로 발생하는 이상 현상을 줄이기 위해 관계형 테이블을 분해하는 과정이다.
+
+**3대 이상 현상**
+
+| 이상 현상 | 설명 |
+|---|---|
+| 삽입 이상 | 데이터를 독립적으로 추가하기 어려움 |
+| 수정 이상 | 중복 정보의 일부만 변경되어 불일치 |
+| 삭제 이상 | 데이터를 삭제하며 다른 정보까지 손실 |
+
+**정규화 단계**
+
+| 정규형 | 핵심 원칙 |
+|---|---|
+| 1NF | 원자값 확보 |
+| 2NF | 부분 함수 종속 제거 |
+| 3NF | 불필요한 이행적 함수 종속 제거 |
+| BCNF | 모든 비자명 함수 종속의 결정자가 슈퍼키 |
+
+**쇼핑몰 정규화 흐름**
+
+```text
+[정규화 전]
+
+ORDER
+ ├── 주문번호
+ ├── 회원명
+ ├── 상품목록
+ └── 상품가격
+
+        ▼ 1NF
+
+상품목록을 개별 행으로 분리
+
+        ▼ 2NF
+
+상품명 등 상품 고유 정보를
+PRODUCT 테이블로 분리
+
+        ▼ 3NF
+
+회원 정보와 주문 정보를
+각각 독립된 테이블로 분리
+
+        ▼
+
+MEMBER
+ORDERS
+PRODUCT
+ORDER_DETAIL
+```
+
+**함수 종속성 예제**
+
+```text
+PRODUCT_ID → PRODUCT_NAME
+
+ORDER_ID → MEMBER_ID
+
+(ORDER_ID, PRODUCT_ID) → QUANTITY
+```
+
+**정규화 설계의 핵심**
+
+- 서로 다른 업무 개념을 하나의 테이블에 불필요하게 혼합하지 않는다.
+- 독립적인 정보는 별도의 테이블로 관리한다.
+- 분리된 테이블은 PK와 FK로 연결한다.
+- 정규화 이후에도 실제 조회 성능에 맞는 INDEX 설계가 필요하다.
+
+**실무 예외 — 주문 당시 가격 보존**
+
+현재 상품 가격은 변경될 수 있으므로 주문 당시의 단가를 ORDER_DETAIL.UNIT_PRICE 등에 별도로 저장할 수 있다.
+
+이는 단순히 데이터를 중복 저장하는 것이 아니라, **과거 거래 시점의 정보를 보존하기 위한 업무 요구사항**이다.
+
+### 6. 트랜잭션과 ACID
+
+트랜잭션(Transaction)은 여러 SQL 작업을 하나의 논리적인 업무 단위로 처리하는 기능이다.
+
+**ACID 4가지 특성**
+
+| 특성 | 의미 |
+|---|---|
+| Atomicity(원자성) | 모두 성공하거나 모두 취소 |
+| Consistency(일관성) | 데이터 무결성 규칙 유지 |
+| Isolation(격리성) | 동시 트랜잭션 사이의 간섭 제어 |
+| Durability(지속성) | COMMIT한 변경 내용 보존 |
+
+**주요 트랜잭션 명령어**
+
+| 명령어 | 역할 |
+|---|---|
+| COMMIT | 변경 사항 확정 |
+| ROLLBACK | 미확정 변경 취소 |
+| SAVEPOINT | 중간 복귀 지점 설정 |
+| ROLLBACK TO | 지정한 지점까지 변경 취소 |
+
+**SAVEPOINT 예제**
+
+```sql
+UPDATE EMP
+SET SAL = SAL + 100
+WHERE EMPNO = 7369;
+
+SAVEPOINT SP1;
+
+UPDATE EMP
+SET SAL = SAL + 200
+WHERE EMPNO = 7499;
+
+-- 두 번째 UPDATE 취소
+ROLLBACK TO SP1;
+
+-- 첫 번째 UPDATE 확정
+COMMIT;
+```
+
+**주문 처리 트랜잭션**
+
+```text
+주문 요청
+    │
+    ▼
+주문 정보 INSERT
+    │
+    ▼
+주문 상세 INSERT
+    │
+    ▼
+상품 재고 UPDATE
+    │
+    ▼
+  전체 성공?
+   │      │
+  Yes     No
+   │      │
+   ▼      ▼
+ COMMIT  ROLLBACK
+```
+
+**핵심**
+
+- 주문 등록과 재고 차감이 하나의 업무라면 같은 트랜잭션으로 처리한다.
+- 중간에 오류가 발생하면 ROLLBACK하여 미완성 데이터를 남기지 않는다.
+- SAVEPOINT는 트랜잭션 내부의 일부 변경을 되돌릴 때 사용한다.
+- DDL은 일반적인 DML 트랜잭션처럼 ROLLBACK되지 않는다.
+
+### 7. 동시성 제어와 트랜잭션 격리 수준
+
+여러 사용자가 같은 데이터에 동시에 접근하면 충돌이나 데이터 불일치가 발생할 수 있다.
+
+**대표적인 동시성 문제**
+
+| 문제 | 의미 |
+|---|---|
+| Dirty Read | 다른 트랜잭션의 미확정 변경을 읽음 |
+| Non-Repeatable Read | 같은 행을 다시 조회했을 때 값이 달라짐 |
+| Phantom Read | 같은 조건으로 다시 조회했을 때 결과 행 집합이 달라짐 |
+| Lost Update | 한 트랜잭션의 변경이 다른 변경에 의해 덮어써짐 |
+
+**일반적인 SQL 격리 수준**
+
+| 격리 수준 | 기본 개념 |
+|---|---|
+| READ UNCOMMITTED | 미확정 데이터 읽기를 허용하는 수준 |
+| READ COMMITTED | 확정된 데이터만 조회 |
+| REPEATABLE READ | 동일 행의 반복 조회 일관성 강화 |
+| SERIALIZABLE | 직렬 실행과 동등한 결과를 목표로 하는 수준 |
+
+**Oracle에서 사용하는 격리 방식**
+
+Oracle은 일반적인 표준 SQL 격리 수준 표와 달리 주로 다음 방식을 지원한다.
+
+| 격리 방식 | 특징 |
+|---|---|
+| READ COMMITTED | 기본값, 문장 단위의 일관된 읽기 |
+| SERIALIZABLE | 트랜잭션 단위의 일관된 관점 제공 |
+| READ ONLY | 읽기 전용 트랜잭션에서 일관된 조회 |
+
+※ READ UNCOMMITTED와 REPEATABLE READ는 Oracle에서 독립적인 격리 수준으로 제공되지 않는다.
+
+**SELECT FOR UPDATE**
+
+```sql
+SELECT PRODUCT_ID, STOCK
+FROM PRODUCT
+WHERE PRODUCT_ID = 1001
+FOR UPDATE;
+```
+
+**역할**
+
+- 조회 대상 행에 잠금을 설정한다.
+- 다른 트랜잭션의 충돌하는 변경 작업은 잠금 해제를 기다릴 수 있다.
+- 일반적인 트랜잭션 종료 시 잠금이 해제된다.
+
+**재고 차감 SQL 예제**
+
+```sql
+UPDATE PRODUCT
+SET STOCK = STOCK - 1
+WHERE PRODUCT_ID = 1001
+  AND STOCK >= 1;
+```
+
+- 재고가 1개 이상인 경우에만 차감한다.
+- SQL 실행 후 영향받은 행 수를 검사한다.
+- 0행이면 상품이 없거나 재고가 부족한 경우 등을 처리한다.
+
+**주의사항**
+
+- 동시성 제어는 단순히 잠금을 많이 사용하는 것이 아니다.
+- 잠금 대기, 교착 상태, 처리량 등을 함께 고려한다.
+- Oracle의 SERIALIZABLE에서는 충돌로 직렬화 오류가 발생할 수 있으며 재시도 정책이 필요할 수 있다.
+- Spring의 @Transactional도 비즈니스 로직에 맞는 격리 수준과 예외 정책을 검토해야 한다.
+
+### 8. JDBC·DAO와 트랜잭션 관리
+
+JDBC는 Java 애플리케이션이 데이터베이스에 연결하고 SQL을 실행하기 위한 표준 API이다.
+
+**JDBC 처리 과정**
+
+```text
+Java Application
+       │
+       ▼
+JDBC Driver 준비
+       │
+       ▼
+Connection 생성
+       │
+       ▼
+PreparedStatement 생성
+       │
+       ▼
+SQL 실행
+       │
+       ▼
+ResultSet 처리
+       │
+       ▼
+자원 해제
+```
+
+**주요 JDBC 객체**
+
+| 객체 | 역할 |
+|---|---|
+| DriverManager | Connection 생성 |
+| Connection | DB 연결·트랜잭션 관리 |
+| PreparedStatement | 바인딩 기반 SQL 실행 |
+| ResultSet | SELECT 결과 처리 |
+| SQLException | JDBC 오류 처리 |
+
+**DAO·VO·DBUtil 구조**
+
+| 구성 요소 | 역할 |
+|---|---|
+| VO / DTO | 데이터 저장 및 전달 |
+| DAO | SQL 실행과 결과 변환 |
+| DBUtil | 공통 DB 연결 기능 |
+| Service | 비즈니스 로직과 트랜잭션 관리 |
+
+**프로그램 구조**
+
+```text
+Client
+   │
+   ▼
+Controller / UI
+   │
+   ▼
+Service
+   │
+   ▼
+DAO / Repository
+   │
+   ├── DBUtil
+   │     └── Connection
+   │
+   ▼
+Oracle Database
+```
+
+**여러 DAO를 하나의 트랜잭션으로 처리**
+
+```java
+try (Connection conn = DBUtil.getConnection()) {
+
+    conn.setAutoCommit(false);
+
+    try {
+        // 동일한 Connection으로 여러 DB 작업 수행
+        orderDAO.insertOrder(conn);
+        orderDAO.insertDetail(conn);
+        productDAO.decreaseStock(conn);
+
+        conn.commit();
+
+    } catch (SQLException | RuntimeException e) {
+        conn.rollback();
+        throw e;
+    }
+}
+```
+
+※ 위 코드는 Service 내부의 트랜잭션 관리 예제이다. DAO 메서드와 DBUtil은 별도로 구현해야 한다.
+
+**중요한 설계 원칙**
+
+- 여러 SQL을 하나의 트랜잭션으로 묶으려면 동일한 Connection에서 처리한다.
+- DAO마다 독립적인 Connection을 생성하면 하나의 JDBC 로컬 트랜잭션으로 묶이지 않는다.
+- DAO 객체의 재사용과 Connection의 전역 공유는 다른 문제이다.
+- DAO를 싱글톤으로 구성할 수 있지만 반드시 싱글톤이어야 하는 것은 아니다.
+- 여러 스레드가 사용하는 DAO에서는 요청별 데이터를 공유 필드에 저장하지 않도록 주의한다.
+- Connection은 작업 또는 트랜잭션 범위에 맞게 관리한다.
+
+**Spring Boot와의 연결**
+
+Spring에서는 @Transactional을 이용하여 비즈니스 작업의 트랜잭션 경계를 관리할 수 있다.
+
+```java
+@Transactional
+public void createOrder(OrderRequest request) {
+
+    orderDAO.insertOrder(request);
+    orderDAO.insertDetail(request);
+    productDAO.decreaseStock(request);
+}
+```
+
+※ 구조 설명용 예제이며 DAO 메서드 구현은 생략했다.
+
+**주의사항**
+
+- 기본 설정에서 RuntimeException과 Error는 롤백 대상이다.
+- 예외를 내부에서 처리한 뒤 정상 종료하면 COMMIT될 수 있다.
+- 여러 DAO가 동일한 트랜잭션에 참여하도록 설정해야 한다.
+- 트랜잭션 경계는 일반적으로 비즈니스 작업을 담당하는 Service에서 관리한다.
+
+### 9. 데이터베이스 보안과 사용자 권한 관리
+
+DBA(Database Administrator)는 데이터베이스의 운영·성능·보안·백업·복구 등을 관리하는 역할이다.
+
+**주요 관리 업무**
+
+| 업무 | 주요 내용 |
+|---|---|
+| 모니터링 | 시스템 상태·사용량·성능 확인 |
+| 성능 관리 | SQL·INDEX·저장 공간 최적화 |
+| 보안 관리 | 계정·권한·접근 제어 |
+| 백업 관리 | 백업 정책 수립 및 실행 |
+| 장애 복구 | 장애 원인 분석 및 데이터 복구 |
+
+**권한의 종류**
+
+| 구분 | 설명 | 예시 |
+|---|---|---|
+| System Privilege | 시스템 작업 권한 | CREATE SESSION, CREATE TABLE |
+| Object Privilege | 특정 객체 접근 권한 | SELECT, INSERT, UPDATE, DELETE |
+| ROLE | 여러 권한을 묶은 그룹 | APP_READ_ROLE |
+
+**GRANT와 REVOKE**
+
+```sql
+-- 객체 조회 권한 부여
+GRANT SELECT ON PRODUCT
+TO TEST_USER;
+
+-- 권한 회수
+REVOKE SELECT ON PRODUCT
+FROM TEST_USER;
+```
+
+※ 객체 소유자 또는 적절한 권한을 가진 계정에서 실행해야 한다.
+
+**ROLE 생성 및 부여**
+
+```sql
+-- ROLE 생성
+CREATE ROLE APP_READ_ROLE;
+
+-- ROLE에 권한 추가
+GRANT SELECT ON PRODUCT
+TO APP_READ_ROLE;
+
+-- 사용자에게 ROLE 부여
+GRANT APP_READ_ROLE
+TO TEST_USER;
+```
+
+**권한 관리 구조**
+
+```text
+SELECT 권한
+INSERT 권한
+UPDATE 권한
+     │
+     ▼
+    ROLE
+     │
+     ▼
+  사용자
+```
+
+**핵심**
+
+- GRANT는 권한 부여, REVOKE는 권한 회수이다.
+- 시스템 권한과 객체 권한은 구분해야 한다.
+- ROLE은 여러 사용자에게 공통 권한을 관리할 때 유용하다.
+- 최소 권한 원칙에 따라 업무에 필요한 권한만 부여한다.
+
+### 10. Oracle 백업·복구 및 시스템 점검
+
+백업과 복구는 데이터 손실, 시스템 장애, 잘못된 변경 등에 대응하기 위한 데이터베이스 운영의 필수 기능이다.
+
+**논리적 백업과 물리적 백업**
+
+| 구분 | 논리적 백업 | 물리적 백업 |
+|---|---|---|
+| 주요 도구 | Data Pump(EXPDP·IMPDP) | RMAN |
+| 대상 | 테이블·스키마 등의 논리적 객체 | 데이터 파일·제어 파일 등 |
+| 주요 활용 | 데이터 이관·논리적 복원 | 장애 복구·전체 DB 복구 |
+| 특징 | 객체와 데이터의 추출·적재 | 물리적 복구에 필요한 백업 관리 |
+
+**Data Pump**
+
+- EXPDP: Oracle 객체와 데이터를 덤프 파일로 내보낸다.
+- IMPDP: 덤프 파일의 객체와 데이터를 데이터베이스로 가져온다.
+- 데이터 이관과 특정 스키마·테이블 복원 등에 사용한다.
+
+**RMAN(Recovery Manager)**
+
+Oracle 데이터베이스의 물리적 백업과 복구를 관리하는 도구이다.
+
+**주요 명령어**
+
+| 명령어 | 역할 |
+|---|---|
+| BACKUP DATABASE | 데이터베이스 백업 |
+| LIST BACKUP SUMMARY | 백업 목록 확인 |
+| RESTORE | 백업에서 파일 복원 |
+| RECOVER | 복구 로그 등을 적용해 일관된 상태로 복구 |
+
+**ARCHIVELOG**
+
+Oracle의 온라인 Redo Log를 보관하는 모드와 관련된 기능이다.
+
+- Redo Log는 데이터 변경에 관한 기록을 보관한다.
+- ARCHIVELOG 모드에서는 재사용될 Redo Log를 아카이브할 수 있다.
+- 백업과 Archived Redo Log를 이용하면 복구 가능한 시점을 확대할 수 있다.
+- ARCHIVELOG 모드 자체가 백업을 대신하는 것은 아니다.
+
+**백업 및 복구 흐름**
+
+```text
+장애 발생
+    │
+    ▼
+백업 상태 확인
+    │
+    ▼
+복구 대상과 시점 결정
+    │
+    ▼
+RESTORE
+(백업 파일에서 복원)
+    │
+    ▼
+RECOVER
+(필요한 변경 로그 적용)
+    │
+    ▼
+데이터 정합성 검증
+    │
+    ▼
+서비스 정상화
+```
+
+**Oracle 시스템 점검 SQL**
+
+```sql
+-- 데이터베이스 상태
+SELECT NAME, OPEN_MODE
+FROM V$DATABASE;
+
+-- 사용자 계정 상태
+SELECT USERNAME, ACCOUNT_STATUS
+FROM DBA_USERS;
+
+-- 시스템 권한 부여 현황
+SELECT GRANTEE, PRIVILEGE
+FROM DBA_SYS_PRIVS;
+```
+
+※ V$DATABASE 및 DBA_* 뷰는 실행 계정에 적절한 조회 권한이 있어야 한다.
+
+**아카이브 로그 상태 확인(SQL*Plus)**
+
+```text
+ARCHIVE LOG LIST;
+```
+
+**운영 시 주의사항**
+
+- Data Pump의 논리적 덤프만으로 모든 물리적 장애 복구 요구를 충족할 수는 없다.
+- 실제 복구 요구사항에 따라 RMAN 백업과 아카이브 로그 관리가 필요하다.
+- 백업 파일은 운영 데이터와 별도로 안전하게 보관한다.
+- 백업 성공 여부뿐 아니라 실제 복원·복구 가능 여부를 정기적으로 테스트한다.
+- 운영 데이터베이스의 RESTORE·RECOVER 명령은 복구 계획과 절차를 확인한 뒤 실행해야 한다.
+
+### 11. 데이터베이스 실무 설계·운영 원칙
+
+강의자료에서 강조한 실무 원칙을 데이터베이스 개발과 운영 관점에서 정리한다.
+
+**핵심 체크리스트**
+
+| 영역 | 실무 원칙 |
+|---|---|
+| 요구사항 | 개발 전에 기능과 데이터 관계를 정의 |
+| 데이터 모델링 | ERD에서 PK·FK와 참여 관계 확인 |
+| 정규화 | 중복 데이터와 이상 현상 최소화 |
+| INSERT | 컬럼명을 명시하여 구조 변경에 대비 |
+| UPDATE·DELETE | 동일한 조건의 SELECT로 대상 확인 |
+| INDEX | 조회 패턴과 실행 계획을 확인한 뒤 설계 |
+| SEQUENCE | 번호의 고유성과 연속성을 구분 |
+| JDBC | PreparedStatement와 자원 해제 준수 |
+| 트랜잭션 | 하나의 업무에 속한 SQL을 동일한 트랜잭션으로 처리 |
+| 보안 | ROLE과 최소 권한 원칙 적용 |
+| 백업 | 정기 백업과 복원 테스트 수행 |
+
+**전체 업무 처리 구조**
+
+```text
+사용자 요구사항
+       │
+       ▼
+기능 및 화면 설계
+       │
+       ▼
+ERD / 정규화
+       │
+       ▼
+Oracle 테이블·제약조건 생성
+       │
+       ▼
+DAO / Repository 구현
+       │
+       ▼
+Service 트랜잭션 처리
+       │
+       ▼
+보안·성능·백업 관리
+       │
+       ▼
+안정적인 서비스 운영
+```
+
+**핵심**
+
+좋은 데이터베이스 시스템은 SQL을 작성하는 것에서 끝나지 않는다.
+
+요구사항에 적합한 구조를 설계하고, 데이터 무결성과 트랜잭션을 보장하며, 운영 중의 성능·보안·장애 복구까지 고려해야 한다.
+
+### ✅ Day15 핵심 정리
+
+- DBMS는 데이터 저장·조회뿐 아니라 무결성·동시성·보안·복구를 관리한다.
+- Oracle Instance는 메모리와 프로세스로 구성되며 Database는 실제 데이터 저장 파일들을 포함한다.
+- SGA는 공유 메모리, PGA는 프로세스별 작업 메모리이다.
+- Tablespace는 논리적 저장 단위, Data File은 물리적 저장 파일이다.
+- SQL은 DDL·DML·DQL·DCL·TCL로 구분할 수 있다.
+- VIEW는 조회 정의, SEQUENCE는 번호 생성, INDEX는 검색 최적화에 사용한다.
+- 데이터베이스 설계는 요구사항 분석에서 개념적·논리적·물리적 설계로 이어진다.
+- PK는 고유 식별, FK는 참조 무결성 관리에 사용한다.
+- N:M 관계는 중간 테이블을 이용해 표현한다.
+- 1NF는 원자성, 2NF는 부분 함수 종속 제거, 3NF는 불필요한 이행적 종속 제거가 핵심이다.
+- 트랜잭션은 여러 SQL을 하나의 논리적 작업 단위로 처리한다.
+- ACID는 원자성·일관성·격리성·지속성을 의미한다.
+- COMMIT은 변경 확정, ROLLBACK은 미확정 변경 취소, SAVEPOINT는 중간 복구 지점 설정이다.
+- Oracle DDL은 일반적으로 암묵적인 COMMIT을 발생시킨다.
+- 동시성 문제를 이해하고 필요에 따라 FOR UPDATE 등의 잠금을 활용한다.
+- Oracle의 주요 트랜잭션 격리 수준은 READ COMMITTED와 SERIALIZABLE이다.
+- JDBC는 Java와 Oracle을 연결하는 표준 API이다.
+- PreparedStatement는 SQL과 사용자 입력값을 분리하여 안전한 SQL 실행에 도움을 준다.
+- DAO는 데이터 접근을 담당하고 Service는 비즈니스 로직과 트랜잭션 경계를 관리할 수 있다.
+- DAO 객체 공유와 Connection 공유는 다른 개념이다.
+- GRANT·REVOKE·ROLE은 데이터베이스 권한 관리에 사용한다.
+- Data Pump는 논리적 데이터 추출·적재, RMAN은 물리적 백업·복구에 사용한다.
+- ARCHIVELOG는 아카이브된 Redo Log를 활용한 복구에 중요한 역할을 한다.
+- 안정적인 데이터베이스 운영을 위해서는 올바른 설계와 백업·복원 테스트가 모두 중요하다.
+
+</details>
 
 
 
