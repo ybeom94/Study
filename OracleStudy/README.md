@@ -24,6 +24,7 @@ Oracle Database와 관계형 데이터베이스의 기초를 학습하고, 데�
 | **Day 14** | 데이터베이스 설계 종합 및 Oracle 트랜잭션 | 요구사항 분석, ERD·PK·FK, 1NF·2NF·3NF, 물리적 설계, Transaction, ACID, COMMIT·ROLLBACK·SAVEPOINT, DDL 암묵적 COMMIT, DELETE·TRUNCATE, @Transactional |
 | **Day 15** | Oracle 종합 정리 및 데이터베이스 운영·관리 | DBMS·아키텍처, SQL·객체, ERD·정규화, PK·FK·INDEX, JDBC·DAO, ACID·동시성, Isolation Level, 사용자·ROLE, Data Pump, RMAN, ARCHIVELOG |
 | **Day 16** | Java 람다·Stream API와 Oracle 연동 프로젝트 설계 | Lambda, Functional Interface, Predicate·Consumer·Supplier·Function, Method Reference, Stream, filter·map·sorted·collect·groupingBy, JDBC·DAO·VO, Swing MVC, ERD, Transaction, 프로젝트 요구사항 |
+| **Day 17** | Java Swing 쇼핑몰 프로젝트 설계 | 요구사항 분석, Use Case, MVC, ERD, JDBC, Swing, Transaction, 보안·테스트 |
 
 
 ---
@@ -11170,7 +11171,287 @@ sequenceDiagram
 </details>
 
 
+---
 
+## Day17. Java Swing 쇼핑몰 프로젝트 설계
+
+<details>
+<summary>📖 핵심 내용 보기</summary>
+
+### 🎯 학습 목표
+
+Java Swing·JDBC·Oracle을 이용한 쇼핑몰 프로젝트의 요구사항을 분석하고, MVC 아키텍처와 ERD를 설계한다. 또한 주문 처리 트랜잭션과 데이터베이스 연동 흐름을 이해한다.
+
+### 1. 프로젝트 개요 및 요구사항
+
+**개발 환경**
+
+| 구분 | 기술 |
+|---|---|
+| Language | Java 17 이상 |
+| GUI | Java Swing |
+| Database | Oracle 21c |
+| DB Connection | JDBC |
+| Architecture | MVC, Service, DAO, DTO |
+
+**주요 기능**
+
+| 고객 | 관리자 |
+|---|---|
+| 회원가입·로그인 | 회원 관리 |
+| 상품 조회·검색 | 상품 등록·수정·삭제 |
+| 장바구니 관리 | 재고 관리 |
+| 주문·결제 | 주문·배송 관리 |
+| 주문 내역·리뷰 | 매출 통계·리뷰 관리 |
+
+**설계 흐름**
+
+```text
+요구사항 분석
+    ↓
+Use Case 및 업무 흐름도
+    ↓
+ERD 및 DB 설계
+    ↓
+JDBC·DAO 구현
+    ↓
+Swing UI 구현
+    ↓
+트랜잭션 및 통합 테스트
+```
+
+### 2. MVC 아키텍처와 계층 분리
+
+MVC는 화면, 제어, 데이터 처리의 책임을 분리하는 설계 패턴이다.
+
+**전체 구조**
+
+```text
+User
+  ↓
+View (Swing)
+  ↓
+Controller
+  ↓
+Service
+  ↓
+DAO (JDBC)
+  ↓
+Oracle DB
+```
+
+| 계층 | 역할 |
+|---|---|
+| View | 화면 출력·사용자 입력 |
+| Controller | 이벤트 수신 및 요청 전달 |
+| Service | 비즈니스 로직·트랜잭션 관리 |
+| DAO | SQL 실행 및 결과 처리 |
+| DTO / VO | 데이터 전달 |
+| DBUtil | DB 연결 관리 |
+
+**핵심**
+
+- UI에서 직접 SQL을 실행하지 않는다.
+- DAO는 데이터 접근에 집중한다.
+- Service는 업무 처리 순서와 트랜잭션을 관리한다.
+
+### 3. 데이터베이스 설계 및 ERD
+
+**쇼핑몰 핵심 테이블 10개**
+
+| 테이블 | 역할 |
+|---|---|
+| MEMBER | 회원 정보 |
+| CATEGORY | 상품 카테고리 |
+| PRODUCT | 상품·가격·재고 |
+| CART | 장바구니 |
+| CART_DETAIL | 장바구니 상품 |
+| ORDERS | 주문 정보 |
+| ORDER_DETAIL | 주문 상품·수량·가격 |
+| PAYMENT | 결제 정보 |
+| DELIVERY | 배송 정보 |
+| REVIEW | 구매 리뷰 |
+
+**주요 테이블 관계**
+
+```text
+MEMBER (1) ─── (N) ORDERS
+                    │
+                   (1)
+                    │
+                   (N)
+                ORDER_DETAIL
+                    │
+                   (N)
+                    │
+                   (1)
+                 PRODUCT
+                    │
+                   (N)
+                    │
+                   (1)
+                CATEGORY
+```
+
+**설계 원칙**
+
+- PK는 데이터를 고유하게 식별한다.
+- FK는 테이블 간 참조 관계를 정의한다.
+- N:M 관계는 중간 테이블로 분리한다.
+- 주문 당시 가격은 ORDER_DETAIL에 별도로 보관한다.
+- 상품 삭제보다 판매 상태 변경을 활용하면 주문 이력을 유지할 수 있다.
+
+### 4. JDBC와 Swing 데이터 처리
+
+JDBC는 Java에서 Oracle 데이터베이스에 연결하고 SQL을 실행하는 표준 API이다.
+
+**JDBC 핵심 객체**
+
+| 객체 | 역할 |
+|---|---|
+| Connection | DB 연결·트랜잭션 |
+| PreparedStatement | SQL 실행·매개변수 바인딩 |
+| ResultSet | SELECT 결과 조회 |
+
+**데이터 처리 흐름**
+
+```text
+Swing 검색 버튼
+      ↓
+Controller
+      ↓
+Service
+      ↓
+DAO → Oracle SELECT
+      ↓
+ResultSet → List<ProductVO>
+      ↓
+DefaultTableModel
+      ↓
+JTable 화면 갱신
+```
+
+**주요 Swing 컴포넌트**
+
+| 컴포넌트 | 역할 |
+|---|---|
+| JFrame | 메인 윈도우 |
+| JPanel | 화면 구성·전환 |
+| JButton | 이벤트 실행 |
+| JTextField | 검색어 입력 |
+| JComboBox | 카테고리 선택 |
+| JTable | 상품·주문 목록 출력 |
+
+**주의사항**
+
+- DB 작업이 오래 걸리면 Swing UI가 멈출 수 있다.
+- SwingWorker로 DB 작업을 백그라운드에서 처리한다.
+- Swing 컴포넌트 변경은 EDT에서 수행한다.
+- JDBC 자원은 try-with-resources로 해제한다.
+
+### 5. 주문 처리와 트랜잭션
+
+트랜잭션은 여러 SQL 작업을 하나의 논리적 단위로 처리하여 데이터의 무결성을 유지한다.
+
+**주문 처리 6단계**
+
+```text
+1. 상품 재고 확인·잠금
+            ↓
+2. 주문 정보 INSERT
+            ↓
+3. 주문 상세 INSERT
+            ↓
+4. 결제 정보 기록
+            ↓
+5. 상품 재고 UPDATE
+            ↓
+6. 장바구니 상품 DELETE
+            ↓
+      전체 성공?
+       ↙     ↘
+    COMMIT  ROLLBACK
+```
+
+**JDBC 트랜잭션 기본 코드**
+
+```java
+try (Connection conn = DBUtil.getConnection()) {
+
+    conn.setAutoCommit(false);
+
+    try {
+        // 동일한 Connection으로 주문 관련 SQL 실행
+
+        conn.commit();
+
+    } catch (SQLException e) {
+        conn.rollback();
+        throw e;
+    }
+}
+```
+
+**ACID 특성**
+
+| 특성 | 의미 |
+|---|---|
+| Atomicity | 원자성: 모두 성공하거나 취소 |
+| Consistency | 일관성: 데이터 무결성 유지 |
+| Isolation | 격리성: 동시 작업 간 간섭 제어 |
+| Durability | 지속성: 확정된 데이터 보존 |
+
+**핵심**
+
+- 여러 DAO가 하나의 트랜잭션에 참여하려면 같은 Connection을 사용한다.
+- 재고 부족은 조건부 UPDATE와 변경 행 수 검사로 확인할 수 있다.
+- 외부 결제 서비스의 결제 취소는 DB ROLLBACK과 별도로 처리해야 한다.
+
+### 6. 보안·성능·테스트
+
+| 구분 | 주요 문제 | 해결 방법 |
+|---|---|---|
+| 보안 | SQL Injection | PreparedStatement |
+| 인증 | 비밀번호 노출 | BCrypt 등의 비밀번호 해시 |
+| 동시성 | 재고 초과 판매 | 조건부 UPDATE·행 잠금 |
+| 성능 | 대량 목록 조회 | 페이징·INDEX |
+| 안정성 | JDBC 자원 누수 | try-with-resources |
+| 유지보수 | 코드 간 결합 | MVC·계층 분리 |
+
+**프로젝트 개발 일정**
+
+| 주차 | 주요 작업 |
+|---|---|
+| 1주차 | 요구사항·Use Case·업무 흐름 설계 |
+| 2주차 | ERD·Oracle DDL·JDBC 연결 |
+| 3주차 | Swing UI·MVC·CRUD 구현 |
+| 4주차 | 주문 트랜잭션·예외 처리·통합 테스트 |
+
+**필수 테스트**
+
+- 회원가입 시 이메일 중복 방지
+- 재고 부족 시 주문 실패
+- 주문 중 오류 발생 시 전체 ROLLBACK
+- 동시 주문 시 초과 판매 방지
+- 일반 사용자의 관리자 기능 접근 제한
+- DB 조회 중 Swing 화면 응답 유지
+
+### ✅ Day17 핵심 정리
+
+- 프로젝트는 Java Swing·JDBC·Oracle 기반의 데스크톱 쇼핑몰이다.
+- 요구사항 분석 → Use Case → ERD → 구현 → 테스트 순서로 개발한다.
+- MVC·Service·DAO·DTO로 역할과 책임을 분리한다.
+- 쇼핑몰의 핵심 데이터는 회원·상품·장바구니·주문·결제·배송·리뷰이다.
+- PK·FK·UNIQUE·CHECK로 데이터 무결성을 관리한다.
+- 주문 당시 가격은 상품의 현재 가격과 별도로 저장한다.
+- JDBC는 Connection·PreparedStatement·ResultSet을 사용한다.
+- Oracle 조회 결과는 VO와 List를 거쳐 JTable에 출력할 수 있다.
+- SwingWorker는 장시간 DB 작업으로 인한 UI 멈춤을 방지한다.
+- 주문·결제 기록·재고 차감은 하나의 트랜잭션으로 처리한다.
+- COMMIT은 변경 확정, ROLLBACK은 미확정 변경 취소에 사용한다.
+- SQL Injection·동시성·재고 부족·자원 누수 등의 예외 상황을 고려해야 한다.
+
+</details>
 
 
 
