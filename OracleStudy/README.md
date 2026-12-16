@@ -25,6 +25,7 @@ Oracle Database와 관계형 데이터베이스의 기초를 학습하고, 데�
 | **Day 15** | Oracle 종합 정리 및 데이터베이스 운영·관리 | DBMS·아키텍처, SQL·객체, ERD·정규화, PK·FK·INDEX, JDBC·DAO, ACID·동시성, Isolation Level, 사용자·ROLE, Data Pump, RMAN, ARCHIVELOG |
 | **Day 16** | Java 람다·Stream API와 Oracle 연동 프로젝트 설계 | Lambda, Functional Interface, Predicate·Consumer·Supplier·Function, Method Reference, Stream, filter·map·sorted·collect·groupingBy, JDBC·DAO·VO, Swing MVC, ERD, Transaction, 프로젝트 요구사항 |
 | **Day 17** | Java Swing 쇼핑몰 프로젝트 설계 | 요구사항 분석, Use Case, MVC, ERD, JDBC, Swing, Transaction, 보안·테스트 |
+| **Day 18** | Java·Oracle 종합 복습 및 웹 개발 입문 | Java 핵심, Oracle SQL·설계, JDBC·DBCP·ORM, Servlet·JSP, Web MVC |
 
 
 ---
@@ -11453,6 +11454,237 @@ try (Connection conn = DBUtil.getConnection()) {
 
 </details>
 
+
+---
+
+## Day18. Java·Oracle 종합 복습 및 웹 개발 입문
+
+<details>
+<summary>📖 핵심 내용 보기</summary>
+
+### 🎯 학습 목표
+
+Java와 Oracle의 주요 개념을 종합적으로 복습하고, JDBC·DBCP·ORM의 역할을 구분한다. 또한 웹의 동작 원리와 Servlet·JSP·MVC 구조를 이해하여 Java 웹 개발의 기초를 학습한다.
+
+### 1. Java 핵심 개념 복습
+
+Java는 객체지향 프로그래밍을 기반으로 다양한 애플리케이션을 개발할 수 있는 언어이다.
+
+**주요 학습 내용**
+
+| 구분 | 핵심 개념 |
+|---|---|
+| 기본 문법 | 변수, 자료형, 연산자, 조건문, 반복문 |
+| 객체지향 | 클래스, 객체, 캡슐화, 상속, 다형성, 추상화 |
+| 예외 처리 | try-catch, throws, try-with-resources |
+| 컬렉션·제네릭 | List, Set, Map, Generic |
+| 함수형 프로그래밍 | Lambda, Stream, Optional |
+| 입출력·네트워크 | File I/O, Socket, TCP·UDP |
+| 멀티스레드 | Thread, Runnable, ExecutorService |
+| JVM | Class Loader, Heap, Stack, GC |
+
+**중요한 개념**
+
+- 객체지향은 데이터와 기능을 객체 단위로 구성한다.
+- List는 순서가 있는 데이터, Set은 중복 없는 데이터, Map은 Key-Value 데이터를 관리한다.
+- Lambda와 Stream은 데이터 처리 코드를 간결하게 작성하는 데 활용한다.
+- 멀티스레드는 여러 작업을 동시에 진행할 수 있게 하지만 동기화와 공유 데이터 관리가 필요하다.
+- JVM은 바이트코드 실행과 메모리 관리를 담당한다.
+
+### 2. Oracle 데이터베이스 핵심 복습
+
+Oracle은 관계형 데이터베이스 관리 시스템(RDBMS)으로, SQL을 통해 데이터를 저장·조회·관리한다.
+
+**주요 학습 내용**
+
+| 구분 | 핵심 개념 |
+|---|---|
+| SQL 기본 | SELECT, INSERT, UPDATE, DELETE |
+| 데이터 조회 | WHERE, JOIN, Subquery |
+| 집계 | GROUP BY, HAVING, 집계 함수 |
+| 테이블 설계 | ERD, PK, FK, 제약조건 |
+| 정규화 | 1NF, 2NF, 3NF, BCNF |
+| DB 객체 | VIEW, SEQUENCE, INDEX |
+| PL/SQL | PROCEDURE, FUNCTION, TRIGGER |
+| 트랜잭션 | COMMIT, ROLLBACK, ACID |
+| 성능 관리 | INDEX, 실행 계획, SQL 튜닝 |
+
+**JOIN과 GROUP BY 예제**
+
+```sql
+SELECT
+    D.DEPTNO,
+    D.DNAME,
+    COUNT(E.EMPNO) AS EMP_COUNT
+FROM DEPT D
+LEFT JOIN EMP E
+    ON D.DEPTNO = E.DEPTNO
+GROUP BY D.DEPTNO, D.DNAME;
+```
+
+**핵심**
+
+- PK는 데이터를 식별하고 FK는 테이블 사이의 참조 관계를 유지한다.
+- JOIN은 여러 테이블의 데이터를 연결한다.
+- 정규화는 데이터 중복과 이상 현상을 줄인다.
+- 트랜잭션은 여러 SQL 작업의 원자성과 데이터 정합성을 보장한다.
+- INDEX는 조회 성능을 개선할 수 있지만 모든 상황에서 유리한 것은 아니다.
+
+### 3. JDBC·DBCP·ORM 데이터 접근 기술
+
+Java에서 Oracle 데이터베이스를 사용하기 위한 주요 기술은 JDBC, DBCP, ORM이다.
+
+**기술별 역할 비교**
+
+| 기술 | 역할 | 대표 기술 |
+|---|---|---|
+| JDBC | Java와 DB 연결 및 SQL 실행 | java.sql, ojdbc |
+| DBCP | DB Connection Pool 관리 | HikariCP |
+| ORM | 객체와 관계형 데이터 매핑 | JPA, Hibernate |
+| SQL Mapper | SQL 실행 및 결과 객체 매핑 | MyBatis |
+
+**JDBC 기본 처리 흐름**
+
+```text
+Java Application
+       │
+       ▼
+Connection
+       │
+       ▼
+PreparedStatement
+       │
+       ▼
+Oracle Database
+       │
+       ▼
+ResultSet
+       │
+       ▼
+Java Object
+```
+
+**DBCP(Connection Pool)**
+
+DBCP는 데이터베이스 연결을 미리 생성하거나 재사용하여 반복적인 연결 비용을 줄이는 기술이다.
+
+```text
+Java Application
+       │
+       ▼
+HikariCP (Connection Pool)
+       │
+       ├── Connection 1
+       ├── Connection 2
+       └── Connection 3
+       │
+       ▼
+Oracle Database
+```
+
+**ORM과 JPA**
+
+ORM은 Java 객체와 관계형 데이터베이스 테이블 사이의 차이를 매핑하는 기술이다.
+
+- **JPA**: Java ORM 표준 명세
+- **Hibernate**: JPA 구현체 중 하나
+- **MyBatis**: 개발자가 SQL을 직접 작성하는 SQL Mapper
+
+**핵심 비교**
+
+| 구분 | JDBC | DBCP | JPA / ORM | MyBatis |
+|---|---|---|---|---|
+| 중심 역할 | SQL 실행 | 연결 재사용 | 객체 중심 데이터 접근 | SQL 중심 데이터 접근 |
+| SQL 작성 | 직접 작성 | 해당 없음 | 상당 부분 자동 생성 가능 | 직접 작성 |
+| 주요 목적 | DB 접근 | 성능·자원 관리 | 매핑 코드 감소 | SQL 제어 및 매핑 |
+
+**중요한 점**
+
+- JDBC, DBCP, ORM은 서로 경쟁하거나 대체하는 기술이 아니다.
+- DBCP는 JDBC 연결을 효율적으로 관리한다.
+- JPA와 MyBatis는 데이터 접근 코드를 추상화한다.
+- 실제 Spring 애플리케이션에서는 여러 기술을 함께 사용할 수 있다.
+
+### 4. 웹의 동작 원리와 MVC
+
+웹 애플리케이션은 클라이언트(브라우저)와 서버가 HTTP를 이용하여 요청과 응답을 주고받는 구조이다.
+
+**웹 개발의 주요 기술**
+
+| 기술 | 역할 |
+|---|---|
+| HTTP / HTTPS | 클라이언트와 서버의 통신 규칙 |
+| HTML | 웹 페이지 구조 |
+| CSS | 화면 디자인 |
+| JavaScript | 사용자 이벤트·동적 처리 |
+| Servlet | Java 서버의 HTTP 요청·응답 처리 |
+| JSP | 서버에서 동적 HTML 생성 |
+| Tomcat | Servlet·JSP 실행 환경 |
+| MVC | Model·View·Controller 역할 분리 |
+
+**웹 요청 처리 흐름**
+
+```text
+웹 브라우저
+    │
+    │ HTTP Request
+    ▼
+Tomcat (Web Server / Servlet Container)
+    │
+    ▼
+Servlet (Controller)
+    │
+    ▼
+Service (Business Logic)
+    │
+    ▼
+DAO (JDBC / ORM)
+    │
+    ▼
+Oracle Database
+    │
+    ▼
+Service → Controller
+    │
+    ▼
+JSP (View)
+    │
+    │ HTML Response
+    ▼
+웹 브라우저
+```
+
+**MVC 구성 요소**
+
+| 구분 | 역할 |
+|---|---|
+| Model | 데이터와 비즈니스 로직 |
+| View | 사용자에게 보여줄 화면 |
+| Controller | 요청을 받아 처리 흐름 제어 |
+
+**핵심**
+
+- 브라우저는 HTTP 요청을 전송하고 서버는 응답을 반환한다.
+- Servlet은 요청 처리 및 흐름 제어를 담당한다.
+- JSP는 서버에서 HTML 화면을 생성하는 데 사용한다.
+- MVC는 화면·업무 로직·제어 책임을 분리하여 유지보수를 쉽게 한다.
+- Spring MVC도 이러한 웹 MVC 구조를 기반으로 한다.
+
+### ✅ Day18 핵심 정리
+
+- Java는 객체지향·컬렉션·함수형 프로그래밍·멀티스레드 등을 제공한다.
+- Oracle은 SQL과 트랜잭션을 이용하여 데이터를 안전하게 관리한다.
+- JDBC는 Java에서 SQL을 실행하기 위한 표준 API이다.
+- DBCP는 Connection Pool을 이용해 DB 연결을 재사용한다.
+- ORM은 객체와 관계형 테이블을 매핑하는 기술이다.
+- JPA는 ORM 표준 명세이며 Hibernate는 대표적인 구현체이다.
+- MyBatis는 SQL 중심의 데이터 접근 기술이다.
+- 웹은 HTTP 요청과 응답을 기반으로 동작한다.
+- Servlet은 서버 요청 처리, JSP는 동적 화면 생성을 담당한다.
+- MVC는 Model·View·Controller의 역할을 분리한다.
+- Java와 Oracle의 기초를 이해하면 Servlet·JSP·Spring 기반 웹 개발로 확장할 수 있다.
+
+</details>
 
 
 
