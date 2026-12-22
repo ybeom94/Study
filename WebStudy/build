@@ -1,0 +1,38 @@
+1. 톰켓 Create New Server
+
+2. No, use server on disk
+
+3. 톰켓 bin폴더의 최상위 폴더
+
+4. 터미널 pom.xml 있는 프로젝트 폴더로 이동
+cd C:\Users\sist\Desktop\git\Study\WebStudy\Day4\demo
+
+5. pom.xml -> build -> finalName
+    war파일 이름
+
+6. 빌드 명령어 실행
+mvn clean package
+
+7. target의 war파일 확인
+
+8. Tomcat AddDeployment -> file -> .war
+
+9. Start Server -> Publish Server Full
+
+10. http://localhost:8080/demo/ + webapp안의 jsp경로
+
+
+
+maven 프로젝트 생성
+
+1. artifactId => 설정
+
+2. pom.xml 에서 
+<maven.compiler.release>21</maven.compiler.release>
+
+기존
+<maven.compiler.source>1.7</maven.compiler.source>
+<maven.compiler.target>1.7</maven.compiler.target>
+제거
+
+3. build에서 finalName 설정

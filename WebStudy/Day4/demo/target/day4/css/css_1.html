@@ -1,0 +1,64 @@
+<!--
+    CSS를 적용하는 방법
+    내부 CSS : 한파일에서만 적용
+
+    padding : 안쪽 여백
+        - 태그안의 문자, 이미지 여백
+-->
+<html>
+<head>
+    <meta charset="UTF-8" />
+    <title>title</title>
+    <style type="text/css">
+        div
+        {
+            width: 200px;
+            height: 100px;
+            background: lightblue;
+            margin-top: 10px;
+            box-sizing: border-box;
+        }
+        .box
+        {
+            margin: 20px;
+        }
+        .box1
+        {
+            margin-top: 30px;
+            margin-left: 50px;
+        }
+        .box2
+        {
+            margin: 30px auto;
+            text-align: center;
+        }
+        .box3
+        {
+            padding: 20px;
+        }
+        .box4
+        {
+            padding-top: 35px;
+            padding-left: 60px;
+        }
+
+    </style>
+</head>
+<body>
+    <h1>전체 여백</h1>
+    <div class="box">BOX 1</div>
+    <div class="box">BOX 2</div>
+
+    <h1>방향별 여백</h1>
+    <div class="box1">BOX3</div>
+
+    <h1>가운데 정렬</h1>
+    <div class="box2">BOX4</div>
+
+    <h1>padding 전체 여백</h1>
+    <div class="box3">안쪽 여백 20px</div>
+    <div class="box4">안쪽 여백</div>
+
+
+</body>
+</html>
