@@ -1,0 +1,286 @@
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8" />
+    <title>title</title>
+    <style type="text/css">
+        body
+        {
+            background-color: lightgray;
+            background-image: url("https://picsum.photos/id/1015/600/300");
+            background-size: 100%;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+        }
+    </style>
+</head>
+<body>
+    <pre>디버그 레벨로 설정하십시오. 스캔 과정에서 불필요한 JAR들을 건너뛰면, 시스템 시작 시간과 JSP 컴파일 시간을 단축시킬 수 있습니다.
+23-Dec-2026 09:49:12.825 INFO [main] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\demo.war]의 배치가 [411] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:12.826 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\docs]을(를) 배치합니다.
+23-Dec-2026 09:49:12.850 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\docs]에 대한 배치가 [24] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:12.851 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\examples]을(를) 배치합니다.
+23-Dec-2026 09:49:13.043 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\examples]에 대한 배치가 [192] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:13.043 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\host-manager]을(를) 배치합니다.
+23-Dec-2026 09:49:13.087 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\host-manager]에 대한 배치가 [43] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:13.087 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\manager]을(를) 배치합니다.
+23-Dec-2026 09:49:13.123 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\manager]에 대한 배치가 [36] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:13.124 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\ROOT]을(를) 배치합니다.
+23-Dec-2026 09:49:13.150 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\ROOT]에 대한 배치가 [26] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:13.155 INFO [main] org.apache.coyote.AbstractProtocol.start 프로토콜 핸들러 ["http-nio-8080"]을(를) 시작합니다.
+23-Dec-2026 09:49:13.184 INFO [main] org.apache.catalina.startup.Catalina.start 서버가 [1624] 밀리초 내에 시작되었습니다.
+23-Dec-2026 09:49:33.179 INFO [Catalina-utility-1] org.apache.catalina.startup.HostConfig.undeploy 컨텍스트 [/day5]의 배치를 제거합니다.
+23-Dec-2026 09:49:33.193 WARNING [Catalina-utility-1] org.apache.catalina.loader.WebappClassLoaderBase.checkThreadLocalsForLeaks ThreadLocal 메모리 누수 탐지를 위해서는 "--add-opens=java.base/java.lang=ALL-UNNAMED" 자바 명령 행 아규먼트를 추가하십시오. 또는 이 경고 메시지를 없애고 싶다면 ThreadLocal 메모리 누수 탐지 옵션을 비활성화 시키십시오.
+23-Dec-2026 09:49:33.194 WARNING [Catalina-utility-1] org.apache.catalina.loader.WebappClassLoaderBase.clearReferencesRmiTargets Java 9에서 실행하면서 RMI Target 메모리 누수 탐지를 사용 가능하게 하려면, "--add-opens=java.rmi/sun.rmi.transport=ALL-UNNAMED"를 JVM 명령 행 아규먼트에 추가해야 합니다. 또는, RMI Target 메모리 누수 탐지를 사용불능 상태로 설정함으로써, 이 경고를 없앨 수도 있습니다.
+23-Dec-2026 09:49:33.252 INFO [Catalina-utility-1] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\day5.war]을(를) 배치합니다.
+23-Dec-2026 09:49:33.308 INFO [Catalina-utility-1] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\day5.war]의 배치가 [56] 밀리초에 완료되었습니다.
+23-Dec-2026 09:50:53.430 INFO [Catalina-utility-2] org.apache.catalina.startup.HostConfig.undeploy 컨텍스트 [/day5]의 배치를 제거합니다.
+23-Dec-2026 09:50:53.431 WARNING [Catalina-utility-2] org.apache.catalina.loader.WebappClassLoaderBase.checkThreadLocalsForLeaks ThreadLocal 메모리 누수 탐지를 위해서는 "--add-opens=java.base/java.lang=ALL-UNNAMED" 자바 명령 행 아규먼트를 추가하십시오. 또는 이 경고 메시지를 없애고 싶다면 ThreadLocal 메모리 누수 탐지 옵션을 비활성화 시키십시오.
+23-Dec-2026 09:50:53.431 WARNING [Catalina-utility-2] org.apache.catalina.loader.WebappClassLoaderBase.clearReferencesRmiTargets Java 9에서 실행하면서 RMI Target 메모리 누수 탐지를 사용 가능하게 하려면, "--add-opens=java.rmi/sun.rmi.transport=ALL-UNNAMED"를 JVM 명령 행 아규먼트에 추가해야 합니다. 또는, RMI Target 메모리 누수 탐지를 사용불능 상태로 설정함으로써, 이 경고를 없앨 수도 있습니다.
+23-Dec-2026 09:50:53.525 INFO [Catalina-utility-2] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\day5.war]을(를) 배치합니다.
+23-Dec-2026 09:50:53.594 INFO [Catalina-utility-2] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\day5.war]의 배치가 [69] 밀리초에 완료되었습니다.
+디버그 레벨로 설정하십시오. 스캔 과정에서 불필요한 JAR들을 건너뛰면, 시스템 시작 시간과 JSP 컴파일 시간을 단축시킬 수 있습니다.
+23-Dec-2026 09:49:12.825 INFO [main] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\demo.war]의 배치가 [411] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:12.826 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\docs]을(를) 배치합니다.
+23-Dec-2026 09:49:12.850 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\docs]에 대한 배치가 [24] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:12.851 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\examples]을(를) 배치합니다.
+23-Dec-2026 09:49:13.043 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\examples]에 대한 배치가 [192] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:13.043 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\host-manager]을(를) 배치합니다.
+23-Dec-2026 09:49:13.087 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\host-manager]에 대한 배치가 [43] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:13.087 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\manager]을(를) 배치합니다.
+23-Dec-2026 09:49:13.123 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\manager]에 대한 배치가 [36] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:13.124 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\ROOT]을(를) 배치합니다.
+23-Dec-2026 09:49:13.150 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\ROOT]에 대한 배치가 [26] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:13.155 INFO [main] org.apache.coyote.AbstractProtocol.start 프로토콜 핸들러 ["http-nio-8080"]을(를) 시작합니다.
+23-Dec-2026 09:49:13.184 INFO [main] org.apache.catalina.startup.Catalina.start 서버가 [1624] 밀리초 내에 시작되었습니다.
+23-Dec-2026 09:49:33.179 INFO [Catalina-utility-1] org.apache.catalina.startup.HostConfig.undeploy 컨텍스트 [/day5]의 배치를 제거합니다.
+23-Dec-2026 09:49:33.193 WARNING [Catalina-utility-1] org.apache.catalina.loader.WebappClassLoaderBase.checkThreadLocalsForLeaks ThreadLocal 메모리 누수 탐지를 위해서는 "--add-opens=java.base/java.lang=ALL-UNNAMED" 자바 명령 행 아규먼트를 추가하십시오. 또는 이 경고 메시지를 없애고 싶다면 ThreadLocal 메모리 누수 탐지 옵션을 비활성화 시키십시오.
+23-Dec-2026 09:49:33.194 WARNING [Catalina-utility-1] org.apache.catalina.loader.WebappClassLoaderBase.clearReferencesRmiTargets Java 9에서 실행하면서 RMI Target 메모리 누수 탐지를 사용 가능하게 하려면, "--add-opens=java.rmi/sun.rmi.transport=ALL-UNNAMED"를 JVM 명령 행 아규먼트에 추가해야 합니다. 또는, RMI Target 메모리 누수 탐지를 사용불능 상태로 설정함으로써, 이 경고를 없앨 수도 있습니다.
+23-Dec-2026 09:49:33.252 INFO [Catalina-utility-1] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\day5.war]을(를) 배치합니다.
+23-Dec-2026 09:49:33.308 INFO [Catalina-utility-1] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\day5.war]의 배치가 [56] 밀리초에 완료되었습니다.
+23-Dec-2026 09:50:53.430 INFO [Catalina-utility-2] org.apache.catalina.startup.HostConfig.undeploy 컨텍스트 [/day5]의 배치를 제거합니다.
+23-Dec-2026 09:50:53.431 WARNING [Catalina-utility-2] org.apache.catalina.loader.WebappClassLoaderBase.checkThreadLocalsForLeaks ThreadLocal 메모리 누수 탐지를 위해서는 "--add-opens=java.base/java.lang=ALL-UNNAMED" 자바 명령 행 아규먼트를 추가하십시오. 또는 이 경고 메시지를 없애고 싶다면 ThreadLocal 메모리 누수 탐지 옵션을 비활성화 시키십시오.
+23-Dec-2026 09:50:53.431 WARNING [Catalina-utility-2] org.apache.catalina.loader.WebappClassLoaderBase.clearReferencesRmiTargets Java 9에서 실행하면서 RMI Target 메모리 누수 탐지를 사용 가능하게 하려면, "--add-opens=java.rmi/sun.rmi.transport=ALL-UNNAMED"를 JVM 명령 행 아규먼트에 추가해야 합니다. 또는, RMI Target 메모리 누수 탐지를 사용불능 상태로 설정함으로써, 이 경고를 없앨 수도 있습니다.
+23-Dec-2026 09:50:53.525 INFO [Catalina-utility-2] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\day5.war]을(를) 배치합니다.
+23-Dec-2026 09:50:53.594 INFO [Catalina-utility-2] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\day5.war]의 배치가 [69] 밀리초에 완료되었습니다.
+디버그 레벨로 설정하십시오. 스캔 과정에서 불필요한 JAR들을 건너뛰면, 시스템 시작 시간과 JSP 컴파일 시간을 단축시킬 수 있습니다.
+23-Dec-2026 09:49:12.825 INFO [main] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\demo.war]의 배치가 [411] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:12.826 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\docs]을(를) 배치합니다.
+23-Dec-2026 09:49:12.850 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\docs]에 대한 배치가 [24] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:12.851 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\examples]을(를) 배치합니다.
+23-Dec-2026 09:49:13.043 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\examples]에 대한 배치가 [192] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:13.043 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\host-manager]을(를) 배치합니다.
+23-Dec-2026 09:49:13.087 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\host-manager]에 대한 배치가 [43] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:13.087 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\manager]을(를) 배치합니다.
+23-Dec-2026 09:49:13.123 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\manager]에 대한 배치가 [36] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:13.124 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\ROOT]을(를) 배치합니다.
+23-Dec-2026 09:49:13.150 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\ROOT]에 대한 배치가 [26] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:13.155 INFO [main] org.apache.coyote.AbstractProtocol.start 프로토콜 핸들러 ["http-nio-8080"]을(를) 시작합니다.
+23-Dec-2026 09:49:13.184 INFO [main] org.apache.catalina.startup.Catalina.start 서버가 [1624] 밀리초 내에 시작되었습니다.
+23-Dec-2026 09:49:33.179 INFO [Catalina-utility-1] org.apache.catalina.startup.HostConfig.undeploy 컨텍스트 [/day5]의 배치를 제거합니다.
+23-Dec-2026 09:49:33.193 WARNING [Catalina-utility-1] org.apache.catalina.loader.WebappClassLoaderBase.checkThreadLocalsForLeaks ThreadLocal 메모리 누수 탐지를 위해서는 "--add-opens=java.base/java.lang=ALL-UNNAMED" 자바 명령 행 아규먼트를 추가하십시오. 또는 이 경고 메시지를 없애고 싶다면 ThreadLocal 메모리 누수 탐지 옵션을 비활성화 시키십시오.
+23-Dec-2026 09:49:33.194 WARNING [Catalina-utility-1] org.apache.catalina.loader.WebappClassLoaderBase.clearReferencesRmiTargets Java 9에서 실행하면서 RMI Target 메모리 누수 탐지를 사용 가능하게 하려면, "--add-opens=java.rmi/sun.rmi.transport=ALL-UNNAMED"를 JVM 명령 행 아규먼트에 추가해야 합니다. 또는, RMI Target 메모리 누수 탐지를 사용불능 상태로 설정함으로써, 이 경고를 없앨 수도 있습니다.
+23-Dec-2026 09:49:33.252 INFO [Catalina-utility-1] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\day5.war]을(를) 배치합니다.
+23-Dec-2026 09:49:33.308 INFO [Catalina-utility-1] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\day5.war]의 배치가 [56] 밀리초에 완료되었습니다.
+23-Dec-2026 09:50:53.430 INFO [Catalina-utility-2] org.apache.catalina.startup.HostConfig.undeploy 컨텍스트 [/day5]의 배치를 제거합니다.
+23-Dec-2026 09:50:53.431 WARNING [Catalina-utility-2] org.apache.catalina.loader.WebappClassLoaderBase.checkThreadLocalsForLeaks ThreadLocal 메모리 누수 탐지를 위해서는 "--add-opens=java.base/java.lang=ALL-UNNAMED" 자바 명령 행 아규먼트를 추가하십시오. 또는 이 경고 메시지를 없애고 싶다면 ThreadLocal 메모리 누수 탐지 옵션을 비활성화 시키십시오.
+23-Dec-2026 09:50:53.431 WARNING [Catalina-utility-2] org.apache.catalina.loader.WebappClassLoaderBase.clearReferencesRmiTargets Java 9에서 실행하면서 RMI Target 메모리 누수 탐지를 사용 가능하게 하려면, "--add-opens=java.rmi/sun.rmi.transport=ALL-UNNAMED"를 JVM 명령 행 아규먼트에 추가해야 합니다. 또는, RMI Target 메모리 누수 탐지를 사용불능 상태로 설정함으로써, 이 경고를 없앨 수도 있습니다.
+23-Dec-2026 09:50:53.525 INFO [Catalina-utility-2] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\day5.war]을(를) 배치합니다.
+23-Dec-2026 09:50:53.594 INFO [Catalina-utility-2] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\day5.war]의 배치가 [69] 밀리초에 완료되었습니다.
+디버그 레벨로 설정하십시오. 스캔 과정에서 불필요한 JAR들을 건너뛰면, 시스템 시작 시간과 JSP 컴파일 시간을 단축시킬 수 있습니다.
+23-Dec-2026 09:49:12.825 INFO [main] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\demo.war]의 배치가 [411] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:12.826 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\docs]을(를) 배치합니다.
+23-Dec-2026 09:49:12.850 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\docs]에 대한 배치가 [24] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:12.851 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\examples]을(를) 배치합니다.
+23-Dec-2026 09:49:13.043 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\examples]에 대한 배치가 [192] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:13.043 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\host-manager]을(를) 배치합니다.
+23-Dec-2026 09:49:13.087 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\host-manager]에 대한 배치가 [43] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:13.087 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\manager]을(를) 배치합니다.
+23-Dec-2026 09:49:13.123 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\manager]에 대한 배치가 [36] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:13.124 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\ROOT]을(를) 배치합니다.
+23-Dec-2026 09:49:13.150 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\ROOT]에 대한 배치가 [26] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:13.155 INFO [main] org.apache.coyote.AbstractProtocol.start 프로토콜 핸들러 ["http-nio-8080"]을(를) 시작합니다.
+23-Dec-2026 09:49:13.184 INFO [main] org.apache.catalina.startup.Catalina.start 서버가 [1624] 밀리초 내에 시작되었습니다.
+23-Dec-2026 09:49:33.179 INFO [Catalina-utility-1] org.apache.catalina.startup.HostConfig.undeploy 컨텍스트 [/day5]의 배치를 제거합니다.
+23-Dec-2026 09:49:33.193 WARNING [Catalina-utility-1] org.apache.catalina.loader.WebappClassLoaderBase.checkThreadLocalsForLeaks ThreadLocal 메모리 누수 탐지를 위해서는 "--add-opens=java.base/java.lang=ALL-UNNAMED" 자바 명령 행 아규먼트를 추가하십시오. 또는 이 경고 메시지를 없애고 싶다면 ThreadLocal 메모리 누수 탐지 옵션을 비활성화 시키십시오.
+23-Dec-2026 09:49:33.194 WARNING [Catalina-utility-1] org.apache.catalina.loader.WebappClassLoaderBase.clearReferencesRmiTargets Java 9에서 실행하면서 RMI Target 메모리 누수 탐지를 사용 가능하게 하려면, "--add-opens=java.rmi/sun.rmi.transport=ALL-UNNAMED"를 JVM 명령 행 아규먼트에 추가해야 합니다. 또는, RMI Target 메모리 누수 탐지를 사용불능 상태로 설정함으로써, 이 경고를 없앨 수도 있습니다.
+23-Dec-2026 09:49:33.252 INFO [Catalina-utility-1] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\day5.war]을(를) 배치합니다.
+23-Dec-2026 09:49:33.308 INFO [Catalina-utility-1] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\day5.war]의 배치가 [56] 밀리초에 완료되었습니다.
+23-Dec-2026 09:50:53.430 INFO [Catalina-utility-2] org.apache.catalina.startup.HostConfig.undeploy 컨텍스트 [/day5]의 배치를 제거합니다.
+23-Dec-2026 09:50:53.431 WARNING [Catalina-utility-2] org.apache.catalina.loader.WebappClassLoaderBase.checkThreadLocalsForLeaks ThreadLocal 메모리 누수 탐지를 위해서는 "--add-opens=java.base/java.lang=ALL-UNNAMED" 자바 명령 행 아규먼트를 추가하십시오. 또는 이 경고 메시지를 없애고 싶다면 ThreadLocal 메모리 누수 탐지 옵션을 비활성화 시키십시오.
+23-Dec-2026 09:50:53.431 WARNING [Catalina-utility-2] org.apache.catalina.loader.WebappClassLoaderBase.clearReferencesRmiTargets Java 9에서 실행하면서 RMI Target 메모리 누수 탐지를 사용 가능하게 하려면, "--add-opens=java.rmi/sun.rmi.transport=ALL-UNNAMED"를 JVM 명령 행 아규먼트에 추가해야 합니다. 또는, RMI Target 메모리 누수 탐지를 사용불능 상태로 설정함으로써, 이 경고를 없앨 수도 있습니다.
+23-Dec-2026 09:50:53.525 INFO [Catalina-utility-2] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\day5.war]을(를) 배치합니다.
+23-Dec-2026 09:50:53.594 INFO [Catalina-utility-2] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\day5.war]의 배치가 [69] 밀리초에 완료되었습니다.
+디버그 레벨로 설정하십시오. 스캔 과정에서 불필요한 JAR들을 건너뛰면, 시스템 시작 시간과 JSP 컴파일 시간을 단축시킬 수 있습니다.
+23-Dec-2026 09:49:12.825 INFO [main] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\demo.war]의 배치가 [411] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:12.826 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\docs]을(를) 배치합니다.
+23-Dec-2026 09:49:12.850 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\docs]에 대한 배치가 [24] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:12.851 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\examples]을(를) 배치합니다.
+23-Dec-2026 09:49:13.043 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\examples]에 대한 배치가 [192] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:13.043 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\host-manager]을(를) 배치합니다.
+23-Dec-2026 09:49:13.087 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\host-manager]에 대한 배치가 [43] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:13.087 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\manager]을(를) 배치합니다.
+23-Dec-2026 09:49:13.123 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\manager]에 대한 배치가 [36] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:13.124 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\ROOT]을(를) 배치합니다.
+23-Dec-2026 09:49:13.150 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\ROOT]에 대한 배치가 [26] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:13.155 INFO [main] org.apache.coyote.AbstractProtocol.start 프로토콜 핸들러 ["http-nio-8080"]을(를) 시작합니다.
+23-Dec-2026 09:49:13.184 INFO [main] org.apache.catalina.startup.Catalina.start 서버가 [1624] 밀리초 내에 시작되었습니다.
+23-Dec-2026 09:49:33.179 INFO [Catalina-utility-1] org.apache.catalina.startup.HostConfig.undeploy 컨텍스트 [/day5]의 배치를 제거합니다.
+23-Dec-2026 09:49:33.193 WARNING [Catalina-utility-1] org.apache.catalina.loader.WebappClassLoaderBase.checkThreadLocalsForLeaks ThreadLocal 메모리 누수 탐지를 위해서는 "--add-opens=java.base/java.lang=ALL-UNNAMED" 자바 명령 행 아규먼트를 추가하십시오. 또는 이 경고 메시지를 없애고 싶다면 ThreadLocal 메모리 누수 탐지 옵션을 비활성화 시키십시오.
+23-Dec-2026 09:49:33.194 WARNING [Catalina-utility-1] org.apache.catalina.loader.WebappClassLoaderBase.clearReferencesRmiTargets Java 9에서 실행하면서 RMI Target 메모리 누수 탐지를 사용 가능하게 하려면, "--add-opens=java.rmi/sun.rmi.transport=ALL-UNNAMED"를 JVM 명령 행 아규먼트에 추가해야 합니다. 또는, RMI Target 메모리 누수 탐지를 사용불능 상태로 설정함으로써, 이 경고를 없앨 수도 있습니다.
+23-Dec-2026 09:49:33.252 INFO [Catalina-utility-1] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\day5.war]을(를) 배치합니다.
+23-Dec-2026 09:49:33.308 INFO [Catalina-utility-1] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\day5.war]의 배치가 [56] 밀리초에 완료되었습니다.
+23-Dec-2026 09:50:53.430 INFO [Catalina-utility-2] org.apache.catalina.startup.HostConfig.undeploy 컨텍스트 [/day5]의 배치를 제거합니다.
+23-Dec-2026 09:50:53.431 WARNING [Catalina-utility-2] org.apache.catalina.loader.WebappClassLoaderBase.checkThreadLocalsForLeaks ThreadLocal 메모리 누수 탐지를 위해서는 "--add-opens=java.base/java.lang=ALL-UNNAMED" 자바 명령 행 아규먼트를 추가하십시오. 또는 이 경고 메시지를 없애고 싶다면 ThreadLocal 메모리 누수 탐지 옵션을 비활성화 시키십시오.
+23-Dec-2026 09:50:53.431 WARNING [Catalina-utility-2] org.apache.catalina.loader.WebappClassLoaderBase.clearReferencesRmiTargets Java 9에서 실행하면서 RMI Target 메모리 누수 탐지를 사용 가능하게 하려면, "--add-opens=java.rmi/sun.rmi.transport=ALL-UNNAMED"를 JVM 명령 행 아규먼트에 추가해야 합니다. 또는, RMI Target 메모리 누수 탐지를 사용불능 상태로 설정함으로써, 이 경고를 없앨 수도 있습니다.
+23-Dec-2026 09:50:53.525 INFO [Catalina-utility-2] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\day5.war]을(를) 배치합니다.
+23-Dec-2026 09:50:53.594 INFO [Catalina-utility-2] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\day5.war]의 배치가 [69] 밀리초에 완료되었습니다.
+디버그 레벨로 설정하십시오. 스캔 과정에서 불필요한 JAR들을 건너뛰면, 시스템 시작 시간과 JSP 컴파일 시간을 단축시킬 수 있습니다.
+23-Dec-2026 09:49:12.825 INFO [main] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\demo.war]의 배치가 [411] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:12.826 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\docs]을(를) 배치합니다.
+23-Dec-2026 09:49:12.850 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\docs]에 대한 배치가 [24] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:12.851 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\examples]을(를) 배치합니다.
+23-Dec-2026 09:49:13.043 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\examples]에 대한 배치가 [192] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:13.043 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\host-manager]을(를) 배치합니다.
+23-Dec-2026 09:49:13.087 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\host-manager]에 대한 배치가 [43] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:13.087 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\manager]을(를) 배치합니다.
+23-Dec-2026 09:49:13.123 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\manager]에 대한 배치가 [36] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:13.124 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\ROOT]을(를) 배치합니다.
+23-Dec-2026 09:49:13.150 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\ROOT]에 대한 배치가 [26] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:13.155 INFO [main] org.apache.coyote.AbstractProtocol.start 프로토콜 핸들러 ["http-nio-8080"]을(를) 시작합니다.
+23-Dec-2026 09:49:13.184 INFO [main] org.apache.catalina.startup.Catalina.start 서버가 [1624] 밀리초 내에 시작되었습니다.
+23-Dec-2026 09:49:33.179 INFO [Catalina-utility-1] org.apache.catalina.startup.HostConfig.undeploy 컨텍스트 [/day5]의 배치를 제거합니다.
+23-Dec-2026 09:49:33.193 WARNING [Catalina-utility-1] org.apache.catalina.loader.WebappClassLoaderBase.checkThreadLocalsForLeaks ThreadLocal 메모리 누수 탐지를 위해서는 "--add-opens=java.base/java.lang=ALL-UNNAMED" 자바 명령 행 아규먼트를 추가하십시오. 또는 이 경고 메시지를 없애고 싶다면 ThreadLocal 메모리 누수 탐지 옵션을 비활성화 시키십시오.
+23-Dec-2026 09:49:33.194 WARNING [Catalina-utility-1] org.apache.catalina.loader.WebappClassLoaderBase.clearReferencesRmiTargets Java 9에서 실행하면서 RMI Target 메모리 누수 탐지를 사용 가능하게 하려면, "--add-opens=java.rmi/sun.rmi.transport=ALL-UNNAMED"를 JVM 명령 행 아규먼트에 추가해야 합니다. 또는, RMI Target 메모리 누수 탐지를 사용불능 상태로 설정함으로써, 이 경고를 없앨 수도 있습니다.
+23-Dec-2026 09:49:33.252 INFO [Catalina-utility-1] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\day5.war]을(를) 배치합니다.
+23-Dec-2026 09:49:33.308 INFO [Catalina-utility-1] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\day5.war]의 배치가 [56] 밀리초에 완료되었습니다.
+23-Dec-2026 09:50:53.430 INFO [Catalina-utility-2] org.apache.catalina.startup.HostConfig.undeploy 컨텍스트 [/day5]의 배치를 제거합니다.
+23-Dec-2026 09:50:53.431 WARNING [Catalina-utility-2] org.apache.catalina.loader.WebappClassLoaderBase.checkThreadLocalsForLeaks ThreadLocal 메모리 누수 탐지를 위해서는 "--add-opens=java.base/java.lang=ALL-UNNAMED" 자바 명령 행 아규먼트를 추가하십시오. 또는 이 경고 메시지를 없애고 싶다면 ThreadLocal 메모리 누수 탐지 옵션을 비활성화 시키십시오.
+23-Dec-2026 09:50:53.431 WARNING [Catalina-utility-2] org.apache.catalina.loader.WebappClassLoaderBase.clearReferencesRmiTargets Java 9에서 실행하면서 RMI Target 메모리 누수 탐지를 사용 가능하게 하려면, "--add-opens=java.rmi/sun.rmi.transport=ALL-UNNAMED"를 JVM 명령 행 아규먼트에 추가해야 합니다. 또는, RMI Target 메모리 누수 탐지를 사용불능 상태로 설정함으로써, 이 경고를 없앨 수도 있습니다.
+23-Dec-2026 09:50:53.525 INFO [Catalina-utility-2] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\day5.war]을(를) 배치합니다.
+23-Dec-2026 09:50:53.594 INFO [Catalina-utility-2] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\day5.war]의 배치가 [69] 밀리초에 완료되었습니다.
+디버그 레벨로 설정하십시오. 스캔 과정에서 불필요한 JAR들을 건너뛰면, 시스템 시작 시간과 JSP 컴파일 시간을 단축시킬 수 있습니다.
+23-Dec-2026 09:49:12.825 INFO [main] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\demo.war]의 배치가 [411] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:12.826 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\docs]을(를) 배치합니다.
+23-Dec-2026 09:49:12.850 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\docs]에 대한 배치가 [24] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:12.851 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\examples]을(를) 배치합니다.
+23-Dec-2026 09:49:13.043 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\examples]에 대한 배치가 [192] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:13.043 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\host-manager]을(를) 배치합니다.
+23-Dec-2026 09:49:13.087 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\host-manager]에 대한 배치가 [43] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:13.087 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\manager]을(를) 배치합니다.
+23-Dec-2026 09:49:13.123 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\manager]에 대한 배치가 [36] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:13.124 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\ROOT]을(를) 배치합니다.
+23-Dec-2026 09:49:13.150 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\ROOT]에 대한 배치가 [26] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:13.155 INFO [main] org.apache.coyote.AbstractProtocol.start 프로토콜 핸들러 ["http-nio-8080"]을(를) 시작합니다.
+23-Dec-2026 09:49:13.184 INFO [main] org.apache.catalina.startup.Catalina.start 서버가 [1624] 밀리초 내에 시작되었습니다.
+23-Dec-2026 09:49:33.179 INFO [Catalina-utility-1] org.apache.catalina.startup.HostConfig.undeploy 컨텍스트 [/day5]의 배치를 제거합니다.
+23-Dec-2026 09:49:33.193 WARNING [Catalina-utility-1] org.apache.catalina.loader.WebappClassLoaderBase.checkThreadLocalsForLeaks ThreadLocal 메모리 누수 탐지를 위해서는 "--add-opens=java.base/java.lang=ALL-UNNAMED" 자바 명령 행 아규먼트를 추가하십시오. 또는 이 경고 메시지를 없애고 싶다면 ThreadLocal 메모리 누수 탐지 옵션을 비활성화 시키십시오.
+23-Dec-2026 09:49:33.194 WARNING [Catalina-utility-1] org.apache.catalina.loader.WebappClassLoaderBase.clearReferencesRmiTargets Java 9에서 실행하면서 RMI Target 메모리 누수 탐지를 사용 가능하게 하려면, "--add-opens=java.rmi/sun.rmi.transport=ALL-UNNAMED"를 JVM 명령 행 아규먼트에 추가해야 합니다. 또는, RMI Target 메모리 누수 탐지를 사용불능 상태로 설정함으로써, 이 경고를 없앨 수도 있습니다.
+23-Dec-2026 09:49:33.252 INFO [Catalina-utility-1] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\day5.war]을(를) 배치합니다.
+23-Dec-2026 09:49:33.308 INFO [Catalina-utility-1] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\day5.war]의 배치가 [56] 밀리초에 완료되었습니다.
+23-Dec-2026 09:50:53.430 INFO [Catalina-utility-2] org.apache.catalina.startup.HostConfig.undeploy 컨텍스트 [/day5]의 배치를 제거합니다.
+23-Dec-2026 09:50:53.431 WARNING [Catalina-utility-2] org.apache.catalina.loader.WebappClassLoaderBase.checkThreadLocalsForLeaks ThreadLocal 메모리 누수 탐지를 위해서는 "--add-opens=java.base/java.lang=ALL-UNNAMED" 자바 명령 행 아규먼트를 추가하십시오. 또는 이 경고 메시지를 없애고 싶다면 ThreadLocal 메모리 누수 탐지 옵션을 비활성화 시키십시오.
+23-Dec-2026 09:50:53.431 WARNING [Catalina-utility-2] org.apache.catalina.loader.WebappClassLoaderBase.clearReferencesRmiTargets Java 9에서 실행하면서 RMI Target 메모리 누수 탐지를 사용 가능하게 하려면, "--add-opens=java.rmi/sun.rmi.transport=ALL-UNNAMED"를 JVM 명령 행 아규먼트에 추가해야 합니다. 또는, RMI Target 메모리 누수 탐지를 사용불능 상태로 설정함으로써, 이 경고를 없앨 수도 있습니다.
+23-Dec-2026 09:50:53.525 INFO [Catalina-utility-2] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\day5.war]을(를) 배치합니다.
+23-Dec-2026 09:50:53.594 INFO [Catalina-utility-2] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\day5.war]의 배치가 [69] 밀리초에 완료되었습니다.
+디버그 레벨로 설정하십시오. 스캔 과정에서 불필요한 JAR들을 건너뛰면, 시스템 시작 시간과 JSP 컴파일 시간을 단축시킬 수 있습니다.
+23-Dec-2026 09:49:12.825 INFO [main] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\demo.war]의 배치가 [411] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:12.826 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\docs]을(를) 배치합니다.
+23-Dec-2026 09:49:12.850 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\docs]에 대한 배치가 [24] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:12.851 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\examples]을(를) 배치합니다.
+23-Dec-2026 09:49:13.043 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\examples]에 대한 배치가 [192] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:13.043 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\host-manager]을(를) 배치합니다.
+23-Dec-2026 09:49:13.087 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\host-manager]에 대한 배치가 [43] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:13.087 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\manager]을(를) 배치합니다.
+23-Dec-2026 09:49:13.123 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\manager]에 대한 배치가 [36] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:13.124 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\ROOT]을(를) 배치합니다.
+23-Dec-2026 09:49:13.150 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\ROOT]에 대한 배치가 [26] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:13.155 INFO [main] org.apache.coyote.AbstractProtocol.start 프로토콜 핸들러 ["http-nio-8080"]을(를) 시작합니다.
+23-Dec-2026 09:49:13.184 INFO [main] org.apache.catalina.startup.Catalina.start 서버가 [1624] 밀리초 내에 시작되었습니다.
+23-Dec-2026 09:49:33.179 INFO [Catalina-utility-1] org.apache.catalina.startup.HostConfig.undeploy 컨텍스트 [/day5]의 배치를 제거합니다.
+23-Dec-2026 09:49:33.193 WARNING [Catalina-utility-1] org.apache.catalina.loader.WebappClassLoaderBase.checkThreadLocalsForLeaks ThreadLocal 메모리 누수 탐지를 위해서는 "--add-opens=java.base/java.lang=ALL-UNNAMED" 자바 명령 행 아규먼트를 추가하십시오. 또는 이 경고 메시지를 없애고 싶다면 ThreadLocal 메모리 누수 탐지 옵션을 비활성화 시키십시오.
+23-Dec-2026 09:49:33.194 WARNING [Catalina-utility-1] org.apache.catalina.loader.WebappClassLoaderBase.clearReferencesRmiTargets Java 9에서 실행하면서 RMI Target 메모리 누수 탐지를 사용 가능하게 하려면, "--add-opens=java.rmi/sun.rmi.transport=ALL-UNNAMED"를 JVM 명령 행 아규먼트에 추가해야 합니다. 또는, RMI Target 메모리 누수 탐지를 사용불능 상태로 설정함으로써, 이 경고를 없앨 수도 있습니다.
+23-Dec-2026 09:49:33.252 INFO [Catalina-utility-1] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\day5.war]을(를) 배치합니다.
+23-Dec-2026 09:49:33.308 INFO [Catalina-utility-1] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\day5.war]의 배치가 [56] 밀리초에 완료되었습니다.
+23-Dec-2026 09:50:53.430 INFO [Catalina-utility-2] org.apache.catalina.startup.HostConfig.undeploy 컨텍스트 [/day5]의 배치를 제거합니다.
+23-Dec-2026 09:50:53.431 WARNING [Catalina-utility-2] org.apache.catalina.loader.WebappClassLoaderBase.checkThreadLocalsForLeaks ThreadLocal 메모리 누수 탐지를 위해서는 "--add-opens=java.base/java.lang=ALL-UNNAMED" 자바 명령 행 아규먼트를 추가하십시오. 또는 이 경고 메시지를 없애고 싶다면 ThreadLocal 메모리 누수 탐지 옵션을 비활성화 시키십시오.
+23-Dec-2026 09:50:53.431 WARNING [Catalina-utility-2] org.apache.catalina.loader.WebappClassLoaderBase.clearReferencesRmiTargets Java 9에서 실행하면서 RMI Target 메모리 누수 탐지를 사용 가능하게 하려면, "--add-opens=java.rmi/sun.rmi.transport=ALL-UNNAMED"를 JVM 명령 행 아규먼트에 추가해야 합니다. 또는, RMI Target 메모리 누수 탐지를 사용불능 상태로 설정함으로써, 이 경고를 없앨 수도 있습니다.
+23-Dec-2026 09:50:53.525 INFO [Catalina-utility-2] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\day5.war]을(를) 배치합니다.
+23-Dec-2026 09:50:53.594 INFO [Catalina-utility-2] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\day5.war]의 배치가 [69] 밀리초에 완료되었습니다.
+디버그 레벨로 설정하십시오. 스캔 과정에서 불필요한 JAR들을 건너뛰면, 시스템 시작 시간과 JSP 컴파일 시간을 단축시킬 수 있습니다.
+23-Dec-2026 09:49:12.825 INFO [main] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\demo.war]의 배치가 [411] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:12.826 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\docs]을(를) 배치합니다.
+23-Dec-2026 09:49:12.850 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\docs]에 대한 배치가 [24] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:12.851 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\examples]을(를) 배치합니다.
+23-Dec-2026 09:49:13.043 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\examples]에 대한 배치가 [192] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:13.043 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\host-manager]을(를) 배치합니다.
+23-Dec-2026 09:49:13.087 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\host-manager]에 대한 배치가 [43] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:13.087 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\manager]을(를) 배치합니다.
+23-Dec-2026 09:49:13.123 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\manager]에 대한 배치가 [36] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:13.124 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\ROOT]을(를) 배치합니다.
+23-Dec-2026 09:49:13.150 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\ROOT]에 대한 배치가 [26] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:13.155 INFO [main] org.apache.coyote.AbstractProtocol.start 프로토콜 핸들러 ["http-nio-8080"]을(를) 시작합니다.
+23-Dec-2026 09:49:13.184 INFO [main] org.apache.catalina.startup.Catalina.start 서버가 [1624] 밀리초 내에 시작되었습니다.
+23-Dec-2026 09:49:33.179 INFO [Catalina-utility-1] org.apache.catalina.startup.HostConfig.undeploy 컨텍스트 [/day5]의 배치를 제거합니다.
+23-Dec-2026 09:49:33.193 WARNING [Catalina-utility-1] org.apache.catalina.loader.WebappClassLoaderBase.checkThreadLocalsForLeaks ThreadLocal 메모리 누수 탐지를 위해서는 "--add-opens=java.base/java.lang=ALL-UNNAMED" 자바 명령 행 아규먼트를 추가하십시오. 또는 이 경고 메시지를 없애고 싶다면 ThreadLocal 메모리 누수 탐지 옵션을 비활성화 시키십시오.
+23-Dec-2026 09:49:33.194 WARNING [Catalina-utility-1] org.apache.catalina.loader.WebappClassLoaderBase.clearReferencesRmiTargets Java 9에서 실행하면서 RMI Target 메모리 누수 탐지를 사용 가능하게 하려면, "--add-opens=java.rmi/sun.rmi.transport=ALL-UNNAMED"를 JVM 명령 행 아규먼트에 추가해야 합니다. 또는, RMI Target 메모리 누수 탐지를 사용불능 상태로 설정함으로써, 이 경고를 없앨 수도 있습니다.
+23-Dec-2026 09:49:33.252 INFO [Catalina-utility-1] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\day5.war]을(를) 배치합니다.
+23-Dec-2026 09:49:33.308 INFO [Catalina-utility-1] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\day5.war]의 배치가 [56] 밀리초에 완료되었습니다.
+23-Dec-2026 09:50:53.430 INFO [Catalina-utility-2] org.apache.catalina.startup.HostConfig.undeploy 컨텍스트 [/day5]의 배치를 제거합니다.
+23-Dec-2026 09:50:53.431 WARNING [Catalina-utility-2] org.apache.catalina.loader.WebappClassLoaderBase.checkThreadLocalsForLeaks ThreadLocal 메모리 누수 탐지를 위해서는 "--add-opens=java.base/java.lang=ALL-UNNAMED" 자바 명령 행 아규먼트를 추가하십시오. 또는 이 경고 메시지를 없애고 싶다면 ThreadLocal 메모리 누수 탐지 옵션을 비활성화 시키십시오.
+23-Dec-2026 09:50:53.431 WARNING [Catalina-utility-2] org.apache.catalina.loader.WebappClassLoaderBase.clearReferencesRmiTargets Java 9에서 실행하면서 RMI Target 메모리 누수 탐지를 사용 가능하게 하려면, "--add-opens=java.rmi/sun.rmi.transport=ALL-UNNAMED"를 JVM 명령 행 아규먼트에 추가해야 합니다. 또는, RMI Target 메모리 누수 탐지를 사용불능 상태로 설정함으로써, 이 경고를 없앨 수도 있습니다.
+23-Dec-2026 09:50:53.525 INFO [Catalina-utility-2] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\day5.war]을(를) 배치합니다.
+23-Dec-2026 09:50:53.594 INFO [Catalina-utility-2] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\day5.war]의 배치가 [69] 밀리초에 완료되었습니다.
+디버그 레벨로 설정하십시오. 스캔 과정에서 불필요한 JAR들을 건너뛰면, 시스템 시작 시간과 JSP 컴파일 시간을 단축시킬 수 있습니다.
+23-Dec-2026 09:49:12.825 INFO [main] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\demo.war]의 배치가 [411] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:12.826 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\docs]을(를) 배치합니다.
+23-Dec-2026 09:49:12.850 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\docs]에 대한 배치가 [24] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:12.851 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\examples]을(를) 배치합니다.
+23-Dec-2026 09:49:13.043 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\examples]에 대한 배치가 [192] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:13.043 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\host-manager]을(를) 배치합니다.
+23-Dec-2026 09:49:13.087 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\host-manager]에 대한 배치가 [43] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:13.087 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\manager]을(를) 배치합니다.
+23-Dec-2026 09:49:13.123 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\manager]에 대한 배치가 [36] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:13.124 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\ROOT]을(를) 배치합니다.
+23-Dec-2026 09:49:13.150 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\ROOT]에 대한 배치가 [26] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:13.155 INFO [main] org.apache.coyote.AbstractProtocol.start 프로토콜 핸들러 ["http-nio-8080"]을(를) 시작합니다.
+23-Dec-2026 09:49:13.184 INFO [main] org.apache.catalina.startup.Catalina.start 서버가 [1624] 밀리초 내에 시작되었습니다.
+23-Dec-2026 09:49:33.179 INFO [Catalina-utility-1] org.apache.catalina.startup.HostConfig.undeploy 컨텍스트 [/day5]의 배치를 제거합니다.
+23-Dec-2026 09:49:33.193 WARNING [Catalina-utility-1] org.apache.catalina.loader.WebappClassLoaderBase.checkThreadLocalsForLeaks ThreadLocal 메모리 누수 탐지를 위해서는 "--add-opens=java.base/java.lang=ALL-UNNAMED" 자바 명령 행 아규먼트를 추가하십시오. 또는 이 경고 메시지를 없애고 싶다면 ThreadLocal 메모리 누수 탐지 옵션을 비활성화 시키십시오.
+23-Dec-2026 09:49:33.194 WARNING [Catalina-utility-1] org.apache.catalina.loader.WebappClassLoaderBase.clearReferencesRmiTargets Java 9에서 실행하면서 RMI Target 메모리 누수 탐지를 사용 가능하게 하려면, "--add-opens=java.rmi/sun.rmi.transport=ALL-UNNAMED"를 JVM 명령 행 아규먼트에 추가해야 합니다. 또는, RMI Target 메모리 누수 탐지를 사용불능 상태로 설정함으로써, 이 경고를 없앨 수도 있습니다.
+23-Dec-2026 09:49:33.252 INFO [Catalina-utility-1] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\day5.war]을(를) 배치합니다.
+23-Dec-2026 09:49:33.308 INFO [Catalina-utility-1] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\day5.war]의 배치가 [56] 밀리초에 완료되었습니다.
+23-Dec-2026 09:50:53.430 INFO [Catalina-utility-2] org.apache.catalina.startup.HostConfig.undeploy 컨텍스트 [/day5]의 배치를 제거합니다.
+23-Dec-2026 09:50:53.431 WARNING [Catalina-utility-2] org.apache.catalina.loader.WebappClassLoaderBase.checkThreadLocalsForLeaks ThreadLocal 메모리 누수 탐지를 위해서는 "--add-opens=java.base/java.lang=ALL-UNNAMED" 자바 명령 행 아규먼트를 추가하십시오. 또는 이 경고 메시지를 없애고 싶다면 ThreadLocal 메모리 누수 탐지 옵션을 비활성화 시키십시오.
+23-Dec-2026 09:50:53.431 WARNING [Catalina-utility-2] org.apache.catalina.loader.WebappClassLoaderBase.clearReferencesRmiTargets Java 9에서 실행하면서 RMI Target 메모리 누수 탐지를 사용 가능하게 하려면, "--add-opens=java.rmi/sun.rmi.transport=ALL-UNNAMED"를 JVM 명령 행 아규먼트에 추가해야 합니다. 또는, RMI Target 메모리 누수 탐지를 사용불능 상태로 설정함으로써, 이 경고를 없앨 수도 있습니다.
+23-Dec-2026 09:50:53.525 INFO [Catalina-utility-2] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\day5.war]을(를) 배치합니다.
+23-Dec-2026 09:50:53.594 INFO [Catalina-utility-2] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\day5.war]의 배치가 [69] 밀리초에 완료되었습니다.
+디버그 레벨로 설정하십시오. 스캔 과정에서 불필요한 JAR들을 건너뛰면, 시스템 시작 시간과 JSP 컴파일 시간을 단축시킬 수 있습니다.
+23-Dec-2026 09:49:12.825 INFO [main] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\demo.war]의 배치가 [411] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:12.826 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\docs]을(를) 배치합니다.
+23-Dec-2026 09:49:12.850 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\docs]에 대한 배치가 [24] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:12.851 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\examples]을(를) 배치합니다.
+23-Dec-2026 09:49:13.043 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\examples]에 대한 배치가 [192] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:13.043 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\host-manager]을(를) 배치합니다.
+23-Dec-2026 09:49:13.087 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\host-manager]에 대한 배치가 [43] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:13.087 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\manager]을(를) 배치합니다.
+23-Dec-2026 09:49:13.123 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\manager]에 대한 배치가 [36] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:13.124 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\ROOT]을(를) 배치합니다.
+23-Dec-2026 09:49:13.150 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\ROOT]에 대한 배치가 [26] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:13.155 INFO [main] org.apache.coyote.AbstractProtocol.start 프로토콜 핸들러 ["http-nio-8080"]을(를) 시작합니다.
+23-Dec-2026 09:49:13.184 INFO [main] org.apache.catalina.startup.Catalina.start 서버가 [1624] 밀리초 내에 시작되었습니다.
+23-Dec-2026 09:49:33.179 INFO [Catalina-utility-1] org.apache.catalina.startup.HostConfig.undeploy 컨텍스트 [/day5]의 배치를 제거합니다.
+23-Dec-2026 09:49:33.193 WARNING [Catalina-utility-1] org.apache.catalina.loader.WebappClassLoaderBase.checkThreadLocalsForLeaks ThreadLocal 메모리 누수 탐지를 위해서는 "--add-opens=java.base/java.lang=ALL-UNNAMED" 자바 명령 행 아규먼트를 추가하십시오. 또는 이 경고 메시지를 없애고 싶다면 ThreadLocal 메모리 누수 탐지 옵션을 비활성화 시키십시오.
+23-Dec-2026 09:49:33.194 WARNING [Catalina-utility-1] org.apache.catalina.loader.WebappClassLoaderBase.clearReferencesRmiTargets Java 9에서 실행하면서 RMI Target 메모리 누수 탐지를 사용 가능하게 하려면, "--add-opens=java.rmi/sun.rmi.transport=ALL-UNNAMED"를 JVM 명령 행 아규먼트에 추가해야 합니다. 또는, RMI Target 메모리 누수 탐지를 사용불능 상태로 설정함으로써, 이 경고를 없앨 수도 있습니다.
+23-Dec-2026 09:49:33.252 INFO [Catalina-utility-1] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\day5.war]을(를) 배치합니다.
+23-Dec-2026 09:49:33.308 INFO [Catalina-utility-1] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\day5.war]의 배치가 [56] 밀리초에 완료되었습니다.
+23-Dec-2026 09:50:53.430 INFO [Catalina-utility-2] org.apache.catalina.startup.HostConfig.undeploy 컨텍스트 [/day5]의 배치를 제거합니다.
+23-Dec-2026 09:50:53.431 WARNING [Catalina-utility-2] org.apache.catalina.loader.WebappClassLoaderBase.checkThreadLocalsForLeaks ThreadLocal 메모리 누수 탐지를 위해서는 "--add-opens=java.base/java.lang=ALL-UNNAMED" 자바 명령 행 아규먼트를 추가하십시오. 또는 이 경고 메시지를 없애고 싶다면 ThreadLocal 메모리 누수 탐지 옵션을 비활성화 시키십시오.
+23-Dec-2026 09:50:53.431 WARNING [Catalina-utility-2] org.apache.catalina.loader.WebappClassLoaderBase.clearReferencesRmiTargets Java 9에서 실행하면서 RMI Target 메모리 누수 탐지를 사용 가능하게 하려면, "--add-opens=java.rmi/sun.rmi.transport=ALL-UNNAMED"를 JVM 명령 행 아규먼트에 추가해야 합니다. 또는, RMI Target 메모리 누수 탐지를 사용불능 상태로 설정함으로써, 이 경고를 없앨 수도 있습니다.
+23-Dec-2026 09:50:53.525 INFO [Catalina-utility-2] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\day5.war]을(를) 배치합니다.
+23-Dec-2026 09:50:53.594 INFO [Catalina-utility-2] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\day5.war]의 배치가 [69] 밀리초에 완료되었습니다.
+</pre>
+</body>
+</html>

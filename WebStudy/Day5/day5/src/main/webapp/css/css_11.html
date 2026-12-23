@@ -1,0 +1,106 @@
+<!--
+    글자 속성 : 글자 꾸미기, 글꼴, 색상, 크기, 굵기, 스타일
+    위치 속성 : 배치 = 좌표(절대 좌표, 상대 좌표, 고정 좌표)
+    유동 속성 : z-index(레이어), float, overflow
+    레이아웃 : 페이지별로
+    반응형 : @media
+
+    글자 속성
+        font-family : 글꼴
+        font-size : 크기
+        font-weight : 굵기
+        color : 색상
+        text-align : 정렬
+        text-decoration : underline, overline
+        text-indent : 들여쓰기
+        letter-spacing : 글자 간격
+        word-spacing : 단어 간격
+        line-height : 자간
+        white-space : 줄바꿈
+        text-overflow : 글자가 넘치는 경우 처리
+-->
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8" />
+    <title>title</title>
+    <link href="https://hangeul.pstatic.net/hangeul_static/css/NanumGgocNaeEum.css" rel="stylesheet">
+    <style type="text/css">
+        .a
+        {
+            font-family: 'NanumGgocNaeEum';
+        }
+        .b
+        {
+            font-size: 15px;
+        }
+        .c
+        {
+            font-size: 30px;
+        }
+        .parent
+        {
+            font-size: 20px;
+        }
+        .child
+        {
+            font-size: 2em;
+        }
+        .grandchild
+        {
+            font-size: 2em;
+        }
+        html
+        {
+            font-size: 16px;
+        }
+        .p
+        {
+            font-size: 30px;
+        }
+        .ch
+        {
+            font-size: 3rem;
+        }
+        .e
+        {
+            font-weight: normal;
+        }
+        .f
+        {
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1 class="a">글꼴 테스트</h1>
+
+    <h1>font-size : 크기(HTML의 글자 크기 : 16px)</h1>
+    <p class="b">작은 글자 15px</p>
+    <p class="c">큰 글자 30px</p>
+
+    <h1>크기 계산</h1>
+    <div class="parent">
+        부모
+        <div class="child">
+            자식
+            <div class="grandchild">
+                손자
+            </div>
+        </div>
+    </div>
+    
+    <hr>
+    <div class="p">
+        부모
+        <div class="ch">
+            자식
+        </div>
+    </div>
+
+    <hr>
+    <p class="e">일반 글자</p>
+    <p class="f">굵은 글자</p>
+</body>
+</html>

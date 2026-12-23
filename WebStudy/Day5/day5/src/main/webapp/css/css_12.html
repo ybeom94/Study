@@ -1,0 +1,200 @@
+<!--
+    텍스트
+        정렬, 들여쓰기, 줄바꿈, underline, overline
+
+    정렬
+        가로 : text-align
+            left : 왼쪽 정렬
+            center : 가운데 정렬
+            right : 오른쪽 정렬
+            justify : 양쪽정렬
+        세로 : vertical-align
+            top : 위쪽
+            bottom : 아래쪽
+            middle : 가운데
+
+    라인선
+        text-decoration
+            none
+            underline
+            overline
+
+    white-space : 공백, 줄바꿈
+        normal : 자동 줄바꿈, 연속 공백 합침
+        nowrap : 자동 줄바꿈 안함
+        pre-wrap : 공백과 줄바꿈 유지, 자동 줄바꿈
+
+    text-overflow : 글자수가 범위를 벗어난 경우
+        clip : 잘라버린다
+        ellipsis : ...
+-->
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8" />
+    <title>title</title>
+    <style type="text/css">
+        .center
+        {
+            text-align: center;
+        }
+        .left
+        {
+            text-align: left;
+        }
+        .right
+        {
+            text-align: right;
+        }
+        .top
+        {
+            vertical-align: top;
+        }
+        .line1
+        {
+            text-decoration: underline;
+        }
+        .line2
+        {
+            text-decoration: overline;
+        }
+        .line3
+        {
+            text-align: right;
+        }
+        .line3 a
+        {
+            color: black;
+            text-decoration: none;
+        }
+        .line3 a:hover
+        {
+            color: lightgreen;
+            text-decoration: underline;
+        }
+        .top2
+        {
+            vertical-align: top;
+        }
+        .top2 pre
+        {
+            white-space: pre-wrap;
+        }
+        .aa
+        {
+            width: 180px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: clip;
+            border: 1px solid blue;
+        }
+        .bb
+        {
+            width: 180px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            border: 1px solid blue;
+        }
+    </style>
+</head>
+<body>
+    <h1>글자 정렬 (text-align, vertical-align)</h1>
+    <table border="1" bordercolor="black" width="500">
+        <tr>
+            <th>번호</th>
+            <th>제목</th>
+            <th>이름</th>
+            <th>작성일</th>
+            <th>조회수</th>
+        </tr>
+
+        <tr>
+            <td class="center">1</td>
+            <td class="left line1">CSS font속성</td>
+            <td class="center line2">CSS 수정이 가능</td>
+            <td class="center">홍길동</td>
+            <td class="right">2</td>
+        </tr>
+
+        <tr>
+            <td colspan="5" class="top" height="200">
+                속성 : 박스 속성, 배경 속성, 글자 속성, 위치 속성, 가시 속성,
+                유동 속성, 위치 속성
+            </td>
+        </tr>
+
+        <tr>
+            <td colspan="5" class="line3">
+                <a href="#">답변</a>
+                <a href="#">수정</a>
+                <a href="#">삭제</a>
+            </td>
+        </tr>
+
+        <tr>
+            <td colspan="5" class="top2" height="200">
+                <pre>23-Dec-2026 09:49:11.338 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log 서버 버전 이름:    Apache Tomcat/11.0.29
+23-Dec-2026 09:49:11.341 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Server 빌드 시각:  Nov 9 2026 19:12:31 UTC
+23-Dec-2026 09:49:11.342 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Server 버전 번호:  11.0.29.0
+23-Dec-2026 09:49:11.342 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log 운영체제 이름:     Windows 11
+23-Dec-2026 09:49:11.342 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log 운영체제 버전:     10.0
+23-Dec-2026 09:49:11.342 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log 아키텍처:          amd64
+23-Dec-2026 09:49:11.342 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log 자바 홈:           C:\jdk-21.0.2
+23-Dec-2026 09:49:11.342 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log JVM 버전:          21.0.2+13-58
+23-Dec-2026 09:49:11.342 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log JVM 벤더:          Oracle Corporation
+23-Dec-2026 09:49:11.342 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log CATALINA_BASE:     C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29
+23-Dec-2026 09:49:11.342 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log CATALINA_HOME:     C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29
+23-Dec-2026 09:49:11.348 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log 명령 행 아규먼트:  -Djava.util.logging.config.file=c:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29/conf/logging.properties
+23-Dec-2026 09:49:11.348 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log 명령 행 아규먼트:  -Djava.util.logging.manager=org.apache.juli.ClassLoaderLogManager
+23-Dec-2026 09:49:11.348 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log 명령 행 아규먼트:  -Djdk.tls.ephemeralDHKeySize=2048
+23-Dec-2026 09:49:11.348 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log 명령 행 아규먼트:  -Djava.protocol.handler.pkgs=org.apache.catalina.webresources
+23-Dec-2026 09:49:11.348 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log 명령 행 아규먼트:  -Dorg.apache.catalina.security.SecurityListener.UMASK=0027
+23-Dec-2026 09:49:11.349 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log 명령 행 아규먼트:  -Dcatalina.base=c:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29
+23-Dec-2026 09:49:11.349 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log 명령 행 아규먼트:  -Dcatalina.home=c:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29
+23-Dec-2026 09:49:11.349 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log 명령 행 아규먼트:  -Djava.io.tmpdir=c:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29/temp
+23-Dec-2026 09:49:11.354 INFO [main] org.apache.catalina.core.AprLifecycleListener.lifecycleEvent 프로덕션 환경들에서 최적의 성능을 제공하는, APR 기반 Apache Tomcat Native 라이브러리가, 다음 java.library.path에서 발견되지 않습니다: [C:\jdk-21.0.2\bin;C:\WINDOWS\Sun\Java\bin;C:\WINDOWS\system32;C:\WINDOWS;C:\app\sist\product\21c\dbhomeXE\bin;C:\jdk-21.0.2\bin;C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0\;C:\WINDOWS\System32\OpenSSH\;C:\Program Files\Bandizip\;C:\Program Files\Git\cmd;C:\Program Files\nodejs\;%MAVEN_HOME%\bin;C:\Users\sist\AppData\Local\Microsoft\WindowsApps;C:\Users\sist\AppData\Local\Programs\Microsoft VS Code\bin;C:\Users\sist\AppData\Local\GitHubDesktop\bin;C:\Users\sist\AppData\Local\Programs\Microsoft VS Code\bin\copilot-shim;C:\Users\sist\AppData\Roaming\npm;.]
+23-Dec-2026 09:49:11.539 INFO [main] org.apache.coyote.AbstractProtocol.init 프로토콜 핸들러 ["http-nio-8080"]을(를) 초기화합니다.
+23-Dec-2026 09:49:11.559 INFO [main] org.apache.catalina.startup.Catalina.load [342] 밀리초 내에 서버가 초기화되었습니다.
+23-Dec-2026 09:49:11.603 INFO [main] org.apache.catalina.core.StandardService.startInternal 서비스 [Catalina]을(를) 시작합니다.
+23-Dec-2026 09:49:11.603 INFO [main] org.apache.catalina.core.StandardEngine.startInternal 서버 엔진을 시작합니다: [Apache Tomcat/11.0.29]
+23-Dec-2026 09:49:11.626 INFO [main] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\day4.war]을(를) 배치합니다.
+23-Dec-2026 09:49:12.350 INFO [main] org.apache.jasper.servlet.TldScanner.scanJars 적어도 하나의 JAR가 TLD들을 찾기 위해 스캔되었으나 아무 것도 찾지 못했습니다. 스캔했으나 TLD가 없는 JAR들의 전체 목록을 보시려면, 로그 레벨을 디버그 레벨로 설정하십시오. 스캔 과정에서 불필요한 JAR들을 건너뛰면, 시스템 시작 시간과 JSP 컴파일 시간을 단축시킬 수 있습니다.
+23-Dec-2026 09:49:12.388 INFO [main] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\day4.war]의 배치가 [760] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:12.389 INFO [main] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\day5.war]을(를) 배치합니다.
+23-Dec-2026 09:49:12.414 INFO [main] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\day5.war]의 배치가 [25] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:12.414 INFO [main] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\demo.war]을(를) 배치합니다.
+23-Dec-2026 09:49:12.821 INFO [main] org.apache.jasper.servlet.TldScanner.scanJars 적어도 하나의 JAR가 TLD들을 찾기 위해 스캔되었으나 아무 것도 찾지 못했습니다. 스캔했으나 TLD가 없는 JAR들의 전체 목록을 보시려면, 로그 레벨을 디버그 레벨로 설정하십시오. 스캔 과정에서 불필요한 JAR들을 건너뛰면, 시스템 시작 시간과 JSP 컴파일 시간을 단축시킬 수 있습니다.
+23-Dec-2026 09:49:12.825 INFO [main] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\demo.war]의 배치가 [411] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:12.826 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\docs]을(를) 배치합니다.
+23-Dec-2026 09:49:12.850 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\docs]에 대한 배치가 [24] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:12.851 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\examples]을(를) 배치합니다.
+23-Dec-2026 09:49:13.043 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\examples]에 대한 배치가 [192] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:13.043 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\host-manager]을(를) 배치합니다.
+23-Dec-2026 09:49:13.087 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\host-manager]에 대한 배치가 [43] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:13.087 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\manager]을(를) 배치합니다.
+23-Dec-2026 09:49:13.123 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\manager]에 대한 배치가 [36] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:13.124 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\ROOT]을(를) 배치합니다.
+23-Dec-2026 09:49:13.150 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory 웹 애플리케이션 디렉토리 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\ROOT]에 대한 배치가 [26] 밀리초에 완료되었습니다.
+23-Dec-2026 09:49:13.155 INFO [main] org.apache.coyote.AbstractProtocol.start 프로토콜 핸들러 ["http-nio-8080"]을(를) 시작합니다.
+23-Dec-2026 09:49:13.184 INFO [main] org.apache.catalina.startup.Catalina.start 서버가 [1624] 밀리초 내에 시작되었습니다.
+23-Dec-2026 09:49:33.179 INFO [Catalina-utility-1] org.apache.catalina.startup.HostConfig.undeploy 컨텍스트 [/day5]의 배치를 제거합니다.
+23-Dec-2026 09:49:33.193 WARNING [Catalina-utility-1] org.apache.catalina.loader.WebappClassLoaderBase.checkThreadLocalsForLeaks ThreadLocal 메모리 누수 탐지를 위해서는 "--add-opens=java.base/java.lang=ALL-UNNAMED" 자바 명령 행 아규먼트를 추가하십시오. 또는 이 경고 메시지를 없애고 싶다면 ThreadLocal 메모리 누수 탐지 옵션을 비활성화 시키십시오.
+23-Dec-2026 09:49:33.194 WARNING [Catalina-utility-1] org.apache.catalina.loader.WebappClassLoaderBase.clearReferencesRmiTargets Java 9에서 실행하면서 RMI Target 메모리 누수 탐지를 사용 가능하게 하려면, "--add-opens=java.rmi/sun.rmi.transport=ALL-UNNAMED"를 JVM 명령 행 아규먼트에 추가해야 합니다. 또는, RMI Target 메모리 누수 탐지를 사용불능 상태로 설정함으로써, 이 경고를 없앨 수도 있습니다.
+23-Dec-2026 09:49:33.252 INFO [Catalina-utility-1] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\day5.war]을(를) 배치합니다.
+23-Dec-2026 09:49:33.308 INFO [Catalina-utility-1] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\day5.war]의 배치가 [56] 밀리초에 완료되었습니다.
+23-Dec-2026 09:50:53.430 INFO [Catalina-utility-2] org.apache.catalina.startup.HostConfig.undeploy 컨텍스트 [/day5]의 배치를 제거합니다.
+23-Dec-2026 09:50:53.431 WARNING [Catalina-utility-2] org.apache.catalina.loader.WebappClassLoaderBase.checkThreadLocalsForLeaks ThreadLocal 메모리 누수 탐지를 위해서는 "--add-opens=java.base/java.lang=ALL-UNNAMED" 자바 명령 행 아규먼트를 추가하십시오. 또는 이 경고 메시지를 없애고 싶다면 ThreadLocal 메모리 누수 탐지 옵션을 비활성화 시키십시오.
+23-Dec-2026 09:50:53.431 WARNING [Catalina-utility-2] org.apache.catalina.loader.WebappClassLoaderBase.clearReferencesRmiTargets Java 9에서 실행하면서 RMI Target 메모리 누수 탐지를 사용 가능하게 하려면, "--add-opens=java.rmi/sun.rmi.transport=ALL-UNNAMED"를 JVM 명령 행 아규먼트에 추가해야 합니다. 또는, RMI Target 메모리 누수 탐지를 사용불능 상태로 설정함으로써, 이 경고를 없앨 수도 있습니다.
+23-Dec-2026 09:50:53.525 INFO [Catalina-utility-2] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\day5.war]을(를) 배치합니다.
+23-Dec-2026 09:50:53.594 INFO [Catalina-utility-2] org.apache.catalina.startup.HostConfig.deployWAR 웹 애플리케이션 아카이브 [C:\Users\sist\Desktop\apache-tomcat-11.0.29\apache-tomcat-11.0.29\webapps\day5.war]의 배치가 [69] 밀리초에 완료되었습니다.</pre>
+            </td>
+        </tr>
+    </table>
+
+    <h1>text-overflow</h1>
+    <p class="aa">23-Dec-2026 09:49:11.338 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log 서버 버전 이름:    Apache Tomcat/11.0.29</p>
+    <p class="bb">23-Dec-2026 09:49:11.338 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log 서버 버전 이름:    Apache Tomcat/11.0.29</p>
+</body>
+</html>
