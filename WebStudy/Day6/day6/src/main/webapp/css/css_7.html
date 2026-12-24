@@ -1,0 +1,93 @@
+<!--
+    overflow : 글자, 이미지가 지정된 영역을 벗어나는 경우
+        hidden : 자른다
+        scroll : 스크롤
+        scroll: auto : 범위를 벗어난 경우 스크롤
+-->
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8" />
+    <title>title</title>
+    <style>
+        .box
+        {
+            width: 300px;
+            height: 120px;
+            border: 2px solid black;
+            background: lightcoral;
+            overflow: scroll;
+        }
+        .box1
+        {
+            width: 300px;
+            height: 120px;
+            border: 2px solid black;
+            background: lightcoral;
+            overflow: auto;
+        }
+        .box2
+        {
+            width: 300px;
+            height: 120px;
+            border: 2px solid black;
+            background: lightcoral;
+            overflow: hidden;
+        }
+        .box3
+        {
+            width: 300px;
+            height: 120px;
+            border: 2px solid black;
+            background: lightcoral;
+            overflow-y: scroll;
+        }
+    </style>
+</head>
+<body>
+    <h1>overflow:scroll</h1>
+    <div class="box">
+        CSS overflow
+        <br>overflow:scroll
+        <br>overflow:auto
+        <br>overflow:hidden
+        <br>overflow-y:scroll
+        <br>overflow-x:scroll
+        <br>주로 div에 사용
+    </div>
+
+    <h1>overflow:auto</h1>
+    <div class="box1">
+        CSS overflow
+        <br>overflow:scroll
+        <br>overflow:auto
+        <br>overflow:hidden
+        <br>overflow-y:scroll
+        <br>overflow-x:scroll
+        <br>주로 div에 사용
+    </div>
+
+    <h1>overflow:hidden</h1>
+    <div class="box2">
+        CSS overflow
+        <br>overflow:scroll
+        <br>overflow:auto
+        <br>overflow:hidden
+        <br>overflow-y:scroll
+        <br>overflow-x:scroll
+        <br>주로 div에 사용
+    </div>
+
+    <h1>overflow-y:scroll</h1>
+    <div class="box3">
+        CSS overflow
+        <br>overflow:scroll
+        <br>overflow:auto
+        <br>overflow:hidden
+        <br>overflow-y:scroll
+        <br>overflow-x:scroll
+        <br>주로 div에 사용
+    </div>
+
+</body>
+</html>

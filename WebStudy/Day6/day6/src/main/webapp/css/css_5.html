@@ -1,0 +1,136 @@
+<!--
+    유동 속성
+        감춘다, 보여준다, 스크롤 (overflow)
+        이미지 옆에 글자 붙이기, 버튼 붙이기 (float)
+        원하는 이미지, 화면을 보고 싶은경우 (z-index)
+
+        1. float
+            float:left
+            float:right
+            clear:both => float 해제 => 화면 분할
+
+        2. overfloat
+            overflow:scroll => 스크롤을 미리 만든다
+            overflow:auto => 화면 커지면 자동으로 생긴다
+            overflow:hidden => 감춘다, 자른다
+
+        3. z-index : 화면 여러개 동시에 출력 => 가장 위에 올라오는 화면, 숫자가 높을 수록 먼저 보여준다
+-->
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8" />
+    <title>title</title>
+    <style type="text/css">
+        .box
+        {
+            width: 600px;
+            border: 2px solid black;
+            padding: 15px;
+        }
+        .image
+        {
+            margin-right: 20px;
+            /* float: left; */
+        }
+        .content
+        {
+            background: lightyellow;
+            padding: 10px;
+            float: right;
+        }
+        ul
+        {
+            list-style: none;
+        }
+        li
+        {
+            width: 120px;
+            float: left;
+            text-align: center;
+        }
+        li:hover
+        {
+            background: #ffccff;
+        }
+        .container
+        {
+            width: 900px;
+            margin: 30px auto;
+            border: 2px solid black;
+        }
+        .card
+        {
+            width: 260px;
+            height: 180px;
+            margin: 10px;
+            background: lightblue;
+            text-align: center;
+            line-height: 180px;
+            float: left;
+        }
+        .box
+        {
+            width: 200px;
+            height: 100px;
+            margin: 10px;
+        }
+        .box1
+        {
+            background: lightgreen;
+            float: left;
+        }
+        .box2
+        {
+            background: lightblue;
+            float: left;
+        }
+        .box3
+        {
+            background: lightpink;
+            float: left;
+        }
+    </style>
+</head>
+<body>
+    <h1>이미지 + 글자</h1>
+    <div class="box">
+        <div class="image">
+            <img src="r1.jpg">
+        </div>
+        <div class="content">
+            <h2>CSS Float이란?</h2>
+                <p>
+                    Float은 태그를 왼쪽 또는 오른쪽으로 배치하는 CSS
+                    <br>이미지 주변으로 글자 자동으로 배치되는 특징
+                </p>
+        </div>
+    </div>
+
+    <ul style="clear: both;">
+        <li>홈</li>
+        <li>회원가입</li>
+        <li>커뮤니티</li>
+        <li>묻고답하기</li>
+        <li>마이페이지</li>
+    </ul>
+    <h1>댓글</h1>
+    <textarea rows="4" cols="60" style="float: left;"></textarea>
+    <button style="height: 75; background: blue; color: white;">댓글쓰기</button>
+
+    <h1>상품 카드</h1>
+    <div class="container">
+        <div class="card">JAVA</div>
+        <div class="card">ORACLE</div>
+        <div class="card">HTML</div>
+    </div>
+
+    <h1>Float 사용</h1>
+    <div class="box box1">BOX 1</div>
+    <div class="box box2">BOX 2</div>
+    <div class="box box3">BOX 3</div>
+
+    HAPPYCHRISTMASEVE
+</body>
+</html>

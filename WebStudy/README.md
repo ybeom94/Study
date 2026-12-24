@@ -24,6 +24,7 @@ HTML5를 기반으로 웹 페이지의 구조와 구성 요소를 학습하고, 
 | [Day3](#day3) | CSS 기초와 선택자 | 결합자, 속성, 상태, 구조, 명시도 |
 | [Day4](#day4) | CSS 속성과 레이아웃 | 박스 모델, display, position, 배경, 전환 |
 | [Day5](#day5) | CSS 속성 심화 및 웹 레이아웃 설계 | Typography, Shadow, Z-index, Float, Clear, Overflow, Flex, Grid |
+| [Day6](#day6) | CSS 속성 종합 정리 및 레이아웃 심화 | Normal Flow, Position, Containing Block, Float, BFC, Media Query |
 
 
 ---
@@ -942,6 +943,574 @@ box-shadow: 0 4px 12px 2px rgba(0, 0, 0, 0.2);
 - 여러 CSS 속성을 조합하여 재사용 가능한 UI 컴포넌트를 구성한다.
 
 </details>
+
+
+---
+
+## Day6. CSS 속성 종합 정리 및 레이아웃 심화
+
+<details>
+<summary>📖 핵심 내용 보기</summary>
+
+### 🎯 학습 목표
+
+- HTML 요소의 기본 배치 흐름과 위치 결정 원리를 이해한다.
+- Position 속성별 기준점과 공간 점유 여부를 구분한다.
+- Float 사용 시 발생하는 레이아웃 문제와 해결 방법을 이해한다.
+- Media Query를 활용하여 화면 크기에 대응하는 반응형 웹 페이지를 구성한다.
+
+### 1. CSS 속성 분류
+
+CSS 속성은 역할에 따라 콘텐츠 표현, 공간 구성, 위치 지정, 레이아웃 제어 등으로 구분할 수 있다.
+
+| 분류 | 주요 속성 | 역할 |
+|---|---|---|
+| 글자 | `font`, `color`, `line-height` | 텍스트 표현 |
+| 배경 | `background` | 배경색 및 이미지 설정 |
+| 박스 모델 | `width`, `height`, `padding`, `margin`, `border` | 요소의 크기와 여백 설정 |
+| 가시성 | `display`, `visibility`, `opacity` | 표시 방식 및 노출 여부 |
+| 위치 | `position`, `top`, `left`, `z-index` | 위치와 겹침 순서 제어 |
+| 흐름 | `float`, `clear`, `overflow` | 콘텐츠 흐름 및 영역 제어 |
+| 레이아웃 | `flex`, `grid` | 요소 정렬 및 공간 배치 |
+| 시각 효과 | `box-shadow`, `text-shadow`, `transition` | 입체감과 상태 변화 표현 |
+
+### 2. 기본 문서 흐름 (Normal Flow)
+
+브라우저가 HTML 요소를 기본 규칙에 따라 배치하는 방식을 Normal Flow라고 한다.
+
+- Block 요소는 기본적으로 위에서 아래로 배치된다.
+- Inline 요소는 일반적인 가로쓰기 문서에서 왼쪽에서 오른쪽으로 배치된다.
+- 앞선 요소가 차지하는 공간은 다음 요소의 위치에 영향을 준다.
+
+```html
+<div>Box 1</div>
+<div>Box 2</div>
+<div>Box 3</div>
+```
+
+```css
+div {
+    width: 100px;
+    height: 100px;
+    border: 1px solid black;
+}
+```
+
+세 개의 `div`는 기본적으로 세로 방향으로 배치된다.
+
+**속성에 따른 문서 흐름 변화**
+
+| 속성 | 기본 흐름 유지 | 기존 공간 유지 |
+|---|:---:|:---:|
+| `position: static` | O | O |
+| `position: relative` | O | O |
+| `position: absolute` | X | X |
+| `position: fixed` | X | X |
+| `position: sticky` | O | O |
+| `float: left / right` | X | X |
+| `display: none` | X | X |
+
+`float`는 일반적인 문서 흐름에서 벗어나지만 주변 텍스트의 배치에는 영향을 준다.
+
+### 3. 요소의 가시성과 상호작용
+
+요소를 숨길 때는 화면 표시 여부, 공간 점유 여부, 사용자 상호작용 가능 여부를 함께 고려해야 한다.
+
+| 속성 | 화면 표시 | 공간 유지 | 마우스 클릭 | 키보드 포커스 |
+|---|:---:|:---:|:---:|:---:|
+| `display: none` | X | X | X | X |
+| `visibility: hidden` | X | O | X | X |
+| `opacity: 0` | X | O | O | O |
+| `pointer-events: none` | O | O | X | O |
+
+※ 기본적으로 클릭과 포커스가 가능한 버튼 등의 요소를 기준으로 한다.
+
+```css
+.hidden {
+    visibility: hidden;
+}
+
+.transparent {
+    opacity: 0;
+}
+
+.disabled-pointer {
+    pointer-events: none;
+}
+```
+
+**주의사항**
+
+- `display: none`은 요소의 배치 공간까지 제거한다.
+- `visibility: hidden`은 공간을 유지하면서 요소를 숨긴다.
+- `opacity: 0`은 투명하게 표시되므로 클릭과 포커스가 가능하다.
+- `pointer-events: none`은 포인터 입력을 차단하지만 키보드 포커스까지 차단하지는 않는다.
+
+버튼 자체를 비활성화하려면 HTML의 `disabled` 속성을 사용하는 것이 적절하다.
+
+```html
+<button disabled>등록</button>
+```
+
+### 4. 위치 지정 (Position) 심화
+
+Position은 요소의 위치를 결정하는 기준과 배치 방식을 설정한다.
+
+| 속성 | 위치 기준 | 공간 유지 | 주요 활용 |
+|---|---|:---:|---|
+| `static` | 기본 문서 흐름 | O | 일반 콘텐츠 |
+| `relative` | 자신의 원래 위치 | O | 위치 보정, 자식의 기준점 |
+| `absolute` | 기준이 되는 조상 요소 | X | 배지, 드롭다운, 아이콘 |
+| `fixed` | 일반적으로 브라우저 뷰포트 | X | 고정 메뉴, TOP 버튼 |
+| `sticky` | 스크롤 영역과 자신의 배치 범위 | O | 고정 헤더, 카테고리 메뉴 |
+
+**방향 속성**
+
+| 속성 | 설명 |
+|---|---|
+| `top` | 위쪽 기준 거리 |
+| `bottom` | 아래쪽 기준 거리 |
+| `left` | 왼쪽 기준 거리 |
+| `right` | 오른쪽 기준 거리 |
+
+`position: static`에서는 방향 속성이 적용되지 않는다.
+
+#### ① Relative — 상대 위치
+
+자신의 원래 위치를 기준으로 이동한다.
+
+```css
+.box {
+    position: relative;
+    top: 20px;
+    left: 30px;
+}
+```
+
+- 기존 위치에서 아래로 20px, 오른쪽으로 30px 이동한다.
+- 이동하기 전의 공간은 유지된다.
+- 주변 요소의 기본 배치 위치는 변경되지 않는다.
+
+#### ② Absolute — 절대 위치
+
+기준이 되는 영역(Containing Block)을 바탕으로 위치가 결정된다.
+
+일반적으로 가장 가까운 `position`이 `static`이 아닌 조상 요소를 기준으로 한다.
+
+```html
+<div class="parent">
+    <div class="child">NEW</div>
+</div>
+```
+
+```css
+.parent {
+    position: relative;
+    width: 300px;
+    height: 200px;
+    background-color: lightgray;
+}
+
+.child {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background-color: red;
+    color: white;
+}
+```
+
+자식 요소는 부모 영역의 오른쪽 위를 기준으로 배치된다.
+
+**부모 Relative + 자식 Absolute**
+
+- 부모는 자신의 기본 배치를 유지하면서 위치 기준을 제공한다.
+- 자식은 일반 문서 흐름에서 벗어나 원하는 위치에 배치된다.
+- 적절한 기준 조상이 없으면 초기 Containing Block을 기준으로 배치된다.
+
+상품 할인 표시, 이미지 위 텍스트, 알림 배지 등에 활용한다.
+
+#### ③ Fixed — 화면 고정
+
+일반적으로 브라우저 화면을 기준으로 위치가 고정된다.
+
+```css
+.top-button {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 100;
+}
+```
+
+페이지를 스크롤해도 화면 오른쪽 아래에 유지된다.
+
+#### ④ Sticky — 스크롤 고정
+
+기본 문서 흐름을 유지하다가 지정한 스크롤 위치에 도달하면 고정된다.
+
+```css
+.header {
+    position: sticky;
+    top: 0;
+    background-color: white;
+    z-index: 100;
+}
+```
+
+**Fixed와 Sticky 비교**
+
+| 구분 | Fixed | Sticky |
+|---|---|---|
+| 초기 위치 | 지정된 화면 위치 | 기존 문서 위치 |
+| 공간 점유 | X | O |
+| 고정 시점 | 처음부터 고정 | 지정한 경계에 도달한 후 |
+| 동작 범위 | 일반적으로 뷰포트 | 자신이 속한 배치 영역 내부 |
+| 활용 | TOP 버튼, 플로팅 메뉴 | 상단 메뉴, 표 헤더 |
+
+**Sticky가 동작하지 않을 때 확인할 사항**
+
+- `top: 0` 등 고정 기준값을 지정했는지 확인한다.
+- 부모 영역에 스크롤할 수 있는 충분한 공간이 있는지 확인한다.
+- 조상 요소의 `overflow` 설정으로 스크롤 기준이 변경되었는지 확인한다.
+
+### 5. Float와 부모 높이 문제
+
+Float는 요소를 좌우로 이동시키고 주변 텍스트가 해당 요소를 감싸도록 한다.
+
+```html
+<div class="article">
+    <img src="image.jpg" alt="강좌 이미지">
+    <p>웹 개발 기초를 학습하는 과정입니다.</p>
+</div>
+```
+
+```css
+.article img {
+    float: left;
+    width: 120px;
+    margin-right: 15px;
+}
+```
+
+이미지는 왼쪽에 배치되고 본문은 이미지의 오른쪽과 아래쪽으로 흐른다.
+
+#### ① 부모 높이 붕괴 (Height Collapse)
+
+Float가 적용된 자식 요소는 일반적인 문서 흐름에서 벗어나므로 부모의 자동 높이 계산에 포함되지 않을 수 있다.
+
+```html
+<div class="container">
+    <div class="item">A</div>
+    <div class="item">B</div>
+</div>
+```
+
+```css
+.container {
+    background-color: lightgray;
+}
+
+.item {
+    float: left;
+    width: 100px;
+    height: 100px;
+}
+```
+
+부모 내부에 float 요소만 존재하면 부모의 콘텐츠 높이가 0이 될 수 있다.
+
+#### ② Clear를 이용한 해결
+
+```css
+.container::after {
+    content: "";
+    display: block;
+    clear: both;
+}
+```
+
+가상 요소를 마지막에 생성하여 양쪽 float 요소 아래에 배치한다.
+
+#### ③ Flow-root를 이용한 해결
+
+```css
+.container {
+    display: flow-root;
+}
+```
+
+부모에 새로운 BFC를 생성하여 내부 float 요소를 자동 높이 계산에 포함한다.
+
+**BFC (Block Formatting Context)**
+
+블록 요소가 배치되고 내부 float의 영향을 관리하는 독립적인 레이아웃 영역이다.
+
+| 해결 방법 | 특징 |
+|---|---|
+| `clear: both` | 해당 요소를 앞선 양쪽 float 요소 아래로 이동 |
+| Clearfix | 가상 요소를 이용하여 부모 높이 확보 |
+| `overflow: hidden` | BFC를 생성하지만 넘치는 콘텐츠가 잘릴 수 있음 |
+| `display: flow-root` | 콘텐츠를 자르지 않고 새로운 BFC 생성 |
+
+### 6. 다중 컬럼 레이아웃과 너비 계산
+
+가로 방향으로 여러 요소를 배치할 때는 요소의 너비와 바깥 여백의 합을 고려해야 한다.
+
+```css
+.container {
+    display: flow-root;
+}
+
+.item {
+    float: left;
+    width: 30%;
+    margin: 1%;
+    padding: 10px;
+    box-sizing: border-box;
+}
+```
+
+**3개의 요소를 배치하는 경우**
+
+| 항목 | 계산 | 결과 |
+|---|---|---:|
+| 요소 너비 | 30% × 3 | 90% |
+| 좌우 여백 | 1% × 2 × 3 | 6% |
+| 전체 사용 너비 | 90% + 6% | 96% |
+| 남은 공간 | 100% - 96% | 4% |
+
+- 전체 너비가 부모 영역을 초과하면 다음 줄로 배치될 수 있다.
+- `border-box`는 지정된 너비에 padding과 border를 포함한다.
+- margin은 `border-box`를 적용해도 별도로 계산한다.
+
+### 7. 레이아웃 방식 선택 기준
+
+각 배치 방식은 해결하려는 문제에 따라 선택한다.
+
+| 구현 목적 | 적합한 방식 |
+|---|---|
+| 이미지 주변에 본문 배치 | Float |
+| 메뉴 가로 정렬 | Flex |
+| 요소 수평·수직 중앙 정렬 | Flex |
+| 상품 및 강좌 카드 목록 | Grid |
+| 행과 열을 이용한 페이지 구성 | Grid |
+| 이미지 위 배지 표시 | Absolute |
+| 화면에 고정된 버튼 | Fixed |
+| 스크롤에 따라 고정되는 메뉴 | Sticky |
+
+**Flex 중앙 정렬**
+
+```css
+.container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 300px;
+}
+```
+
+**Grid 3열 배치**
+
+```css
+.container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+```
+
+Flex와 Grid는 부모 요소에서 자식 요소의 배치와 간격을 관리하므로 다중 요소의 정렬에 유용하다.
+
+### 8. 반응형 웹 (Responsive Web)
+
+반응형 웹은 화면 크기와 사용 환경에 따라 레이아웃과 스타일이 유동적으로 변경되는 웹 페이지 구성 방식이다.
+
+하나의 HTML 문서로 PC, 태블릿, 모바일 등 다양한 화면에 대응할 수 있다.
+
+#### ① Viewport 설정
+
+```html
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+```
+
+| 설정 | 설명 |
+|---|---|
+| `width=device-width` | 레이아웃 뷰포트 너비를 기기 너비에 맞춤 |
+| `initial-scale=1.0` | 초기 확대 비율을 100%로 설정 |
+
+#### ② Media Query
+
+`@media`는 특정 조건을 만족할 때만 CSS 스타일을 적용한다.
+
+```css
+@media (max-width: 768px) {
+    body {
+        font-size: 14px;
+    }
+}
+```
+
+화면 너비가 768px 이하일 때 글자 크기가 14px로 변경된다.
+
+| 조건 | 의미 |
+|---|---|
+| `max-width: 768px` | 화면 너비가 768px 이하 |
+| `min-width: 768px` | 화면 너비가 768px 이상 |
+| `orientation: portrait` | 세로 방향 화면 |
+| `orientation: landscape` | 가로 방향 화면 |
+
+#### ③ Breakpoint
+
+레이아웃이 변경되는 화면 너비의 기준점을 의미한다.
+
+| 화면 너비 예시 | 레이아웃 |
+|---|---|
+| 768px 초과 | 3열 |
+| 481px ~ 768px | 2열 |
+| 480px 이하 | 1열 |
+
+Breakpoint는 콘텐츠와 디자인에 따라 결정하며 고정된 표준값은 없다.
+
+### 9. 실전 활용 — 반응형 카드 레이아웃
+
+Grid와 Media Query를 조합하여 화면 너비에 따라 카드 개수가 변경되는 레이아웃을 구성한다.
+
+**HTML**
+
+```html
+<header class="header">
+    <h1>강좌 목록</h1>
+</header>
+
+<main class="course-list">
+    <article class="card">
+        <span class="badge">모집 중</span>
+        <h2>Java</h2>
+        <p>객체지향 프로그래밍</p>
+    </article>
+
+    <article class="card">
+        <span class="badge">모집 중</span>
+        <h2>Oracle</h2>
+        <p>데이터베이스와 SQL</p>
+    </article>
+
+    <article class="card">
+        <span class="badge">모집 중</span>
+        <h2>HTML / CSS</h2>
+        <p>웹 페이지 구조와 스타일</p>
+    </article>
+</main>
+```
+
+**CSS**
+
+```css
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background-color: #f5f7fa;
+}
+
+.header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    padding: 15px;
+    background-color: white;
+    text-align: center;
+}
+
+.course-list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.card {
+    position: relative;
+    padding: 25px;
+    border-radius: 12px;
+    background-color: white;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    padding: 4px 10px;
+    border-radius: 12px;
+    background-color: #d63031;
+    color: white;
+    font-size: 12px;
+}
+
+/* 태블릿 */
+@media (max-width: 768px) {
+    .course-list {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* 모바일 */
+@media (max-width: 480px) {
+    .course-list {
+        grid-template-columns: 1fr;
+    }
+}
+```
+
+**화면 크기에 따른 동작**
+
+| 화면 너비 | 한 행의 카드 개수 |
+|---|---:|
+| 1200px | 3개 |
+| 768px | 2개 |
+| 480px | 1개 |
+| 375px | 1개 |
+
+480px 이하에서는 두 Media Query 조건을 모두 만족한다. 선택자의 명시도가 동일하므로 뒤에 작성한 1열 설정이 적용된다.
+
+**적용된 핵심 기술**
+
+| 기능 | 사용 속성 |
+|---|---|
+| 스크롤 시 헤더 고정 | `position: sticky` |
+| 헤더 겹침 순서 | `z-index` |
+| 카드 목록 배치 | `display: grid` |
+| 카드 내부 배지 위치 | `relative`, `absolute` |
+| 콘텐츠 최대 너비 제한 | `max-width` |
+| 전체 영역 중앙 정렬 | `margin: 0 auto` |
+| 화면 크기별 레이아웃 변경 | `@media` |
+
+### ✅ Day6 핵심 정리
+
+- Normal Flow는 브라우저가 HTML 요소를 배치하는 기본 규칙이다.
+- `relative`는 기존 공간을 유지하고 `absolute`는 일반 문서 흐름에서 벗어난다.
+- 부모의 `relative`와 자식의 `absolute`를 조합하여 내부 요소의 위치를 지정할 수 있다.
+- `fixed`는 화면을 기준으로 고정되고 `sticky`는 스크롤 위치와 배치 영역에 따라 고정된다.
+- `opacity: 0`은 투명한 상태에서도 사용자 입력을 받을 수 있다.
+- Float로 발생하는 부모 높이 문제는 Clearfix 또는 `flow-root`로 해결할 수 있다.
+- Float는 본문 감싸기, Flex는 1차원 정렬, Grid는 2차원 배치에 적합하다.
+- Media Query와 Breakpoint를 이용하여 화면 크기에 대응하는 반응형 웹을 구현한다.
+
+</details>
+
+
+
+
+
+
+
 
 
 
