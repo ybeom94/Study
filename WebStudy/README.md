@@ -25,6 +25,7 @@ HTML5를 기반으로 웹 페이지의 구조와 구성 요소를 학습하고, 
 | [Day4](#day4) | CSS 속성과 레이아웃 | 박스 모델, display, position, 배경, 전환 |
 | [Day5](#day5) | CSS 속성 심화 및 웹 레이아웃 설계 | Typography, Shadow, Z-index, Float, Clear, Overflow, Flex, Grid |
 | [Day6](#day6) | CSS 속성 종합 정리 및 레이아웃 심화 | Normal Flow, Position, Containing Block, Float, BFC, Media Query |
+| [Day7](#day7) | CSS 종합 정리 및 JSP·Servlet 기초 | Transform, Animation, JDBC, DBCP, MyBatis, JPA, JSP, Servlet, MVC, EL, JSTL |
 
 
 ---
@@ -1506,6 +1507,958 @@ body {
 </details>
 
 
+---
+
+## Day7. CSS 종합 정리 및 JSP·Servlet 기초
+
+<details>
+<summary>📖 핵심 내용 보기</summary>
+
+### 🎯 학습 목표
+
+- CSS의 핵심 속성과 레이아웃 구성 방법을 종합적으로 이해한다.
+- Transform과 Animation을 활용하여 동적인 화면을 구현한다.
+- Java의 데이터베이스 접근 기술별 역할과 특징을 구분한다.
+- JSP와 Servlet의 동작 원리 및 생명주기를 이해한다.
+- 요청과 응답, 데이터 공유 범위, 화면 이동 방식을 이해한다.
+- MVC 패턴을 활용한 Java 웹 애플리케이션의 구조를 이해한다.
+
+### 1. CSS 핵심 개념 종합 정리
+
+CSS는 HTML 요소를 선택하고 스타일을 지정하여 웹 페이지의 표현과 배치를 담당한다.
+
+| 분류 | 주요 속성 및 개념 | 역할 |
+|---|---|---|
+| 선택자 | `#id`, `.class`, `>`, `:hover` | 스타일 적용 대상 지정 |
+| 우선순위 | 명시도, 선언 순서 | 중복 스타일 처리 |
+| 박스 모델 | `margin`, `border`, `padding`, `content` | 요소의 크기와 여백 구성 |
+| 표시 방식 | `block`, `inline`, `inline-block` | 공간 점유 방식 결정 |
+| 가시성 | `display`, `visibility`, `opacity` | 요소의 표시 여부 제어 |
+| 위치 | `relative`, `absolute`, `fixed`, `sticky` | 위치 기준 설정 |
+| 겹침 순서 | `z-index` | 요소의 앞뒤 순서 제어 |
+| 흐름 제어 | `float`, `clear`, `overflow` | 콘텐츠 흐름 및 넘침 처리 |
+| Flexbox | `flex`, `justify-content`, `align-items` | 1차원 정렬 |
+| Grid | `grid`, `grid-template-columns` | 2차원 배치 |
+| 시각 효과 | `background`, `shadow`, `border-radius` | 디자인 및 입체감 표현 |
+| 반응형 웹 | `@media`, `%`, `rem`, `vw` | 화면 크기에 따른 레이아웃 변경 |
+
+**레이아웃 설계 기준**
+
+- 전체 페이지의 행과 열 구성은 Grid를 활용한다.
+- 메뉴, 버튼 등의 가로·세로 정렬은 Flex를 활용한다.
+- 특정 영역 내부의 자유로운 배치는 Relative와 Absolute를 조합한다.
+- 화면 크기에 따른 구조 변경은 Media Query를 활용한다.
+
+### 2. 요소 변형 (Transform)
+
+`transform`은 요소의 위치, 크기, 회전, 기울기 등을 시각적으로 변경하는 속성이다.
+
+일반적으로 기존 레이아웃 공간을 유지하면서 요소의 표시 형태를 변경한다.
+
+| 함수 | 설명 | 예시 |
+|---|---|---|
+| `translate()` | 위치 이동 | `translate(20px, 10px)` |
+| `translateX()` | 가로 이동 | `translateX(50px)` |
+| `translateY()` | 세로 이동 | `translateY(-10px)` |
+| `scale()` | 크기 변경 | `scale(1.2)` |
+| `rotate()` | 회전 | `rotate(45deg)` |
+| `skew()` | 기울기 변경 | `skew(15deg)` |
+
+```css
+.box {
+    transform: translateX(30px);
+}
+```
+
+요소를 기존 위치에서 오른쪽으로 30px 이동한다.
+
+**여러 변형 적용**
+
+```css
+.box:hover {
+    transform: translateY(-10px) scale(1.05);
+}
+```
+
+마우스를 올리면 요소가 위로 이동하면서 5% 확대된다.
+
+**변형 기준점 설정**
+
+```css
+.box {
+    transform-origin: center;
+    transform: rotate(30deg);
+}
+```
+
+`transform-origin`은 회전 및 확대·축소 등의 기준점을 지정한다.
+
+### 3. 전환과 애니메이션 (Transition / Animation)
+
+#### ① Transition
+
+기존 스타일에서 변경된 스타일로 전환되는 과정을 부드럽게 표현한다.
+
+```css
+.card {
+    transition: transform 0.3s ease,
+                box-shadow 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+}
+```
+
+| 속성 | 설명 |
+|---|---|
+| `transition-property` | 변경할 속성 |
+| `transition-duration` | 변화에 걸리는 시간 |
+| `transition-timing-function` | 변화 속도와 방식 |
+| `transition-delay` | 실행 전 대기 시간 |
+
+#### ② Animation
+
+`@keyframes`를 이용하여 여러 단계의 스타일 변화를 정의한다.
+
+```css
+@keyframes moveBox {
+    0% {
+        transform: translateX(0);
+    }
+
+    50% {
+        transform: translateX(100px);
+    }
+
+    100% {
+        transform: translateX(0);
+    }
+}
+
+.box {
+    animation: moveBox 2s ease-in-out infinite;
+}
+```
+
+요소가 2초 동안 오른쪽으로 이동했다가 원래 위치로 돌아오는 동작을 반복한다.
+
+| 속성 | 설명 |
+|---|---|
+| `animation-name` | 사용할 애니메이션 이름 |
+| `animation-duration` | 한 번 실행되는 시간 |
+| `animation-delay` | 실행 전 대기 시간 |
+| `animation-iteration-count` | 반복 횟수 |
+| `animation-direction` | 실행 방향 |
+| `animation-timing-function` | 변화 속도와 방식 |
+| `animation-fill-mode` | 실행 전후 스타일 유지 방식 |
+
+**Transition과 Animation 비교**
+
+| 구분 | Transition | Animation |
+|---|---|---|
+| 실행 조건 | 스타일 상태 변경 | 애니메이션 적용 시 실행 가능 |
+| 변화 단계 | 시작과 종료 상태 | 여러 중간 단계 설정 가능 |
+| 반복 실행 | 자체 반복 기능 없음 | 반복 횟수 설정 가능 |
+| 주요 활용 | Hover, 버튼 효과 | 로딩 화면, 반복 효과 |
+
+### 4. Java 데이터베이스 접근 기술
+
+Java 웹 애플리케이션에서는 데이터베이스 연결, SQL 실행, 객체 매핑 등을 위해 다양한 기술을 사용한다.
+
+| 기술 | 전체 명칭 | 주요 역할 |
+|---|---|---|
+| JDBC | Java Database Connectivity | Java와 DB 간 통신 |
+| DBCP | Database Connection Pooling | DB 연결 재사용 및 관리 |
+| MyBatis | SQL Mapping Framework | SQL 실행 및 객체 매핑 |
+| JPA | Jakarta Persistence API | Java 객체와 관계형 데이터 매핑 표준 |
+
+#### ① JDBC
+
+Java에서 데이터베이스에 접근하기 위한 표준 API이다.
+
+```java
+String sql = "SELECT id, name FROM member WHERE id = ?";
+
+try (Connection conn = DBUtil.getConnection();
+     PreparedStatement ps = conn.prepareStatement(sql)) {
+
+    ps.setString(1, "hong");
+
+    try (ResultSet rs = ps.executeQuery()) {
+        if (rs.next()) {
+            System.out.println(rs.getString("name"));
+        }
+    }
+}
+```
+
+**처리 순서**
+
+1. 데이터베이스 연결
+2. SQL 작성
+3. PreparedStatement 생성
+4. 매개변수 바인딩
+5. SQL 실행
+6. 결과 데이터 처리
+7. 자원 반환
+
+SQL을 직접 제어할 수 있지만 반복적인 연결 관리와 결과 매핑 코드가 발생한다.
+
+#### ② Connection Pool
+
+데이터베이스 연결 객체를 일정 수 관리하고 필요한 시점에 대여하여 재사용하는 방식이다.
+
+**기본 동작 과정**
+
+1. Connection Pool 생성
+2. 요청 발생 시 Connection 대여
+3. SQL 실행 및 결과 처리
+4. Connection 반환
+5. 다른 요청에서 재사용
+
+커넥션 풀을 사용하면 일반적으로 `Connection.close()` 호출 시 실제 연결을 종료하는 대신 풀에 반환한다.
+
+| 주요 설정 | 설명 |
+|---|---|
+| 초기 연결 수 | 풀 생성 시 준비할 연결 수 |
+| 최소 유휴 연결 수 | 사용하지 않는 상태로 유지할 최소 연결 수 |
+| 최대 연결 수 | 동시에 관리할 수 있는 최대 연결 수 |
+| 연결 대기 시간 | 연결을 대여하기 위해 기다리는 최대 시간 |
+| 연결 수명 | 연결 객체를 유지하는 최대 시간 |
+
+대표적인 구현체는 HikariCP, Apache Commons DBCP2, Tomcat JDBC Pool 등이 있다.
+
+#### ③ MyBatis
+
+개발자가 작성한 SQL과 Java 객체를 연결하는 SQL Mapper 프레임워크이다.
+
+SQL을 XML 또는 Annotation으로 분리하여 관리할 수 있다.
+
+**Mapper 인터페이스**
+
+```java
+public interface MemberMapper {
+    MemberVO findById(String id);
+}
+```
+
+**Mapper XML**
+
+```xml
+<mapper namespace="com.example.mapper.MemberMapper">
+
+    <select id="findById"
+            parameterType="string"
+            resultType="com.example.vo.MemberVO">
+
+        SELECT id, name
+        FROM member
+        WHERE id = #{id}
+
+    </select>
+
+</mapper>
+```
+
+**매개변수 처리 방식**
+
+| 구분 | `#{}` | `${}` |
+|---|---|---|
+| 처리 방식 | PreparedStatement 매개변수 바인딩 | 문자열 직접 치환 |
+| SQL Injection 위험 | 값 바인딩 시 방어 가능 | 검증되지 않은 입력 사용 시 위험 |
+| 주요 용도 | 검색값, 등록값, 수정값 | 검증된 컬럼명, 정렬 기준 등 |
+
+일반적인 데이터 전달에는 `#{}`를 사용한다.
+
+#### ④ JPA
+
+Java 객체와 관계형 데이터베이스의 매핑을 지원하는 ORM 표준 API이다.
+
+**ORM (Object Relational Mapping)**
+
+Java 객체와 데이터베이스 테이블을 연결하여 객체 중심으로 데이터를 관리하는 기술이다.
+
+| Java | Database |
+|---|---|
+| 클래스 | 테이블 |
+| 객체 | 행(Row) |
+| 필드 | 컬럼(Column) |
+| 객체 식별자 | 기본키(Primary Key) |
+
+```java
+@Entity
+@Table(name = "member")
+public class Member {
+
+    @Id
+    private String id;
+
+    private String name;
+}
+```
+
+대표적인 JPA 구현체는 Hibernate이다.
+
+**영속성 컨텍스트 (Persistence Context)**
+
+JPA가 엔티티를 관리하는 논리적인 저장 공간이다.
+
+- **1차 캐시** — 관리 중인 엔티티를 저장하고 재사용한다.
+- **동일성 보장** — 같은 영속성 컨텍스트에서 동일한 식별자의 엔티티를 조회하면 같은 객체를 반환한다.
+- **변경 감지(Dirty Checking)** — 관리 중인 엔티티의 변경 사항을 감지하여 DB에 반영한다.
+- **쓰기 지연** — SQL 실행을 필요한 시점까지 지연할 수 있다.
+
+#### ⑤ 데이터베이스 접근 기술 비교
+
+| 구분 | JDBC | MyBatis | JPA |
+|---|---|---|---|
+| 개발 중심 | SQL | SQL | 객체 |
+| SQL 작성 | 직접 작성 | 직접 작성 | 기본 SQL 자동 생성 가능 |
+| 객체 매핑 | 직접 처리 | 매핑 설정 기반 | 엔티티 매핑 기반 |
+| 반복 코드 | 많음 | 비교적 적음 | 비교적 적음 |
+| 주요 특징 | 세밀한 직접 제어 | 복잡한 SQL 관리 | 객체 중심 데이터 관리 |
+
+**기술 간 관계**
+
+- JDBC는 Java 데이터베이스 통신의 기반이다.
+- Connection Pool은 데이터베이스 연결을 관리한다.
+- MyBatis와 일반적인 JPA 구현체는 내부적으로 JDBC를 활용한다.
+- Connection Pool은 JDBC, MyBatis, JPA와 함께 사용할 수 있다.
+- Spring Data JPA는 JPA 기반의 데이터 접근 코드를 간소화한다.
+
+### 5. JSP와 Servlet
+
+Java 웹 프로그래밍에서는 클라이언트의 요청을 처리하고 동적인 HTML을 생성하기 위해 JSP와 Servlet을 사용한다.
+
+#### ① JSP (JavaServer Pages)
+
+HTML 문서에 서버 측 Java 처리 기능을 결합하여 동적인 웹 페이지를 생성하는 기술이다.
+
+주로 사용자에게 전달할 화면을 구성하는 역할을 담당한다.
+
+#### ② Servlet
+
+클라이언트의 HTTP 요청을 받아 필요한 로직을 실행하고 응답을 생성하는 Java 클래스이다.
+
+주로 요청 처리와 화면 이동을 제어한다.
+
+**JSP와 Servlet 비교**
+
+| 구분 | JSP | Servlet |
+|---|---|---|
+| 작성 방식 | HTML 중심 | Java 중심 |
+| 확장자 | `.jsp` | `.java` |
+| 주요 역할 | 화면 구성 및 데이터 출력 | 요청 처리 및 흐름 제어 |
+| MVC 역할 | View | Controller |
+| 실행 방식 | Servlet으로 변환 후 실행 | Servlet Container에서 실행 |
+
+JSP와 Servlet은 모두 서버에서 실행되며 브라우저는 서버에서 생성된 HTML 등의 응답 결과를 전달받는다.
+
+### 6. 웹 서버와 WAS 및 Tomcat
+
+| 구분 | 역할 | 대표적인 예시 |
+|---|---|---|
+| Web Server | 정적 자원 제공 및 HTTP 요청 처리 | Apache HTTP Server, Nginx |
+| WAS | 서버 측 애플리케이션 실행 및 동적 요청 처리 | Tomcat, WildFly |
+| Servlet Container | Servlet의 생성, 실행, 생명주기 관리 | Tomcat의 Catalina |
+
+Tomcat은 HTTP 요청 처리 기능과 Servlet Container 기능을 제공한다.
+
+**Servlet Container의 주요 역할**
+
+- Servlet 객체 생성 및 생명주기 관리
+- URL과 Servlet 매핑
+- HTTP 요청 및 응답 객체 제공
+- 요청 처리 스레드 관리
+- 세션 관리
+- JSP 실행 환경 제공
+
+**웹 애플리케이션 동작 과정**
+
+1. 브라우저에서 URL 요청
+2. Tomcat에서 HTTP 요청 수신
+3. URL에 매핑된 Servlet 실행
+4. Service 및 DAO를 통한 데이터 처리
+5. 처리 결과를 JSP에 전달
+6. JSP에서 HTML 생성
+7. 브라우저에 응답 전송
+
+### 7. JSP 실행 과정과 생명주기
+
+JSP는 Tomcat의 JSP 엔진에 의해 Servlet 코드로 변환되어 실행된다.
+
+**JSP 실행 과정**
+
+| 단계 | 처리 내용 |
+|---|---|
+| 1. 요청 | 브라우저에서 JSP 요청 |
+| 2. 변환(Translation) | JSP를 Servlet Java 소스 코드로 변환 |
+| 3. 컴파일(Compilation) | Java 소스를 `.class` 파일로 컴파일 |
+| 4. 로딩(Loading) | 클래스 로딩 및 객체 생성 |
+| 5. 실행(Execution) | 요청에 따른 Java 코드 실행 |
+| 6. 응답(Response) | 생성된 HTML을 브라우저에 전달 |
+
+일반적으로 최초 요청 시 변환과 컴파일을 수행하며 이후 요청에서는 기존에 생성된 Servlet을 재사용한다.
+
+JSP 파일이 변경되면 서버 설정에 따라 다시 변환 및 컴파일된다.
+
+**JSP 생명주기**
+
+| 메소드 | 실행 시점 | 역할 |
+|---|---|---|
+| `jspInit()` | JSP 객체 초기화 시 | 초기 설정 |
+| `_jspService()` | 요청이 발생할 때마다 | 요청 처리 및 응답 생성 |
+| `jspDestroy()` | JSP 객체 제거 전 | 자원 정리 |
+
+### 8. JSP 기본 문법
+
+#### ① 지시자 (Directive)
+
+JSP 페이지의 설정과 처리 방식을 지정한다.
+
+```jsp
+<%@ page language="java"
+         contentType="text/html; charset=UTF-8"
+         pageEncoding="UTF-8" %>
+```
+
+| 속성 | 설명 |
+|---|---|
+| `language` | JSP에서 사용하는 스크립트 언어 |
+| `contentType` | 응답 데이터 형식과 문자 인코딩 |
+| `pageEncoding` | JSP 소스 파일의 문자 인코딩 |
+| `import` | Java 클래스 및 패키지 가져오기 |
+| `errorPage` | 예외 발생 시 이동할 페이지 |
+| `isErrorPage` | 오류 처리 페이지 여부 |
+
+`language="java"`는 기본값이므로 생략할 수 있다.
+
+**지시자 종류**
+
+| 지시자 | 역할 |
+|---|---|
+| `page` | JSP 페이지 환경 설정 |
+| `include` | 변환 시 다른 파일의 내용 포함 |
+| `taglib` | 사용자 정의 태그 및 JSTL 라이브러리 사용 |
+
+```jsp
+<%@ page import="java.util.List" %>
+<%@ include file="header.jsp" %>
+```
+
+#### ② 선언문 (Declaration)
+
+Servlet 클래스의 멤버 변수 또는 메소드를 선언한다.
+
+```jsp
+<%!
+    int add(int a, int b) {
+        return a + b;
+    }
+%>
+```
+
+선언문에 작성한 인스턴스 변수는 여러 요청에서 공유될 수 있으므로 사용자별 데이터를 저장하지 않도록 주의한다.
+
+#### ③ 스크립틀릿 (Scriptlet)
+
+JSP 내부에서 실행할 Java 코드를 작성한다.
+
+```jsp
+<%
+    String name = "홍길동";
+    int age = 25;
+%>
+```
+
+스크립틀릿의 코드는 Servlet으로 변환될 때 `_jspService()` 메소드 내부에 포함된다.
+
+#### ④ 표현식 (Expression)
+
+Java 표현식의 결과를 응답에 출력한다.
+
+```jsp
+<p>이름 : <%= name %></p>
+<p>나이 : <%= age %></p>
+<p>합계 : <%= add(10, 20) %></p>
+```
+
+표현식 내부에는 마지막 세미콜론을 작성하지 않는다.
+
+#### ⑤ JSP 주석
+
+```jsp
+<%-- JSP 주석 --%>
+
+<!-- HTML 주석 -->
+```
+
+- JSP 주석은 서버에서 처리되므로 응답 HTML에 포함되지 않는다.
+- HTML 주석은 브라우저에 전달되므로 페이지 소스에서 확인할 수 있다.
+
+**JSP 문법 종합**
+
+| 구분 | 문법 | 역할 |
+|---|---|---|
+| 지시자 | `<%@ %>` | 페이지 설정 |
+| 선언문 | `<%! %>` | 멤버 변수 및 메소드 선언 |
+| 스크립틀릿 | `<% %>` | Java 코드 실행 |
+| 표현식 | `<%= %>` | 결과 출력 |
+| JSP 주석 | `<%-- --%>` | 서버 측 주석 |
+
+### 9. JSP 내장 객체 (Implicit Objects)
+
+JSP에서 별도의 객체 생성 없이 사용할 수 있도록 제공되는 객체이다.
+
+| 내장 객체 | 주요 역할 |
+|---|---|
+| `request` | 클라이언트의 요청 정보 관리 |
+| `response` | 클라이언트에 전달할 응답 관리 |
+| `out` | 응답 내용 출력 |
+| `session` | 사용자별 상태 정보 관리 |
+| `application` | 웹 애플리케이션 전체 데이터 공유 |
+| `pageContext` | 현재 JSP 페이지의 실행 환경 및 데이터 관리 |
+| `config` | Servlet 초기화 설정 정보 |
+| `page` | 현재 JSP의 Servlet 객체 |
+| `exception` | 오류 페이지에서 발생한 예외 정보 관리 |
+
+`exception` 객체는 `isErrorPage="true"`로 설정된 오류 페이지에서 사용할 수 있다.
+
+#### ① request
+
+클라이언트가 전달한 요청 정보를 가져온다.
+
+```jsp
+<%
+    String id = request.getParameter("id");
+    String name = request.getParameter("name");
+%>
+```
+
+| 메소드 | 역할 |
+|---|---|
+| `getParameter()` | 요청 매개변수 조회 |
+| `getParameterValues()` | 같은 이름의 여러 매개변수 조회 |
+| `setAttribute()` | 요청 영역에 데이터 저장 |
+| `getAttribute()` | 요청 영역의 데이터 조회 |
+| `getMethod()` | HTTP 요청 방식 확인 |
+| `getRequestURI()` | 요청 URI 조회 |
+| `getContextPath()` | 웹 애플리케이션의 Context Path 조회 |
+
+**Parameter와 Attribute 비교**
+
+| 구분 | Parameter | Attribute |
+|---|---|---|
+| 주요 용도 | 클라이언트에서 전달한 값 | 서버 내부에서 공유할 값 |
+| 데이터 타입 | String 또는 String 배열 | Object |
+| 저장 방식 | URL, Form 등 | `setAttribute()` |
+| 조회 방식 | `getParameter()` | `getAttribute()` |
+
+#### ② response
+
+클라이언트에 전달할 응답 정보를 설정한다.
+
+```jsp
+<%
+    response.sendRedirect("main.jsp");
+%>
+```
+
+#### ③ session
+
+사용자별로 유지해야 하는 데이터를 저장한다.
+
+```jsp
+<%
+    session.setAttribute("loginId", "hong");
+
+    String loginId =
+        (String) session.getAttribute("loginId");
+%>
+```
+
+```jsp
+<%
+    session.invalidate();
+%>
+```
+
+`invalidate()`는 현재 세션을 무효화하며 로그아웃 처리 등에 사용한다.
+
+### 10. 데이터 공유 범위 (Scope)
+
+JSP에서는 데이터의 유지 기간과 공유 범위에 따라 저장 영역을 구분한다.
+
+| 영역 | 관련 객체 | 유지 범위 | 사용 예시 |
+|---|---|---|---|
+| Page | `pageContext` | 현재 JSP 실행 동안 | 페이지 내부 임시 데이터 |
+| Request | `request` | 하나의 요청 처리 동안 | 조회 결과, 게시글 목록 |
+| Session | `session` | 세션이 유지되는 동안 | 로그인 정보, 장바구니 |
+| Application | `application` | 웹 애플리케이션 실행 동안 | 공통 설정, 공유 데이터 |
+
+**데이터 저장**
+
+```jsp
+<%
+    pageContext.setAttribute("a", 10);
+    request.setAttribute("b", 20);
+    session.setAttribute("c", 30);
+    application.setAttribute("d", 40);
+%>
+```
+
+**데이터 조회**
+
+```jsp
+<%
+    int a = (Integer) pageContext.getAttribute("a");
+    int b = (Integer) request.getAttribute("b");
+    int c = (Integer) session.getAttribute("c");
+    int d = (Integer) application.getAttribute("d");
+%>
+```
+
+**사용 기준**
+
+- 현재 JSP 내부에서만 사용하면 Page 영역을 사용한다.
+- Servlet에서 JSP로 결과를 전달할 때는 Request 영역을 사용한다.
+- 로그인 상태처럼 여러 요청에서 유지해야 하는 정보는 Session 영역을 사용한다.
+- 모든 사용자가 공유하는 데이터는 Application 영역을 사용한다.
+
+Application 영역의 변경 가능한 데이터는 여러 요청에서 동시에 접근할 수 있으므로 동시성 관리에 주의한다.
+
+### 11. Servlet 기본 구조와 생명주기
+
+Servlet은 일반적으로 `HttpServlet`을 상속하여 구현한다.
+
+```java
+import java.io.IOException;
+
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
+@WebServlet("/hello")
+public class HelloServlet extends HttpServlet {
+
+    @Override
+    protected void doGet(
+            HttpServletRequest request,
+            HttpServletResponse response)
+            throws ServletException, IOException {
+
+        response.setContentType("text/html; charset=UTF-8");
+
+        response.getWriter().println("<h1>Hello Servlet</h1>");
+    }
+}
+```
+
+`@WebServlet("/hello")`는 해당 Servlet과 요청 URL을 연결한다.
+
+Tomcat 10 이상에서는 `jakarta.servlet` 패키지를 사용한다.
+
+**Servlet 생명주기**
+
+| 메소드 | 실행 시점 | 역할 |
+|---|---|---|
+| `init()` | Servlet 인스턴스 초기화 시 | 초기 설정 |
+| `service()` | 요청마다 실행 | HTTP 요청 방식에 따라 처리 메소드 호출 |
+| `destroy()` | Servlet 제거 전 | 자원 정리 |
+
+**HTTP 요청 처리 메소드**
+
+| 메소드 | HTTP 방식 | 주요 용도 |
+|---|---|---|
+| `doGet()` | GET | 데이터 조회, 목록 및 상세 화면 |
+| `doPost()` | POST | 데이터 등록, 로그인 |
+| `doPut()` | PUT | 데이터 수정 및 대체 |
+| `doDelete()` | DELETE | 데이터 삭제 |
+
+일반적으로 하나의 Servlet 인스턴스가 여러 요청을 동시에 처리하므로 요청별 데이터는 지역 변수로 관리한다.
+
+### 12. 페이지 이동 방식 (Forward / Redirect)
+
+서버에서 다른 페이지로 처리를 전달하거나 브라우저에 새로운 요청을 보내도록 지시하는 방법이다.
+
+#### ① Forward
+
+서버 내부에서 다른 Servlet 또는 JSP로 요청 처리를 전달한다.
+
+```java
+request.setAttribute("name", "홍길동");
+
+request.getRequestDispatcher("/WEB-INF/views/main.jsp")
+       .forward(request, response);
+```
+
+- 기존 request와 response를 사용한다.
+- 브라우저의 주소는 변경되지 않는다.
+- Request 영역의 데이터를 유지한다.
+- 조회 결과를 JSP에 전달할 때 주로 사용한다.
+
+#### ② Redirect
+
+서버가 브라우저에 새로운 URL로 요청하도록 응답한다.
+
+```java
+response.sendRedirect(
+    request.getContextPath() + "/board/list"
+);
+```
+
+- 브라우저에서 새로운 요청이 발생한다.
+- 브라우저의 주소가 변경된다.
+- 기존 Request 영역의 데이터는 전달되지 않는다.
+- 등록, 수정, 삭제 완료 후 목록으로 이동할 때 주로 사용한다.
+
+**Forward와 Redirect 비교**
+
+| 구분 | Forward | Redirect |
+|---|---|---|
+| 처리 주체 | 서버 | 브라우저 |
+| 브라우저 요청 횟수 | 1회 | 일반적으로 2회 |
+| URL 변경 | X | O |
+| Request 데이터 유지 | O | X |
+| 외부 사이트 이동 | X | O |
+| 주요 활용 | 조회 결과 화면 출력 | 데이터 처리 후 페이지 이동 |
+
+**PRG 패턴 (Post / Redirect / Get)**
+
+1. POST 요청으로 게시글 등록
+2. 서버에서 DB 저장 처리
+3. Redirect로 목록 URL 전달
+4. 브라우저에서 GET 요청으로 목록 조회
+
+등록 완료 후 새로고침으로 동일한 POST 요청이 반복되는 문제를 방지할 수 있다.
+
+### 13. MVC 패턴 (Model-View-Controller)
+
+애플리케이션의 역할을 데이터 처리, 화면 출력, 요청 제어로 분리하는 설계 패턴이다.
+
+| 구성 요소 | 역할 | Java 웹 기술 |
+|---|---|---|
+| Model | 데이터 및 비즈니스 로직 처리 | Service, DAO, VO |
+| View | 사용자 화면 구성 및 결과 출력 | JSP, HTML, CSS |
+| Controller | 요청 처리 및 실행 흐름 제어 | Servlet |
+
+**세부 구성 요소**
+
+| 구성 요소 | 주요 역할 |
+|---|---|
+| Controller | 요청 매개변수 처리 및 화면 이동 |
+| Service | 비즈니스 로직 및 트랜잭션 관리 |
+| DAO | 데이터베이스 접근 및 SQL 실행 |
+| VO / DTO | 데이터 표현 및 계층 간 전달 |
+| JSP | 처리 결과를 HTML로 출력 |
+
+**게시판 목록 조회 과정**
+
+1. 브라우저에서 `/board/list` 요청
+2. Servlet에서 요청 수신
+3. Service에서 게시글 조회 로직 실행
+4. DAO에서 SQL 실행
+5. 조회 결과를 `List<BoardVO>`로 반환
+6. Servlet에서 Request 영역에 결과 저장
+7. JSP로 Forward
+8. JSP에서 게시글 목록 출력
+
+**MVC 적용 효과**
+
+- 화면과 데이터 처리 로직 분리
+- 코드 재사용성 증가
+- 유지보수 및 기능 확장 용이
+- 계층별 테스트와 협업 용이
+
+### 14. EL과 JSTL
+
+JSP에서 Java 코드의 직접적인 사용을 줄이고 화면 출력 로직을 간결하게 작성하기 위한 기술이다.
+
+#### ① EL (Expression Language)
+
+JSP의 저장 영역에 있는 데이터나 객체의 속성을 간단하게 조회하는 표현 언어이다.
+
+```jsp
+${name}
+${member.name}
+${list[0].title}
+```
+
+**기존 JSP 표현식**
+
+```jsp
+<%= request.getAttribute("name") %>
+```
+
+**EL 표현식**
+
+```jsp
+${requestScope.name}
+```
+
+| 표현식 | 설명 |
+|---|---|
+| `${name}` | 저장 영역에서 name 검색 |
+| `${param.id}` | 요청 매개변수 id 조회 |
+| `${requestScope.name}` | Request 영역 데이터 조회 |
+| `${sessionScope.loginId}` | Session 영역 데이터 조회 |
+| `${member.name}` | 객체의 `getName()`을 통한 속성 조회 |
+| `${empty list}` | 데이터가 null이거나 비어 있는지 확인 |
+
+**EL의 기본 영역 검색 순서**
+
+Page → Request → Session → Application
+
+같은 이름의 데이터가 여러 영역에 존재하면 먼저 검색되는 영역의 값을 사용한다.
+
+#### ② JSTL (JSP Standard Tag Library)
+
+반복문, 조건문, 출력 등의 기능을 JSP 태그로 제공하는 표준 태그 라이브러리이다.
+
+Jakarta Tags 3.x 기준으로 다음과 같이 선언한다.
+
+```jsp
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+```
+
+JSTL을 사용하려면 프로젝트에 호환되는 JSTL API와 구현체가 필요하다.
+
+| 태그 | 역할 |
+|---|---|
+| `<c:out>` | 데이터 출력 및 기본 XML 특수문자 이스케이프 |
+| `<c:set>` | 변수 설정 |
+| `<c:if>` | 조건 처리 |
+| `<c:choose>` | 다중 조건 분기 |
+| `<c:when>` | 조건 지정 |
+| `<c:otherwise>` | 나머지 조건 처리 |
+| `<c:forEach>` | 반복 처리 |
+
+**조건문**
+
+```jsp
+<c:if test="${not empty sessionScope.loginId}">
+    <p>로그인 상태입니다.</p>
+</c:if>
+```
+
+**반복문**
+
+```jsp
+<c:forEach var="member" items="${list}">
+    <p><c:out value="${member.name}" /></p>
+</c:forEach>
+```
+
+EL 자체는 HTML 특수문자를 자동으로 이스케이프하지 않으므로 사용자 입력을 일반 텍스트로 출력할 때는 `<c:out>` 등을 활용한다.
+
+### 15. 실전 활용 — MVC 기반 게시글 목록 출력
+
+Servlet에서 게시글 목록을 조회하고 JSP에 전달하여 화면에 출력한다.
+
+**Controller — BoardListServlet.java**
+
+```java
+@WebServlet("/board/list")
+public class BoardListServlet extends HttpServlet {
+
+    @Override
+    protected void doGet(
+            HttpServletRequest request,
+            HttpServletResponse response)
+            throws ServletException, IOException {
+
+        BoardService service = new BoardService();
+
+        List<BoardVO> list = service.findAll();
+
+        request.setAttribute("list", list);
+
+        request.getRequestDispatcher("/WEB-INF/views/board/list.jsp")
+               .forward(request, response);
+    }
+}
+```
+
+BoardService와 BoardVO가 구현되어 있다고 가정한 예제이다.
+
+**View — list.jsp**
+
+```jsp
+<%@ page contentType="text/html; charset=UTF-8"
+         pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>게시글 목록</title>
+</head>
+<body>
+
+    <h2>게시글 목록</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>번호</th>
+                <th>제목</th>
+                <th>작성자</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            <c:forEach var="board" items="${list}">
+                <tr>
+                    <td><c:out value="${board.id}" /></td>
+                    <td><c:out value="${board.title}" /></td>
+                    <td><c:out value="${board.memberId}" /></td>
+                </tr>
+            </c:forEach>
+
+            <c:if test="${empty list}">
+                <tr>
+                    <td colspan="3">등록된 게시글이 없습니다.</td>
+                </tr>
+            </c:if>
+        </tbody>
+    </table>
+
+</body>
+</html>
+```
+
+**처리 과정**
+
+| 코드 | 역할 |
+|---|---|
+| `service.findAll()` | 게시글 목록 조회 |
+| `request.setAttribute()` | 조회 결과 저장 |
+| `forward()` | JSP로 요청 전달 |
+| `${list}` | 저장된 목록 접근 |
+| `<c:forEach>` | 게시글 반복 출력 |
+| `<c:out>` | 게시글 데이터 출력 |
+| `${empty list}` | 조회 결과 존재 여부 확인 |
+
+JSP를 `WEB-INF` 하위에 배치하면 브라우저에서 해당 JSP를 직접 요청할 수 없으며 Servlet을 통해 화면을 제공할 수 있다.
+
+### ✅ Day7 핵심 정리
+
+- Transform은 요소를 변형하고 Transition과 Animation은 동적인 스타일 변화를 구현한다.
+- JDBC는 데이터베이스 통신의 기반이며 Connection Pool은 연결을 재사용한다.
+- MyBatis는 SQL 중심, JPA는 객체 중심의 데이터 접근을 지원한다.
+- JSP는 화면 출력, Servlet은 요청 처리와 흐름 제어를 담당한다.
+- JSP는 서버에서 Servlet으로 변환 및 컴파일되어 실행된다.
+- Request는 요청 단위, Session은 사용자 세션 단위, Application은 애플리케이션 전체에서 데이터를 관리한다.
+- Forward는 기존 요청을 유지하고 Redirect는 새로운 요청을 발생시킨다.
+- MVC 패턴은 데이터 처리, 화면 출력, 요청 제어의 역할을 분리한다.
+- EL과 JSTL을 활용하면 JSP 내부의 Java 코드 사용을 줄여 가독성과 유지보수성을 높일 수 있다.
+
+</details>
 
 
 
