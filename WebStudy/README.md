@@ -26,6 +26,7 @@ HTML5를 기반으로 웹 페이지의 구조와 구성 요소를 학습하고, 
 | [Day5](#day5) | CSS 속성 심화 및 웹 레이아웃 설계 | Typography, Shadow, Z-index, Float, Clear, Overflow, Flex, Grid |
 | [Day6](#day6) | CSS 속성 종합 정리 및 레이아웃 심화 | Normal Flow, Position, Containing Block, Float, BFC, Media Query |
 | [Day7](#day7) | CSS 종합 정리 및 JSP·Servlet 기초 | Transform, Animation, JDBC, DBCP, MyBatis, JPA, JSP, Servlet, MVC, EL, JSTL |
+| [Day8](#day8) | JSP 기초와 Servlet 동작 원리 | JSP 실행 과정, 생명주기, 액션 태그, JavaBeans, MVC |
 
 
 ---
@@ -2461,6 +2462,519 @@ JSP를 `WEB-INF` 하위에 배치하면 브라우저에서 해당 JSP를 직접 
 </details>
 
 
+---
+
+## Day8. JSP 기초와 Servlet 동작 원리
+
+<details>
+<summary>📖 핵심 내용 보기</summary>
+
+### 🎯 학습 목표
+
+- 웹 클라이언트와 서버의 요청 및 응답 과정 이해
+- JSP가 Servlet으로 변환되어 실행되는 과정 이해
+- JSP 기본 문법과 액션 태그 활용
+- Servlet의 생명주기와 HTTP 요청 처리 방식 이해
+- JavaBeans와 DAO를 활용한 MVC 구조 이해
+
+### 1. 정적 페이지와 동적 페이지
+
+웹 페이지는 서버에서 콘텐츠를 생성하는 방식에 따라 정적 페이지와 동적 페이지로 구분한다.
+
+| 구분 | 정적 페이지(Static) | 동적 페이지(Dynamic) |
+|---|---|---|
+| 주요 기술 | HTML, CSS | JSP, Servlet |
+| 처리 방식 | 저장된 파일을 그대로 전달 | 서버에서 프로그램 실행 후 결과 전달 |
+| 데이터 변경 | 파일 수정 | 요청 및 데이터에 따라 변경 |
+| DB 연동 | 자체적으로 불가능 | JDBC 등을 통해 가능 |
+| 사용 예시 | 회사 소개, 이용 약관 | 로그인, 게시판, 상품 목록 |
+
+웹 브라우저는 서버에서 처리한 결과인 HTML을 전달받아 화면에 출력한다.
+
+### 2. JSP 실행 과정
+
+JSP(JavaServer Pages)는 HTML 내부에 Java 코드를 작성하여 동적인 웹 페이지를 생성하는 서버 측 기술이다.
+
+JSP는 실행 과정에서 Servlet으로 변환된다.
+
+| 순서 | 처리 과정 | 설명 |
+|---|---|---|
+| 1 | 요청(Request) | 브라우저에서 JSP 페이지 요청 |
+| 2 | 변환(Translation) | JSP 파일을 Servlet 소스 파일(.java)로 변환 |
+| 3 | 컴파일(Compilation) | Java 소스 파일을 .class 파일로 컴파일 |
+| 4 | 로딩 및 초기화 | Servlet 객체 생성 및 초기화 |
+| 5 | 실행(Service) | 요청 처리 및 HTML 생성 |
+| 6 | 응답(Response) | 생성된 HTML을 브라우저에 전달 |
+
+- 최초 요청 시 JSP 변환 및 컴파일 과정이 필요하다.
+- 이후 요청은 기존에 컴파일된 Servlet을 재사용한다.
+- JSP 파일이 수정되면 다시 변환 및 컴파일될 수 있다.
+- 이러한 과정은 Tomcat이 자동으로 관리한다.
+
+> JSP의 Java 코드는 서버에서 실행되며 브라우저에는 실행 결과만 전달된다.
+
+### 3. JSP 기본 문법
+
+| 구분 | 문법 | 역할 |
+|---|---|---|
+| 지시자(Directive) | `<%@ ... %>` | JSP 실행 환경 설정 |
+| 선언문(Declaration) | `<%! ... %>` | 멤버 변수 및 메소드 선언 |
+| 스크립트릿(Scriptlet) | `<% ... %>` | Java 코드 실행 |
+| 표현식(Expression) | `<%= ... %>` | 실행 결과 출력 |
+| JSP 주석 | `<%-- ... --%>` | 서버에서 제거되는 주석 |
+
+#### 기본 사용 예시
+
+```jsp
+<%@ page contentType="text/html; charset=UTF-8"
+         pageEncoding="UTF-8" %>
+
+<%!
+    public int add(int a, int b)
+    {
+        return a + b;
+    }
+%>
+
+<%
+    String name = "홍길동";
+    int result = add(10, 20);
+%>
+
+<h1><%= name %></h1>
+<p>계산 결과 : <%= result %></p>
+```
+
+실행 결과
+
+```text
+홍길동
+계산 결과 : 30
+```
+
+#### 선언문과 스크립트릿의 차이
+
+| 구분 | 선언문 | 스크립트릿 |
+|---|---|---|
+| 변환 위치 | Servlet 클래스 내부 | `_jspService()` 메소드 내부 |
+| 변수 종류 | 멤버 변수 | 지역 변수 |
+| 메소드 선언 | 가능 | 불가능 |
+| 데이터 공유 | 여러 요청에서 공유될 수 있음 | 요청별로 독립적 |
+
+- Java 코드를 JSP 태그 외부에 작성하면 일반 텍스트로 처리된다.
+- 표현식 내부에는 세미콜론(`;`)을 작성하지 않는다.
+- 요청마다 달라지는 데이터를 멤버 변수에 저장하면 동시성 문제가 발생할 수 있다.
+
+### 4. JSP 지시자와 액션 태그
+
+지시자는 JSP 변환 시 필요한 설정을 지정하고, 액션 태그는 요청 처리 시 특정 동작을 수행한다.
+
+#### 지시자(Directive)
+
+| 종류 | 역할 |
+|---|---|
+| `page` | 인코딩, 데이터 형식, 클래스 import 등 설정 |
+| `include` | 다른 파일의 소스 코드를 현재 페이지에 포함 |
+| `taglib` | 사용자 정의 태그 및 JSTL 라이브러리 사용 |
+
+```jsp
+<%@ page import="java.util.*" %>
+<%@ page import="vo.*" %>
+<%@ page import="dao.*" %>
+<%@ include file="header.jsp" %>
+```
+
+#### 액션 태그(Action Tag)
+
+| 종류 | 역할 |
+|---|---|
+| `<jsp:include>` | 다른 페이지의 실행 결과 포함 |
+| `<jsp:forward>` | 다른 페이지로 요청 전달 |
+| `<jsp:param>` | 다른 페이지에 파라미터 전달 |
+| `<jsp:useBean>` | JavaBean 객체 생성 또는 조회 |
+| `<jsp:setProperty>` | JavaBean 속성값 설정 |
+| `<jsp:getProperty>` | JavaBean 속성값 출력 |
+
+```jsp
+<jsp:include page="header.jsp" />
+```
+
+```jsp
+<jsp:forward page="main.jsp">
+    <jsp:param name="id" value="admin" />
+</jsp:forward>
+```
+
+#### 정적 Include와 동적 Include
+
+| 구분 | 정적 Include | 동적 Include |
+|---|---|---|
+| 문법 | `<%@ include file="..." %>` | `<jsp:include page="..." />` |
+| 처리 시점 | JSP 변환 시점 | 요청 처리 시점 |
+| 포함 대상 | 소스 코드 | 실행 결과 |
+| Servlet | 하나로 변환 | 각각 독립적으로 실행 |
+| 지역 변수 공유 | 같은 유효 범위에서 가능 | 직접 공유 불가능 |
+
+### 5. Servlet의 구조와 생명주기
+
+Servlet은 클라이언트의 HTTP 요청을 처리하고 응답을 생성하는 Java 클래스이다.
+
+Servlet Container인 Tomcat이 객체 생성부터 소멸까지 관리한다.
+
+#### Servlet 기본 구조
+
+```java
+@WebServlet("/hello")
+public class HelloServlet extends HttpServlet
+{
+    @Override
+    protected void doGet(HttpServletRequest request,
+                         HttpServletResponse response)
+                         throws ServletException, IOException
+    {
+        response.setContentType("text/html; charset=UTF-8");
+
+        PrintWriter out = response.getWriter();
+
+        out.println("<h1>Hello Servlet</h1>");
+    }
+}
+```
+
+| 구성 요소 | 역할 |
+|---|---|
+| `@WebServlet` | 요청 URL 매핑 |
+| `HttpServlet` | HTTP 요청 처리를 위한 상위 클래스 |
+| `HttpServletRequest` | 클라이언트의 요청 정보 관리 |
+| `HttpServletResponse` | 클라이언트로 전달할 응답 정보 관리 |
+| `PrintWriter` | 응답 본문 출력 |
+
+#### Servlet 생명주기(Life Cycle)
+
+| 단계 | 메소드 | 설명 |
+|---|---|---|
+| 객체 생성 | 생성자 | Servlet 객체 생성 |
+| 초기화 | `init()` | 객체 생성 후 한 번 실행 |
+| 요청 처리 | `service()` | 요청이 들어올 때마다 실행 |
+| 종료 | `destroy()` | Servlet 제거 전 자원 정리 |
+
+`HttpServlet`의 `service()`는 HTTP 요청 방식에 따라 적절한 메소드를 호출한다.
+
+- GET 요청 → `doGet()`
+- POST 요청 → `doPost()`
+- PUT 요청 → `doPut()`
+- DELETE 요청 → `doDelete()`
+
+#### JSP와 Servlet의 생명주기 비교
+
+| 구분 | JSP | Servlet |
+|---|---|---|
+| 초기화 | `jspInit()` | `init()` |
+| 요청 처리 | `_jspService()` | `service()` |
+| 종료 | `jspDestroy()` | `destroy()` |
+
+일반적으로 하나의 Servlet 인스턴스가 여러 요청을 멀티스레드 방식으로 처리한다.
+
+### 6. GET과 POST 방식
+
+| 구분 | GET | POST |
+|---|---|---|
+| 데이터 전달 | URL Query String | HTTP Body |
+| 데이터 노출 | URL에 표시 | URL에 표시되지 않음 |
+| 데이터 크기 | URL 길이 제한의 영향 | 서버 설정에 따라 제한 |
+| 주요 용도 | 데이터 조회, 검색 | 데이터 등록, 로그인 |
+| Servlet 메소드 | `doGet()` | `doPost()` |
+
+#### GET 방식
+
+```html
+<form action="search.jsp" method="get">
+    <input type="text" name="keyword">
+    <button type="submit">검색</button>
+</form>
+```
+
+```text
+search.jsp?keyword=Java
+```
+
+#### POST 방식
+
+```html
+<form action="login.jsp" method="post">
+    <input type="text" name="id">
+    <input type="password" name="pwd">
+    <button type="submit">로그인</button>
+</form>
+```
+
+#### 데이터 수신
+
+```jsp
+<%
+    request.setCharacterEncoding("UTF-8");
+
+    String id = request.getParameter("id");
+    String pwd = request.getParameter("pwd");
+%>
+```
+
+- `getParameter()`는 전달받은 데이터를 문자열로 반환한다.
+- 동일한 이름으로 여러 값이 전달되면 `getParameterValues()`를 사용한다.
+- POST 방식 자체는 데이터를 암호화하지 않으므로 전송 구간 보호에는 HTTPS가 필요하다.
+
+### 7. JSP 내장 객체와 데이터 유효 범위
+
+JSP는 별도의 객체 생성 없이 사용할 수 있는 내장 객체를 제공한다.
+
+| 내장 객체 | 역할 |
+|---|---|
+| `request` | 요청 정보 및 전달 데이터 관리 |
+| `response` | 응답 정보 및 페이지 이동 관리 |
+| `out` | 브라우저로 전달할 내용 출력 |
+| `session` | 사용자별 상태 정보 유지 |
+| `application` | 웹 애플리케이션 공통 정보 관리 |
+| `pageContext` | JSP 페이지 정보 및 Scope 관리 |
+| `config` | Servlet 초기 설정 정보 관리 |
+| `page` | 현재 JSP의 Servlet 인스턴스 |
+| `exception` | 오류 페이지에서 예외 정보 관리 |
+
+#### 데이터 유효 범위(Scope)
+
+| Scope | 유지 범위 | 사용 예시 |
+|---|---|---|
+| page | 현재 JSP 페이지 | 페이지 내부 임시 데이터 |
+| request | 하나의 요청이 끝날 때까지 | 조회 결과, 상세 정보 |
+| session | 세션이 만료되거나 종료될 때까지 | 로그인 정보 |
+| application | 웹 애플리케이션이 종료될 때까지 | 전체 사용자 공통 데이터 |
+
+```java
+request.setAttribute("name", "홍길동");
+
+String name = (String) request.getAttribute("name");
+
+request.removeAttribute("name");
+```
+
+| 메소드 | 역할 |
+|---|---|
+| `setAttribute()` | 데이터 저장 |
+| `getAttribute()` | 데이터 조회 |
+| `removeAttribute()` | 데이터 삭제 |
+
+### 8. JavaBeans
+
+JavaBeans는 관련된 데이터를 하나의 객체로 묶어 관리하고 전달하기 위한 Java 클래스이다.
+
+#### JavaBeans 작성 규칙
+
+- 멤버 변수는 `private`으로 선언한다.
+- `public` Getter와 Setter를 제공한다.
+- 객체 생성을 위한 매개변수 없는 생성자를 제공한다.
+
+```java
+public class MemberBean
+{
+    private String id;
+    private String name;
+
+    public MemberBean()
+    {
+    }
+
+    public String getId()
+    {
+        return id;
+    }
+
+    public void setId(String id)
+    {
+        this.id = id;
+    }
+
+    public String getName()
+    {
+        return name;
+    }
+
+    public void setName(String name)
+    {
+        this.name = name;
+    }
+}
+```
+
+#### JSP에서 JavaBeans 사용
+
+```jsp
+<jsp:useBean id="member"
+             class="vo.MemberBean"
+             scope="request" />
+
+<jsp:setProperty name="member" property="*" />
+
+아이디 : <jsp:getProperty name="member" property="id" />
+이름 : <jsp:getProperty name="member" property="name" />
+```
+
+`property="*"`는 요청 파라미터 이름과 일치하는 JavaBean 속성의 Setter를 호출하여 값을 설정한다.
+
+| HTML 입력 요소 | JavaBean 메소드 |
+|---|---|
+| `name="id"` | `setId()` |
+| `name="name"` | `setName()` |
+
+### 9. JSP와 데이터베이스 연동
+
+데이터베이스와 연동할 때는 각 클래스의 역할을 분리하여 관리한다.
+
+| 구성 요소 | 역할 |
+|---|---|
+| VO / DTO | 데이터 저장 및 전달 |
+| DAO | SQL 실행 및 데이터베이스 접근 |
+| DBUtil | 데이터베이스 연결 관리 |
+| JDBC | Java와 데이터베이스 연결 |
+| Connection Pool | 데이터베이스 연결 객체 재사용 |
+
+#### CRUD
+
+| 구분 | 기능 | SQL |
+|---|---|---|
+| Create | 데이터 등록 | INSERT |
+| Read | 데이터 조회 | SELECT |
+| Update | 데이터 수정 | UPDATE |
+| Delete | 데이터 삭제 | DELETE |
+
+#### Connection Pool
+
+데이터베이스 연결 객체를 미리 생성하거나 필요에 따라 확보하여 재사용하는 방식이다.
+
+- 매 요청마다 새로운 연결을 생성하는 비용 감소
+- 최대 연결 개수 제한을 통한 자원 관리
+- 다수의 사용자 요청 처리 효율 향상
+- 사용이 끝난 Connection은 `close()`를 통해 Pool에 반환
+
+### 10. JSP를 활용한 데이터 출력
+
+DAO에서 조회한 데이터를 반복문과 표현식을 활용하여 HTML 테이블로 출력할 수 있다.
+
+```jsp
+<%@ page contentType="text/html; charset=UTF-8"
+         pageEncoding="UTF-8" %>
+<%@ page import="java.util.*" %>
+<%@ page import="vo.*" %>
+<%@ page import="dao.*" %>
+
+<%
+    EmpDAO dao = new EmpDAO();
+    List<EmpVO> list = dao.empListData();
+%>
+
+<h1>사원 정보</h1>
+
+<table>
+    <thead>
+        <tr>
+            <th>사번</th>
+            <th>이름</th>
+            <th>직위</th>
+            <th>입사일</th>
+            <th>급여</th>
+        </tr>
+    </thead>
+    <tbody>
+        <%
+            for(EmpVO vo : list)
+            {
+        %>
+            <tr>
+                <td><%= vo.getEmpno() %></td>
+                <td><%= vo.getEname() %></td>
+                <td><%= vo.getJob() %></td>
+                <td><%= vo.getHiredate() %></td>
+                <td><%= vo.getSal() %></td>
+            </tr>
+        <%
+            }
+        %>
+    </tbody>
+</table>
+```
+
+- 스크립트릿에서 Java 반복문을 실행한다.
+- 반복문 내부에 HTML 태그를 작성하여 데이터를 반복 출력한다.
+- 표현식을 사용하여 객체의 속성값을 출력한다.
+- 최종적으로 생성된 HTML 테이블이 브라우저에 전달된다.
+
+> 위 코드는 JSP 기본 문법을 익히기 위한 예제이며 MVC 구조에서는 데이터 조회를 Controller와 Model에서 처리한다.
+
+### 11. MVC 패턴과 웹 데이터 처리 흐름
+
+MVC는 웹 애플리케이션을 데이터 처리, 화면 출력, 요청 제어의 세 가지 역할로 분리하는 설계 패턴이다.
+
+| 구분 | 구성 요소 | 역할 |
+|---|---|---|
+| Model | Java, VO, DAO, DB | 데이터 및 비즈니스 로직 처리 |
+| View | JSP, HTML, CSS | 처리 결과를 화면에 출력 |
+| Controller | Servlet | 요청 분석 및 실행 흐름 제어 |
+
+#### 회원가입 처리 과정
+
+| 순서 | 구성 요소 | 처리 내용 |
+|---|---|---|
+| 1 | Browser | 회원가입 정보 입력 및 POST 요청 |
+| 2 | Servlet | 요청 파라미터 수신 및 유효성 검사 |
+| 3 | MemberBean | 회원 정보를 하나의 객체로 저장 |
+| 4 | MemberDAO | 회원 등록 SQL 준비 및 실행 |
+| 5 | JDBC / Connection Pool | 데이터베이스 연결 제공 |
+| 6 | Database | 회원 정보 저장 |
+| 7 | Servlet | 처리 결과에 따라 페이지 이동 |
+| 8 | JSP | 결과 화면 출력 |
+
+#### Controller에서 View로 데이터 전달
+
+```java
+EmpDAO dao = new EmpDAO();
+List<EmpVO> list = dao.empListData();
+
+request.setAttribute("list", list);
+
+request.getRequestDispatcher("/emp/list.jsp")
+       .forward(request, response);
+```
+
+#### JSP에서 데이터 출력
+
+```jsp
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+
+<c:forEach var="vo" items="${list}">
+    <tr>
+        <td>${vo.empno}</td>
+        <td><c:out value="${vo.ename}" /></td>
+        <td><c:out value="${vo.job}" /></td>
+        <td>${vo.sal}</td>
+    </tr>
+</c:forEach>
+```
+
+MVC 구조에서는 Servlet이 요청을 제어하고 Model이 데이터를 처리하며 JSP는 전달받은 결과를 출력한다.
+
+### ✅ Day8 핵심 정리
+
+- JSP는 Servlet으로 변환 및 컴파일된 후 서버에서 실행된다.
+- Tomcat은 JSP 변환과 Servlet 생명주기를 관리한다.
+- 선언문은 클래스 영역에 작성되고 스크립트릿은 요청 처리 메소드 내부에 작성된다.
+- 지시자는 JSP 변환 시점에 처리되고 액션 태그는 요청 처리 시점에 실행된다.
+- 정적 Include는 소스 코드를 포함하고 동적 Include는 실행 결과를 포함한다.
+- Servlet은 `init()`, `service()`, `destroy()`를 통해 생명주기가 관리된다.
+- GET과 POST는 데이터 전달 방식과 사용 목적에 차이가 있다.
+- Scope에 따라 데이터의 유지 범위와 공유 대상이 달라진다.
+- JavaBeans는 관련 데이터를 하나의 객체로 묶어 관리한다.
+- Connection Pool은 데이터베이스 연결 객체를 재사용한다.
+- MVC 패턴은 요청 제어, 데이터 처리, 화면 출력을 분리하여 유지보수성을 높인다.
+
+</details>
 
 
 
