@@ -27,6 +27,7 @@ HTML5를 기반으로 웹 페이지의 구조와 구성 요소를 학습하고, 
 | [Day6](#day6) | CSS 속성 종합 정리 및 레이아웃 심화 | Normal Flow, Position, Containing Block, Float, BFC, Media Query |
 | [Day7](#day7) | CSS 종합 정리 및 JSP·Servlet 기초 | Transform, Animation, JDBC, DBCP, MyBatis, JPA, JSP, Servlet, MVC, EL, JSTL |
 | [Day8](#day8) | JSP 기초와 Servlet 동작 원리 | JSP 실행 과정, 생명주기, 액션 태그, JavaBeans, MVC |
+| [Day9](#day9) | JSP 아키텍처와 데이터 처리 | Include, Forward, Scope, JavaBeans, 자동 바인딩, JDBC, MVC |
 
 
 ---
@@ -2975,6 +2976,586 @@ MVC 구조에서는 Servlet이 요청을 제어하고 Model이 데이터를 처�
 - MVC 패턴은 요청 제어, 데이터 처리, 화면 출력을 분리하여 유지보수성을 높인다.
 
 </details>
+
+
+---
+
+## Day9. JSP 아키텍처와 데이터 처리
+
+<details>
+<summary>📖 핵심 내용 보기</summary>
+
+### 🎯 학습 목표
+
+- JSP의 주요 구성 요소와 동작 원리 이해
+- Include와 Forward의 차이 이해
+- Request와 Response를 활용한 데이터 전달
+- Scope에 따른 데이터 생명주기 이해
+- JavaBeans의 자동 바인딩 원리 이해
+- JDBC와 MVC 패턴을 활용한 데이터 처리 구조 이해
+
+### 1. JSP의 핵심 구성 요소
+
+JSP는 페이지 설정, 실행 흐름 제어, 데이터 관리 등을 위한 다양한 기능을 제공한다.
+
+| 구성 요소 | 역할 | 대표 문법 |
+|---|---|---|
+| 지시자(Directive) | JSP 변환 환경 설정 | `<%@ page %>` |
+| 액션 태그(Action Tag) | 요청 처리 및 객체 제어 | `<jsp:include>` |
+| 내장 객체(Implicit Object) | 요청, 응답 및 데이터 관리 | `request`, `session` |
+| JavaBeans | 관련 데이터의 객체화 | `<jsp:useBean>` |
+
+#### JSP 실행 원리
+
+JSP는 내부적으로 Servlet으로 변환되어 실행된다.
+
+1. 브라우저에서 JSP 페이지 요청
+2. Tomcat이 JSP를 Servlet 소스 파일로 변환
+3. Java 소스 파일을 클래스 파일로 컴파일
+4. Servlet 객체 생성 및 초기화
+5. 요청 처리 및 HTML 생성
+6. 브라우저에 HTML 전달
+
+최초 요청 이후에는 컴파일된 Servlet 객체를 재사용하여 요청을 처리한다.
+
+### 2. Include와 Forward
+
+JSP에서는 여러 페이지를 조합하거나 다른 페이지로 요청을 전달할 수 있다.
+
+#### Include
+
+다른 페이지의 실행 결과를 현재 페이지에 포함한다.
+
+```jsp
+<jsp:include page="header.jsp" />
+
+<h1>메인 페이지</h1>
+
+<jsp:include page="footer.jsp" />
+```
+
+- 공통 메뉴, 헤더, 푸터 등의 재사용에 적합하다.
+- 포함된 페이지의 실행이 끝나면 기존 페이지로 돌아온다.
+- 현재 페이지의 실행을 계속 진행한다.
+
+#### Forward
+
+현재 페이지의 요청과 응답을 다른 페이지로 전달한다.
+
+```jsp
+<jsp:forward page="result.jsp" />
+```
+
+Java 코드로도 동일한 동작을 구현할 수 있다.
+
+```java
+request.getRequestDispatcher("result.jsp")
+       .forward(request, response);
+```
+
+- 서버 내부에서 페이지를 이동한다.
+- 기존의 request와 response 객체를 유지한다.
+- 브라우저의 URL이 변경되지 않는다.
+- 이동한 페이지에서 최종 응답을 담당한다.
+
+#### Include와 Forward 비교
+
+| 구분 | Include | Forward |
+|---|---|---|
+| 목적 | 페이지 결과 포함 | 요청 처리 위임 |
+| 실행 후 복귀 | O | 기존 페이지의 출력 처리 종료 |
+| URL 변경 | X | X |
+| Request 공유 | O | O |
+| 활용 | 공통 화면 구성 | 처리 결과 화면 이동 |
+
+### 3. Request와 Response
+
+웹 프로그램은 클라이언트의 요청(Request)과 서버의 응답(Response)을 기반으로 동작한다.
+
+| 구분 | Request | Response |
+|---|---|---|
+| 객체 | HttpServletRequest | HttpServletResponse |
+| 방향 | Client → Server | Server → Client |
+| 역할 | 요청 데이터 수신 | 처리 결과 반환 |
+| 주요 기능 | 파라미터 및 요청 정보 조회 | 응답 설정 및 페이지 이동 |
+
+#### Request 주요 메소드
+
+| 메소드 | 설명 |
+|---|---|
+| `getParameter()` | 단일 요청 데이터 조회 |
+| `getParameterValues()` | 동일한 이름의 여러 요청 데이터 조회 |
+| `getMethod()` | HTTP 요청 방식 조회 |
+| `getRequestURI()` | 요청 URI 조회 |
+| `getContextPath()` | 웹 애플리케이션 경로 조회 |
+| `setAttribute()` | 서버 내부 데이터 저장 |
+| `getAttribute()` | 서버 내부 데이터 조회 |
+
+#### Response 주요 메소드
+
+| 메소드 | 설명 |
+|---|---|
+| `setContentType()` | 응답 데이터 형식 설정 |
+| `setCharacterEncoding()` | 응답 문자 인코딩 설정 |
+| `getWriter()` | 문자 출력 객체 반환 |
+| `sendRedirect()` | 브라우저에 새로운 요청 지시 |
+| `addCookie()` | 응답에 쿠키 추가 |
+
+#### 요청 데이터 처리 예시
+
+```html
+<a href="detail.jsp?no=10">상세보기</a>
+```
+
+```jsp
+<%
+    String no = request.getParameter("no");
+    int fno = Integer.parseInt(no);
+%>
+
+번호 : <%= fno %>
+```
+
+요청 파라미터는 문자열로 전달되므로 숫자로 사용할 경우 형변환이 필요하다.
+
+### 4. Parameter와 Attribute
+
+Parameter와 Attribute는 데이터를 전달하는 주체와 저장 방식에 차이가 있다.
+
+| 구분 | Parameter | Attribute |
+|---|---|---|
+| 전달 주체 | 주로 클라이언트 | 서버 내부 |
+| 데이터 타입 | String, String[] | Object |
+| 데이터 저장 | URL, Form 등 | `setAttribute()` |
+| 데이터 조회 | `getParameter()` | `getAttribute()` |
+| 주요 용도 | 사용자 입력값 전달 | 서버 처리 결과 전달 |
+
+```java
+// 클라이언트가 전달한 데이터
+String id = request.getParameter("id");
+
+// 서버 내부에서 데이터 저장
+request.setAttribute("name", "홍길동");
+
+// 저장한 데이터 조회
+String name = (String) request.getAttribute("name");
+```
+
+Attribute에는 문자열뿐만 아니라 VO, List, Map 등의 객체도 저장할 수 있다.
+
+```java
+List<FoodBean> list = dao.foodListData(1);
+
+request.setAttribute("list", list);
+```
+
+### 5. Scope와 데이터 생명주기
+
+Scope는 데이터를 저장하고 참조할 수 있는 범위와 유지 기간을 의미한다.
+
+| Scope | 저장 객체 | 유지 기간 | 사용 예시 |
+|---|---|---|---|
+| Page | pageContext | 현재 JSP 실행 동안 | 임시 데이터 |
+| Request | request | 하나의 요청이 종료될 때까지 | 목록 및 상세 정보 |
+| Session | session | 세션이 종료될 때까지 | 로그인 정보 |
+| Application | application | 웹 애플리케이션 종료까지 | 전체 사용자 공통 정보 |
+
+#### 데이터 저장
+
+```java
+pageContext.setAttribute("msg", "현재 페이지");
+
+request.setAttribute("list", list);
+
+session.setAttribute("id", "hong");
+
+application.setAttribute("siteName", "FoodSite");
+```
+
+#### 데이터 조회 및 삭제
+
+```java
+String id = (String) session.getAttribute("id");
+
+session.removeAttribute("id");
+```
+
+데이터 유지 범위는 일반적으로 다음 순서로 넓어진다.
+
+**Page → Request → Session → Application**
+
+- Forward는 기존 요청을 유지하므로 Request 데이터를 공유할 수 있다.
+- Redirect는 새로운 요청을 생성하므로 기존 Request 데이터가 유지되지 않는다.
+- Application은 모든 사용자가 공유하므로 개인 정보를 저장하는 용도로 적합하지 않다.
+
+### 6. JavaBeans와 자동 바인딩
+
+JavaBeans는 관련된 데이터를 하나의 객체로 묶어 관리하는 Java 클래스이다.
+
+#### JavaBeans 작성 규칙
+
+- `private` 멤버 변수 선언
+- `public` Getter와 Setter 제공
+- 매개변수가 없는 기본 생성자 제공
+
+```java
+public class MemberBean
+{
+    private String id;
+    private String name;
+
+    public MemberBean()
+    {
+    }
+
+    public String getId()
+    {
+        return id;
+    }
+
+    public void setId(String id)
+    {
+        this.id = id;
+    }
+
+    public String getName()
+    {
+        return name;
+    }
+
+    public void setName(String name)
+    {
+        this.name = name;
+    }
+}
+```
+
+#### HTML 입력 데이터
+
+```html
+<form action="join.jsp" method="post">
+    <input type="text" name="id">
+    <input type="text" name="name">
+    <input type="submit" value="회원가입">
+</form>
+```
+
+#### 직접 데이터 설정
+
+```jsp
+<%
+    MemberBean member = new MemberBean();
+
+    member.setId(request.getParameter("id"));
+    member.setName(request.getParameter("name"));
+%>
+```
+
+#### 자동 바인딩(Auto Binding)
+
+```jsp
+<jsp:useBean id="member"
+             class="vo.MemberBean"
+             scope="request" />
+
+<jsp:setProperty name="member" property="*" />
+```
+
+`property="*"`를 사용하면 요청 파라미터 이름과 일치하는 JavaBean 속성의 Setter가 자동으로 호출된다.
+
+| HTML name | 요청 파라미터 | 호출되는 메소드 |
+|---|---|---|
+| `id` | `id=hong` | `setId("hong")` |
+| `name` | `name=홍길동` | `setName("홍길동")` |
+
+#### 데이터 출력
+
+```jsp
+<jsp:getProperty name="member" property="id" />
+<jsp:getProperty name="member" property="name" />
+```
+
+> 자동 바인딩을 사용할 경우 HTML의 name 속성과 JavaBean의 프로퍼티 이름을 일치시켜야 한다. 권한 등 사용자가 변경하면 안 되는 속성은 자동 바인딩 대상에서 제외한다.
+
+### 7. VO와 DAO의 역할 분리
+
+데이터를 저장하는 역할과 데이터베이스에 접근하는 역할을 분리하여 관리한다.
+
+| 구분 | VO / JavaBean | DAO |
+|---|---|---|
+| 목적 | 데이터 저장 및 전달 | 데이터베이스 접근 |
+| 구성 | 멤버 변수, Getter, Setter | SQL, JDBC, CRUD 메소드 |
+| 주요 역할 | 데이터 객체화 | 데이터 조회 및 변경 |
+| 예시 | FoodBean, MemberVO | FoodDAO, MemberDAO |
+
+#### FoodBean
+
+```java
+@Getter
+@Setter
+public class FoodBean
+{
+    private int fno;
+    private String name;
+    private String poster;
+    private double score;
+}
+```
+
+#### FoodDAO의 주요 메소드 예시
+
+| 메소드 | 역할 |
+|---|---|
+| `foodListData(int page)` | 페이지별 맛집 목록 조회 |
+| `foodDetailData(int fno)` | 맛집 상세 정보 조회 |
+| `foodTotalPage()` | 전체 페이지 수 조회 |
+| `foodInsert(FoodBean bean)` | 맛집 정보 등록 |
+
+```java
+FoodDAO dao = FoodDAO.getInstance();
+
+List<FoodBean> list = dao.foodListData(1);
+
+int totalPage = dao.foodTotalPage();
+```
+
+DAO에서 데이터베이스를 조회하고 그 결과를 JavaBean 객체에 담아 반환한다.
+
+### 8. JDBC 데이터베이스 연동
+
+JDBC(Java Database Connectivity)는 Java 프로그램에서 데이터베이스에 접근하기 위한 표준 API이다.
+
+#### JDBC 처리 과정
+
+| 단계 | 구성 요소 | 역할 |
+|---|---|---|
+| 1 | Driver | JDBC 드라이버 로딩 |
+| 2 | Connection | 데이터베이스 연결 |
+| 3 | PreparedStatement | SQL 작성 및 매개변수 설정 |
+| 4 | execute | SQL 실행 |
+| 5 | ResultSet | 조회 결과 처리 |
+
+#### SQL 실행 메소드
+
+| 메소드 | 사용 SQL | 반환값 |
+|---|---|---|
+| `executeQuery()` | SELECT | ResultSet |
+| `executeUpdate()` | INSERT, UPDATE, DELETE | 변경된 행의 수 |
+
+#### 데이터 조회 예시
+
+```java
+String sql = "SELECT fno, name, poster, score "
+           + "FROM food WHERE fno = ?";
+
+try (Connection conn = DBUtil.getConnection();
+     PreparedStatement ps = conn.prepareStatement(sql))
+{
+    ps.setInt(1, fno);
+
+    try (ResultSet rs = ps.executeQuery())
+    {
+        if(rs.next())
+        {
+            FoodBean bean = new FoodBean();
+
+            bean.setFno(rs.getInt("fno"));
+            bean.setName(rs.getString("name"));
+            bean.setPoster(rs.getString("poster"));
+            bean.setScore(rs.getDouble("score"));
+
+            return bean;
+        }
+    }
+}
+
+return null;
+```
+
+- PreparedStatement의 `?`에 데이터를 바인딩한다.
+- ResultSet의 데이터를 JavaBean 객체로 변환한다.
+- try-with-resources를 사용하여 JDBC 자원을 자동으로 정리한다.
+
+### 9. JSP와 EL, JSTL
+
+JSP 내부에 Java 코드가 많아지면 화면과 처리 로직이 섞여 유지보수가 어려워진다.
+
+EL과 JSTL을 활용하면 Java 코드를 줄이고 화면 출력에 집중할 수 있다.
+
+#### EL(Expression Language)
+
+Scope에 저장된 데이터를 간결하게 출력할 수 있는 표현 언어이다.
+
+| JSP 표현식 | EL |
+|---|---|
+| `<%= request.getAttribute("name") %>` | `${requestScope.name}` |
+| `<%= session.getAttribute("id") %>` | `${sessionScope.id}` |
+| `<%= request.getParameter("no") %>` | `${param.no}` |
+
+```jsp
+${food.name}
+${food.poster}
+${food.score}
+```
+
+EL에서 객체의 프로퍼티에 접근하면 해당 Getter를 통해 값을 조회한다.
+
+```jsp
+${food.name}
+```
+
+```java
+food.getName()
+```
+
+#### JSTL(JSP Standard Tag Library)
+
+조건문, 반복문 등의 기능을 태그 형태로 제공하는 표준 라이브러리이다.
+
+```jsp
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+```
+
+| 태그 | 역할 |
+|---|---|
+| `<c:if>` | 조건문 |
+| `<c:choose>` | 다중 조건문 |
+| `<c:forEach>` | 반복문 |
+| `<c:set>` | 변수 설정 |
+| `<c:out>` | 데이터 출력 |
+
+#### 맛집 목록 출력 예시
+
+```jsp
+<c:forEach var="food" items="${list}">
+    <div>
+        <h3><c:out value="${food.name}" /></h3>
+        <p>평점 : ${food.score}</p>
+    </div>
+</c:forEach>
+```
+
+- EL은 데이터 접근 및 출력을 담당한다.
+- JSTL은 조건문과 반복문 등의 화면 제어를 담당한다.
+- JSTL을 사용하려면 프로젝트에 관련 라이브러리가 필요하다.
+
+### 10. MVC 아키텍처와 데이터 처리 과정
+
+MVC(Model-View-Controller)는 웹 프로그램의 역할을 분리하여 관리하는 설계 패턴이다.
+
+| 구성 요소 | 담당 기술 | 역할 |
+|---|---|---|
+| Model | Java, Service, DAO, VO | 비즈니스 로직 및 데이터 처리 |
+| View | JSP, HTML, CSS, EL, JSTL | 화면 구성 및 결과 출력 |
+| Controller | Servlet | 요청 분석 및 실행 흐름 제어 |
+
+#### 맛집 목록 조회 과정
+
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant C as Servlet
+    participant D as FoodDAO
+    participant DB as Database
+    participant V as JSP
+
+    B->>C: 맛집 목록 요청
+    C->>D: foodListData(page)
+    D->>DB: SELECT 실행
+    DB-->>D: 조회 결과 반환
+    D-->>C: List 반환
+    C->>C: request에 데이터 저장
+    C->>V: Forward
+    V-->>B: HTML 응답
+```
+
+#### Controller
+
+```java
+String strPage = request.getParameter("page");
+
+if(strPage == null)
+{
+    strPage = "1";
+}
+
+int curPage = Integer.parseInt(strPage);
+
+FoodDAO dao = FoodDAO.getInstance();
+
+List<FoodBean> list = dao.foodListData(curPage);
+int totalPage = dao.foodTotalPage();
+
+request.setAttribute("list", list);
+request.setAttribute("curPage", curPage);
+request.setAttribute("totalPage", totalPage);
+
+request.getRequestDispatcher("/jsp/foodList.jsp")
+       .forward(request, response);
+```
+
+#### View
+
+```jsp
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+
+<c:forEach var="food" items="${list}">
+    <div>
+        <h3><c:out value="${food.name}" /></h3>
+        <p>평점 : ${food.score}</p>
+    </div>
+</c:forEach>
+
+<p>${curPage} / ${totalPage} 페이지</p>
+```
+
+#### MVC 패턴의 장점
+
+- 화면과 비즈니스 로직의 분리
+- 코드 재사용성 향상
+- 유지보수 및 기능 확장 용이
+- 역할별 독립적인 개발과 테스트 가능
+
+### 11. Servlet과 Spring의 관계
+
+Spring MVC는 Servlet을 기반으로 웹 요청 처리 구조를 체계화한 프레임워크이다.
+
+| Servlet / JSP | Spring MVC |
+|---|---|
+| HttpServlet | DispatcherServlet |
+| `@WebServlet` | `@Controller`, `@RequestMapping` |
+| `doGet()` | `@GetMapping` |
+| `doPost()` | `@PostMapping` |
+| `request.getParameter()` | `@RequestParam` |
+| `request.setAttribute()` | `Model.addAttribute()` |
+| RequestDispatcher를 통한 화면 이동 | ViewResolver를 통한 화면 연결 |
+
+Spring MVC에서도 DispatcherServlet이 클라이언트의 요청을 받아 적절한 Controller에 전달한다.
+
+Servlet의 요청 및 응답 구조를 이해하면 Spring MVC의 내부 동작을 이해하는 데 도움이 된다.
+
+### ✅ Day9 핵심 정리
+
+- JSP는 내부적으로 Servlet으로 변환되어 실행된다.
+- Include는 실행 결과를 포함하고 Forward는 요청 처리를 다른 페이지에 위임한다.
+- Parameter는 주로 클라이언트의 입력값을 전달하고 Attribute는 서버 내부 데이터를 전달한다.
+- Scope에 따라 데이터의 유지 기간과 공유 범위가 달라진다.
+- JavaBeans는 Getter와 Setter를 활용하여 데이터를 관리한다.
+- 자동 바인딩은 요청 파라미터와 JavaBean의 프로퍼티를 연결한다.
+- VO는 데이터 전달을 담당하고 DAO는 데이터베이스 접근을 담당한다.
+- JDBC는 Java와 데이터베이스를 연결하는 표준 API이다.
+- EL과 JSTL을 활용하면 JSP 내부의 Java 코드를 줄일 수 있다.
+- MVC 패턴은 데이터 처리, 화면 출력, 요청 제어의 역할을 분리한다.
+- Spring MVC는 Servlet을 기반으로 동작한다.
+
+</details>
+
+
+
+
+
+
+
 
 
 

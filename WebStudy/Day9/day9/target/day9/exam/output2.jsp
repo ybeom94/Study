@@ -1,0 +1,13 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+    ID : <%= request.getParameter("id") %><br>
+    PWD : <%= request.getParameter("pwd") %><br>
+    <a href="input.jsp">메인으로</a>
+</body>
+</html>
